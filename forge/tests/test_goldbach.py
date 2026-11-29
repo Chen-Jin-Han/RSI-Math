@@ -113,9 +113,9 @@ class ExternalBenchTests(unittest.TestCase):
             self.assertFalse(bench.check_desk_reference('desk', 'L_exception', self.root / 'fake.lean')['ok'])
             self.assertFalse(bench.RUNS.exists())
             verify_origin.return_value = dict(ok=False, reason='Statement mismatch with the merged theorem')
-            with self.assertRaisesRegex(ValueError, 'L-exception: Statement mismatch'):
-                self.import_tasks(dict(entry, statement='False'))
-            self.assertEqual(bench.load('desk'), [item])
+            result = self.import_tasks(dict(entry, statement='False'))
+            self.assertEqual((result['imported'], result['unfaithful']), (0, ['L_exception']))
+            self.assertEqual(bench.load('desk'), [])
 
     def test_frozen_reference_compares_original_statement_and_standalone_hash(self):
         item = dict(name='L_exception', statement='have n := 0; n = 0', statement_format='term',

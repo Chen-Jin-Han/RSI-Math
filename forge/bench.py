@@ -96,9 +96,11 @@ def import_set(name, source, opens='', lean_project=None, goldbach=False, task_i
             if goldbach and reference_file(row).is_file():
                 verdict = check_reference(row, digest)
                 if not verdict['ok']:
-                    raise ValueError(f'Goldbach reference check failed for {item["task_id"]}: {verdict["reason"]}'
-                                     f' (bench hash {digest}, merged hash {verdict.get("actual_hash")})'
-                                     f' {verdict.get("errors", "")}')
+                    # 研究台的 gaps.json 和合并后的定理对不上：这道题不导入，列进 unfaithful，其余题照常导入
+                    row['reason'] = (f'Goldbach reference check failed: {verdict["reason"]}'
+                                     f' (bench hash {digest}, merged hash {verdict.get("actual_hash")})')
+                    unfaithful.append(row)
+                    continue
                 row['origin'] = item['task_module']
             kept.append(row)
     BENCH.mkdir(parents=True, exist_ok=True)
