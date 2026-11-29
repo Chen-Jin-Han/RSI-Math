@@ -35,11 +35,11 @@ def task_signature(task):
     return ': ' + task['statement'] if task.get('statement_format') == 'term' else task['statement']
 
 
-def _proof_prefix(task):
+def _proof_prefix(task, wrap=True):
     opens, preamble = task.get('opens', ''), task.get('preamble', '')
     return (header(task.get('imports'), task.get('library', True), task.get('lean_project')) +
             (preamble.rstrip('\n') + '\n' if preamble else '') +
-            f'set_option maxHeartbeats {HEARTBEATS}\nnamespace Mathlib2\nsection\n' +
+            f'set_option maxHeartbeats {HEARTBEATS}\n' + ('namespace Mathlib2\nsection\n' if wrap else '') +
             (f'open {opens}\n' if opens else ''))
 
 # 分诊阶梯：先问库里是否已有（exact?），再试一遍常用自动化。能被自动化关掉的命题不值得花 agent 的预算。
@@ -66,20 +66,29 @@ def check_submission(task, body, disproof=False, timeout=300, closed=None):
     不从任务文件里读：任务文件可以被 agent 改，读它会让一份证明按另一条命题被接受。"""
     name = task['name']
     disproof = disproof or is_disproof(body, name)
+    desk = bool(task.get('task_file') and task.get('lean_project'))
     try:
-        names = analyse_submission(body, name, disproof)
+        if desk:
+            # 研究台的题按研究台自己的提交规则查（允许 def、private、instance，上限 2 MiB），不套库的格式
+            from .goldbach import desk_submission
+            body, names = desk_submission(task, body, disproof)
+        else:
+            names = analyse_submission(body, name, disproof)
     except StatementError as exc:
         # 提交本身格式不合规（主定理不在最后、根本没写主定理等）是一次失败的提交，不是检查出错，所以返回判定而不抛异常。
         # 题目自身的命题有问题时 closed_form 仍然抛异常，让数据错误显出来。
         return dict(ok=False, kind='disproved' if disproof else 'proved', reason=f'提交格式不合规：{exc}')
     nonce = uuid.uuid4().hex
     opens = task.get('opens', '')
-    prefix = _proof_prefix(task)
+    prefix = _proof_prefix(task, wrap=not desk)
     offset = prefix.count('\n')
     main = names[-1]
-    tail = '\nend\nend Mathlib2\n' + ''.join(f'#forge_info "{nonce}" Mathlib2.{n}\n' for n in names)
+    ns = '' if desk else 'Mathlib2.'
+    tail = '\n' if desk else '\nend\nend Mathlib2\n'
+    tail += ''.join(f'#forge_info "{nonce}" {ns}{n}\n' for n in names)
     closed = closed or closed_form(task_signature(task), allow_let=task.get('benchmark', False))
-    tail += f'open Mathlib2 {opens} in\n#forge_match "{nonce}" Mathlib2.{main} "{"disproved" if disproof else "proved"}" ({closed})\n'
+    tail += f'open {"Mathlib2 " if not desk else ""}{opens} in\n' if (opens or not desk) else ''
+    tail += f'#forge_match "{nonce}" {ns}{main} "{"disproved" if disproof else "proved"}" ({closed})\n'
     result = run_source(prefix + body.rstrip('\n') + tail, timeout=timeout, nonce=nonce, project=task.get('lean_project'))
     out = dict(ok=False, kind='disproved' if disproof else 'proved', names=names, elapsed=round(result.elapsed, 1))
     if result.timed_out:
@@ -89,7 +98,7 @@ def check_submission(task, body, disproof=False, timeout=300, closed=None):
         return dict(out, reason='Lean 报错', errors=_brief(errors, offset), error_count=len(errors))
     infos = {i['name']: i for i in result.tagged('FORGE_INFO')}
     for n in names:
-        info = infos.get('Mathlib2.' + n)
+        info = infos.get(ns + n)
         if not info:
             return dict(out, reason=f'没有拿到 `{n}` 的内核信息')
         if info['kind'] != 'theorem':
@@ -97,18 +106,18 @@ def check_submission(task, body, disproof=False, timeout=300, closed=None):
         bad = sorted(set(info['axioms']) - ALLOWED_AXIOMS)
         if bad:
             return dict(out, reason=f'`{n}` 依赖了不允许的公理：{", ".join(bad)}（出现 sorryAx 说明证明没写完）')
-    match = [m for m in result.tagged('FORGE_MATCH') if m['name'] == 'Mathlib2.' + main]
+    match = [m for m in result.tagged('FORGE_MATCH') if m['name'] == ns + main]
     if not match or not match[0]['ok']:
         want = f'¬ ({closed})' if disproof else task['statement']
         return dict(out, reason=f'主定理 `{main}` 的命题与任务要求不一致。要求：{want}')
-    info = infos['Mathlib2.' + main]
+    info = infos[ns + main]
     deps = set()
     for n in names:
-        deps.update(infos['Mathlib2.' + n]['deps'])
+        deps.update(infos[ns + n]['deps'])
     local = {'Mathlib2.' + n for n in names}
     return dict(out, ok=True, reason='通过：命题匹配，公理合规', type=info['type'], hash=info['hash'],
-                helper_info={n: dict(type=infos['Mathlib2.' + n]['type'], hash=infos['Mathlib2.' + n]['hash']) for n in names[:-1]},
-                axioms=sorted({a for n in names for a in infos['Mathlib2.' + n]['axioms']}),
+                helper_info={n: dict(type=infos[ns + n]['type'], hash=infos[ns + n]['hash']) for n in names[:-1]},
+                axioms=sorted({a for n in names for a in infos[ns + n]['axioms']}),
                 library_deps=sorted(d[len('Mathlib2.'):] for d in deps if d.startswith('Mathlib2.') and d not in local),
                 external_deps=len([d for d in deps if not d.startswith('Mathlib2.')]))
 

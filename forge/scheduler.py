@@ -185,8 +185,9 @@ GOLDBACH_PROMPT = '''Prove benchmark problem `{name}` in the current Lean projec
 Statement (Lean signature):
 {statement}
 
-Write the theorem to {proof} as `theorem {name} <same signature> := by ...`.
-Helper lemmas named `{name}_aux1`, etc. may precede it. Use only standard axioms and no sorry or native_decide.
+Write the theorem to {proof} as `theorem {name} <same signature> := by ...`, at top level (not inside a namespace).
+The desk's submission rules apply: helper lemmas, `private` lemmas and helper `def`s may precede it; use only standard
+axioms and no sorry, native_decide, set_option (except maxHeartbeats ... in), attributes other than simp, or string literals.
 {check}
 You have about {minutes} minutes. End with one line: RESULT: solved | unsolved.
 '''

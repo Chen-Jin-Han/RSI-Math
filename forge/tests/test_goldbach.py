@@ -70,6 +70,36 @@ class ExternalBenchTests(unittest.TestCase):
             leanrun.run_source('theorem p : True := trivial', project=self.project)
         self.assertEqual(popen.call_args.kwargs['cwd'], self.project)
 
+    def test_desk_tasks_use_desk_submission_rules(self):
+        entry = dict(id='L-exception', file='lean/Desk/Exception.lean', module='Desk.Exception',
+                     imports=['Desk.Definitions'], statement='∀ n : Nat, n = n')
+        with mock.patch.object(bench, 'statement_hashes', return_value=['digest']):
+            self.import_tasks(entry)
+        item, = bench.load('desk')
+        accepted = ('import Mathlib\nnoncomputable def helperValue : Nat := 3\n'
+                    'private theorem helper_eq : helperValue = 3 := rfl\n'
+                    'instance : Inhabited Nat := ⟨0⟩\n'
+                    'theorem L_exception : ∀ n : Nat, n = n := fun _ => rfl\n')
+        with mock.patch.object(verify, 'run_source', side_effect=RuntimeError('Lean called')) as run:
+            with self.assertRaisesRegex(RuntimeError, 'Lean called'):
+                bench.check('desk', item['name'], accepted, 'r', 'test')
+        source = run.call_args.args[0]
+        self.assertNotIn('namespace Mathlib2', source)
+        self.assertIn('private theorem helper_eq', source)
+        self.assertEqual(source.count('import Mathlib\n'), 1)
+        self.assertIn('#forge_match', source)
+        self.assertRegex(source, r'#forge_match "[0-9a-f]+" L_exception "proved"')
+        rejected = {
+            'import Desk.Other\ntheorem L_exception : ∀ n : Nat, n = n := fun _ => rfl\n': 'import Desk.Other',
+            'theorem L_exception : ∀ n : Nat, n = n := by\n  sorry\n': 'sorry',
+            'theorem other : True := trivial\n': 'L_exception',
+        }
+        with mock.patch.object(verify, 'run_source', side_effect=RuntimeError('Lean called')):
+            for body, word in rejected.items():
+                result = bench.check('desk', item['name'], body, 'r', 'test')
+                self.assertFalse(result['ok'], body)
+                self.assertIn(word, result['reason'])
+
     def test_let_statement_keeps_original_text_for_hash_and_match(self):
         statement = 'let n : Nat := 1; let m := n + 1; m = 2'
         entry = dict(id='L-exception', file='lean/Desk/Exception.lean', module='Desk.Exception',

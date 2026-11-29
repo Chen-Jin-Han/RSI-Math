@@ -342,3 +342,61 @@ def local_check(item, file, *, blind):
     if not blind:
         check += f'\nYou can consult the full Goldbach checkout, the Mathlib2 sources at {PROJECT / "Mathlib2"}, and the web.'
     return check
+
+
+# Used only when a desk checkout has no tools/goldbach.py (synthetic test desks): forge's words minus the declaration
+# forms the desk allows. Anything that would smuggle in sorry or an axiom is caught by the kernel axiom check anyway.
+DESK_ALLOWED_WORDS = {'def', 'abbrev', 'instance', 'private', 'protected', 'noncomputable', 'namespace', 'section', 'end',
+                      'structure', 'inductive', 'class', 'local', 'variable', 'universe', 'mutual', 'deriving', 'import',
+                      'set_option', 'attribute', 'include', 'omit', 'export'}
+
+
+def _fallback_guard(lean_bytes, gap, repo_root):
+    from .statement import FORBIDDEN, strip_comments
+    clean = strip_comments(lean_bytes.decode('utf-8'))
+    for word in FORBIDDEN:
+        if word not in DESK_ALLOWED_WORDS and re.search(r"(?<![\w.'])" + re.escape(word) + r"(?![\w'])", clean):
+            raise SystemExit(f'REFUSED: "{word}" is not allowed in a proof file.')
+    if len(lean_bytes) > 2 * 1024 * 1024:
+        raise SystemExit('REFUSED: the proof file exceeds 2 MiB.')
+
+
+@lru_cache(maxsize=4)
+def _desk_guard(repo):
+    """The desk's own submission guard (tools/goldbach.py local_check_proof), loaded from the desk checkout."""
+    import importlib.util
+    path = Path(repo) / 'tools' / 'goldbach.py'
+    if not path.is_file():
+        return _fallback_guard
+    spec = importlib.util.spec_from_file_location('_goldbach_desk_tools', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.local_check_proof
+
+
+DESK_IMPORT = re.compile(r'\s*import\s+(\S+)[ \t]*(?:\n|$)')
+
+
+def desk_submission(task, body, disproof=False):
+    """Check a desk-task submission by the desk's rules instead of forge's library format.
+
+    The desk accepts helper `def`s, `private` lemmas, instances and files up to 2 MiB; forge's library format does not,
+    and holding agents to it measured formatting rather than mathematics. Leading import lines may name Mathlib or the
+    task's own imports (the checker imports those anyway) and are dropped. Returns (body without imports, [main])."""
+    from .statement import StatementError, strip_comments
+    repo = Path(task['lean_project']).parent
+    gap = dict(imports=list(task.get('imports') or ()), module=task.get('task_module'))
+    try:
+        _desk_guard(str(repo))(body.encode('utf-8'), gap, repo)
+    except SystemExit as exc:
+        raise StatementError(str(exc).removeprefix('REFUSED: ')) from None
+    allowed = set(gap['imports'])
+    while match := DESK_IMPORT.match(body):
+        module = match[1]
+        if not (module == 'Mathlib' or module.startswith('Mathlib.') or module in allowed):
+            raise StatementError(f'import {module}: only Mathlib and the task imports {sorted(allowed)} are available')
+        body = body[match.end():]
+    main = task['name'] + ('_disproof' if disproof else '')
+    if main not in DECLARATION.findall(strip_comments(body)):
+        raise StatementError(f'no top-level `theorem {main}` (keep the main theorem outside any namespace)')
+    return body, [main]
