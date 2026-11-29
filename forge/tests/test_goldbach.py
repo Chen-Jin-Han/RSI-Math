@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 import subprocess
 import tempfile
@@ -7,6 +9,7 @@ from pathlib import Path
 from unittest import mock
 
 from forge import bench, goldbach, leanrun, portfolio, provenance, scheduler, verify
+from forge.__main__ import main
 from forge.statement import StatementError, split_signature
 
 
@@ -236,35 +239,93 @@ class ExternalBenchTests(unittest.TestCase):
                 mock.patch.object(bench, 'check_submission', return_value=dict(ok=True, kind='proved')), \
                 mock.patch.object(provenance, 'SCRATCH', scratch), \
                 mock.patch.object(provenance, 'legacy_dirs', side_effect=AssertionError('scratch consulted')):
-            p = portfolio.Portfolio('planned')
+            p = portfolio.Portfolio('planned', blind=True)
             for body, expect in [(source.read_text(), True), (renamed, True), (independent, False)]:
-                result = bench.check('desk', item['name'], body, 'direct', 'scheduler', before=time.time() - 60)
+                result = bench.check('desk', item['name'], body, 'direct', 'scheduler', before=time.time() - 60,
+                                     blind=True)
                 self.assertEqual(result['copy']['copied'], expect, result['copy'])
                 self.assertEqual(p._copy_of(body, item=item), result['copy']['source'] if expect else None)
+            with mock.patch.object(provenance, 'check_task', side_effect=AssertionError('desk copy check consulted')):
+                full = bench.check('desk', item['name'], source.read_text(), 'full', 'scheduler', before=time.time())
+                self.assertTrue(full['solved'])
+                self.assertIsNone(full['copy'])
+                self.assertIsNone(portfolio.Portfolio('planned-full')._copy_of(source.read_text(), item=item))
         self.assertEqual(list(provenance.sources(time.time(), roots=[])), [])
 
-    def test_both_arms_pass_the_clean_project_to_the_offline_launcher(self):
-        workspace = goldbach.Workspace(self.root / 'clean/lean', self.root / 'packages', self.root / 'sysroot')
+    def test_both_cli_arms_use_the_full_checkout_unless_blind(self):
         item = dict(name='L_exception', statement='True', statement_format='term', lean_project=str(self.project),
-                    task_file='lean/Desk/Exception.lean')
+                    task_file='lean/Exception.lean', task_module='Exception')
+        source = self.project.parent / item['task_file']
+        source.write_text('theorem Exception : True := by\n  exact True.intro\n', encoding='utf-8')
+        (self.project / '.lake/packages').mkdir(parents=True)
+        subprocess.run(['git', 'init', '-q', str(self.project.parent)], check=True)
+        subprocess.run(['git', 'add', '.'], cwd=self.project.parent, check=True)
+        launches = []
+
+        def launch(command, *, cwd, **_):
+            visible = (cwd.parent / item['task_file']).is_file()
+            launches.append((command, cwd, visible))
+            child = mock.Mock(returncode=0)
+            child.communicate.return_value = ('tokens used\n100\n', '')
+            return child
+
+        def cli(*args):
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                status = main(list(args))
+            return status, json.loads(output.getvalue())
+
         with mock.patch.object(scheduler, 'SCRATCH', self.root / 'scratch'), \
                 mock.patch.object(scheduler, 'RUNS', self.root / 'logs'), \
                 mock.patch.object(portfolio, 'STATE_DIR', self.root / 'state'), \
                 mock.patch.object(bench, 'load', return_value=[item]), \
-                mock.patch.object(goldbach, 'prepare', return_value=workspace), \
-                mock.patch.object(scheduler, 'find_codex', return_value='codex'):
-            for runner_type in (scheduler.Scheduler, portfolio.Portfolio):
-                runner = runner_type(runner_type.__name__, workers=1)
-                with mock.patch.object(runner, '_invoke', return_value=(0, '', 1, False)) as agent:
-                    if runner_type is scheduler.Scheduler:
-                        runner.run_bench('desk')
+                mock.patch.object(goldbach, 'find_lake', return_value='lake'), \
+                mock.patch.object(goldbach, 'subprocess') as lake, \
+                mock.patch.object(goldbach, 'run_source', return_value=leanrun.Result(0, [], '', 0, False, None)), \
+                mock.patch.object(scheduler, 'find_codex', return_value='codex'), \
+                mock.patch.object(scheduler, 'subprocess', wraps=subprocess) as agent_process:
+            lake.check_output.side_effect = lambda args, **kw: (str(self.root) if args[0] == 'lake'
+                                                                else subprocess.check_output(args, **kw))
+            agent_process.Popen.side_effect = launch
+            for arm in ('run', 'portfolio'):
+                for blind in (False, True):
+                    name = f'{arm}-{blind}'
+                    flags = ['--blind'] if blind else []
+                    if arm == 'run' and blind:
+                        bench.RUNS.mkdir(exist_ok=True)
+                        earlier = dict(problem=item['name'], solved=True, agent='scheduler', blind=False)
+                        (bench.RUNS / 'desk.full.jsonl').write_text(json.dumps(earlier) + '\n', encoding='utf-8')
+                    if arm == 'portfolio':
+                        flags += ['--k', '1']
+                    status, result = cli(arm, '--run', name, '--bench', 'desk', '--workers', '1',
+                                         '--problems', item['name'], '--problem-tokens', '100', *flags)
+                    self.assertEqual(status, 0)
+                    self.assertEqual((result['blind'], result['tokens'], result['calls']), (blind, 100, 1))
+                    command, cwd, visible = launches[-1]
+                    self.assertEqual(visible, not blind)
+                    self.assertEqual(command[command.index('-C') + 1], str(cwd))
+                    if blind:
+                        self.assertNotEqual(cwd, self.project)
+                        self.assertIn('permissions.forge-bench.network.enabled=false', command)
+                        self.assertIn('web_search="disabled"', command)
                     else:
-                        runner.run_portfolio('desk', [item['name']], k=1)
-                prompt, _ = agent.call_args.args
-                self.assertIn('lake env lean', prompt)
-                self.assertNotIn(str(self.project), prompt)
-                self.assertEqual(agent.call_args.kwargs['workspace'], workspace)
-                command = runner._command(self.root / 'last', **agent.call_args.kwargs)
-                self.assertIn('permissions.forge-bench.network.enabled=false', command)
-                self.assertIn('web_search="disabled"', command)
-                self.assertEqual(command[command.index('-C') + 1], str(workspace.project))
+                        self.assertEqual(cwd, self.project)
+                        self.assertIn('permissions.forge-desk.extends=":workspace"', command)
+                        self.assertIn('permissions.forge-desk.network.enabled=true', command)
+                        self.assertIn('web_search="live"', command)
+                    for suffix in ('.jsonl', '.usage.jsonl'):
+                        rows = (scheduler.RUNS / f'{name}{suffix}').read_text().splitlines()
+                        self.assertTrue(rows)
+                        self.assertTrue(all(json.loads(row)['blind'] is blind for row in rows))
+            self.assertEqual(len(launches), 4)
+            status, error = cli('run-compare', 'run-True', 'portfolio-False')
+            self.assertEqual((status, error), (1, dict(ok=False, reason='Cannot compare blind and non-blind rounds')))
+            for blind in (False, True):
+                status, comparison = cli('run-compare', f'run-{blind}', f'portfolio-{blind}')
+                self.assertEqual(status, 0)
+                self.assertEqual([row['blind'] for row in comparison['runs']], [blind, blind])
+            with self.assertRaisesRegex(ValueError, 'different blind mode'):
+                scheduler.Scheduler('run-True', problem_tokens=100)
+            source.unlink()
+            with self.assertRaisesRegex(ValueError, 'requires solved Goldbach tasks'):
+                cli('run', '--run', 'open-blind', '--bench', 'desk', '--blind')

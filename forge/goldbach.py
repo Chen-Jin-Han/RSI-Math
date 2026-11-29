@@ -11,7 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Optional
 
-from .leanrun import find_lake, run_source
+from .leanrun import PROJECT, find_lake, run_source
 from . import verify
 
 REFERENCE_PROOFS = Path('research/reference-proofs')
@@ -257,8 +257,8 @@ def eligibility(items):
 @dataclass(frozen=True)
 class Workspace:
     project: Path
-    packages: Path
-    sysroot: Path
+    packages: Optional[Path] = None
+    sysroot: Optional[Path] = None
     developer: Optional[Path] = None
 
     def sandbox_options(self, writable):
@@ -332,10 +332,13 @@ def build_imports(project, imports, capture=False):
                 raise RuntimeError(f'Could not build Goldbach import {module}: {detail}') from error
 
 
-def local_check(item, file):
+def local_check(item, file, *, blind):
     modules = ' '.join(f'`import {module}`' for module in ['Mathlib', *item.get('imports', [])])
     opens = f' and `open {item["opens"]}`' if item.get('opens') else ''
-    return (f'To test, prepend {modules}, `set_option autoImplicit false`, '
-            f'`set_option relaxedAutoImplicit false`{opens} on separate lines to a temporary copy of {file} in its folder, '
-            'then run `lake env lean <temporary file>` from the current Lean project. '
-            'Submit only the original theorem and helper declarations.')
+    check = (f'To test, prepend {modules}, `set_option autoImplicit false`, '
+             f'`set_option relaxedAutoImplicit false`{opens} on separate lines to a temporary copy of {file} in its folder, '
+             'then run `lake env lean <temporary file>` from the current Lean project. '
+             'Submit only the original theorem and helper declarations.')
+    if not blind:
+        check += f'\nYou can consult the full Goldbach checkout, the Mathlib2 sources at {PROJECT / "Mathlib2"}, and the web.'
+    return check

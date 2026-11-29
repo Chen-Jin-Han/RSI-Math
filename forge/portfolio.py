@@ -118,8 +118,10 @@ def _opens_note(item):
     return f' (notation assumes `open {item["opens"]}`)' if item.get('opens') else ''
 
 
-def _check_note(item, path, command):
-    return goldbach.local_check(item, path) if item.get('task_file') else f'Check with `{FORGE} {command} {path}`.'
+def _check_note(item, path, command, *, blind):
+    if item.get('task_file'):
+        return goldbach.local_check(item, path, blind=blind)
+    return f'Check with `{FORGE} {command} {path}`.'
 
 
 def _state_path(run):
@@ -242,9 +244,12 @@ class Portfolio(Scheduler):
         missing = set(problems) - set(self.items)
         if missing:
             raise ValueError(f'评测集里没有这些题：{sorted(missing)}')
-        if any(item.get('task_file') for item in self.items.values()):
-            self.retry_in_place = True
+        desk_round = self._configure_bench_mode(self.items.values())
         self.state = load_state(self.run)
+        if self.state['problems'] and (self.state.get('blind', False) != self.blind or
+                                       desk_round and 'blind' not in self.state):
+            raise ValueError(f'Round {self.run} has different or unrecorded blind mode; use a new round name')
+        self.state['blind'] = self.blind
         legacy = DATA / 'staging' / 'agents' / self.run
         if legacy.is_dir() and not self.scratch.exists():
             self.scratch = legacy  # 旧轮次接着跑：引理文件都在旧位置
@@ -451,7 +456,7 @@ class Portfolio(Scheduler):
         prompt = SKETCH_PROMPT.format(k=k, K=self.k, root=workspace.project if workspace else item.get('lean_project', ROOT),
                                       agent=agent, name=problem, statement=task_signature(item),
                                       opens_note=_opens_note(item), notes=_notes(item), file=path,
-                                      check=_check_note(item, path, f'portfolio-sketch-check {self.run} {problem}'),
+                                      check=_check_note(item, path, f'portfolio-sketch-check {self.run} {problem}', blind=self.blind),
                                       strategy=STRATEGIES[(k - 1) % len(STRATEGIES)])
         began = time.time()
         code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder, problem=problem, artifact=path)
@@ -523,7 +528,7 @@ class Portfolio(Scheduler):
         prompt = SKETCH_PROMPT.format(k=k, K=self.split, root=workspace.project if workspace else ROOT,
                                       agent=agent, name=lemma, statement=': ' + info['statement'],
                                       opens_note=_opens_note(item), notes=_notes(item) + SPLIT_NOTE.format(problem=problem),
-                                      check=_check_note(item, path, f'portfolio-sketch-check {self.run} {lemma}'),
+                                      check=_check_note(item, path, f'portfolio-sketch-check {self.run} {lemma}', blind=self.blind),
                                       file=path, strategy=STRATEGIES[(k - 1) % len(STRATEGIES)])
         began = time.time()
         code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder, problem=problem, artifact=path)
@@ -627,7 +632,7 @@ class Portfolio(Scheduler):
         out.unlink(missing_ok=True)
         prompt = ASSEMBLE_LEMMA_PROMPT.format(root=workspace.project if workspace else ROOT, agent=agent, name=lemma,
                                              reason=reason, skeleton=skel, lemmas=', '.join(files), file=out,
-                                             check=_check_note(item, out, f'portfolio-lemma-check {self.run} {lemma}'))
+                                             check=_check_note(item, out, f'portfolio-lemma-check {self.run} {lemma}', blind=self.blind))
         began = time.time()
         code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder, problem=problem, artifact=out)
         if self._agent_down(code, used, agent, ('assemble_lemma', problem, lemma, sdag, reason), began, slow):
@@ -665,10 +670,12 @@ class Portfolio(Scheduler):
     def _copy_of(self, body, lemmas=(), item=None):
         """证出的引理或题目是不是抄来的：自己和本轮开始前就有的别的文件比；用到的子引理里有抄来的，也算抄来的。
         返回来源（文件路径或 `lemma:<名字>`），不是抄的返回 None。"""
+        item = item or {}
+        if item.get('task_file') and not self.blind:
+            return None
         for l in lemmas:
             if self.state['lemmas'][l].get('copied'):
                 return f'lemma:{l}'
-        item = item or {}
         copy = provenance.check_task(item, body, self.began,
                                      exclude=() if item.get('task_file') else self._own_files())
         return copy['source'] if copy['copied'] else None
@@ -687,7 +694,7 @@ class Portfolio(Scheduler):
         previous = ''
         if last and Path(last['file']).is_file():
             earlier = Path(last['file'])
-            if workspace:
+            if workspace and self.blind:
                 draft = folder / f'{lemma}.previous.lean'
                 draft.unlink(missing_ok=True)
                 draft.write_text(earlier.read_text(encoding='utf-8'), encoding='utf-8')
@@ -696,7 +703,7 @@ class Portfolio(Scheduler):
         prompt = LEMMA_PROMPT.format(root=workspace.project if workspace else ROOT, agent=agent, lemma=lemma,
                                      problem=problem, statement=info['statement'],
                                      opens_note=_opens_note(item), notes=_notes(item), file=path,
-                                     check=_check_note(item, path, f'portfolio-lemma-check {self.run} {lemma}'),
+                                     check=_check_note(item, path, f'portfolio-lemma-check {self.run} {lemma}', blind=self.blind),
                                      minutes=self.lemma_seconds // 60, previous=previous)
         began = time.time()
         code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder, problem=problem, artifact=path,
@@ -763,6 +770,8 @@ class Portfolio(Scheduler):
         item = self.items[problem]
         check = dict(before=self.began, exclude=() if item.get('task_file') else self._own_files(),
                      inherited=next((f'lemma:{l}' for l in lemmas if self.state['lemmas'][l].get('copied')), None))
+        if self.blind:
+            check['blind'] = True
         result = _safe_check(self.set_name, problem, body, self.run, **check)
         used, code, slow, message, how = 0, 0, False, '', 'mechanical'
         if not result.get('solved') and self._can_call(problem):
@@ -781,7 +790,8 @@ class Portfolio(Scheduler):
             out.unlink(missing_ok=True)
             prompt = ASSEMBLE_PROMPT.format(root=workspace.project if workspace else ROOT, agent=agent, name=problem,
                                             skeleton=skel, lemmas=', '.join(files), file=out,
-                                            check=_check_note(item, out, f'bench-check --run {self.run}-practice {self.set_name} {problem}'))
+                                            check=_check_note(item, out, f'bench-check --run {self.run}-practice {self.set_name} {problem}',
+                                                              blind=self.blind))
             code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder, problem=problem, artifact=out)
             if self._agent_down(code, used, agent, ('assemble', problem, dag), began, slow):
                 if not self._can_use_result(problem):

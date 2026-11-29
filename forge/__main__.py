@@ -87,7 +87,7 @@ def main(argv=None):
     p.add_argument('--lean-project', type=Path, help='Lean 工程目录，默认用 forge 自带的 lean/')
     p.add_argument('--goldbach', action='store_true', help='从 Goldbach research/gaps.json 导入')
     p.add_argument('--task', action='append', default=[], help='Goldbach 任务 ID，可重复；默认导入全部')
-    p = sub.add_parser('goldbach-eligibility', help='检查 Goldbach 任务的参考证明泄漏与导入冲突')
+    p = sub.add_parser('goldbach-eligibility', help='检查 Goldbach 盲测的参考证明泄漏与导入冲突')
     p.add_argument('bench', nargs='?')
     p.add_argument('--gaps', type=Path, help='直接扫描 research/gaps.json')
     p.add_argument('--lean-project', type=Path, help='使用 --gaps 时的 Lean 工程目录')
@@ -119,6 +119,7 @@ def main(argv=None):
     p.add_argument('--workers', type=int, default=2); p.add_argument('--max-tasks', type=int)
     p.add_argument('--budget-minutes', type=int); p.add_argument('--task-minutes', type=int)
     p.add_argument('--problem-tokens', type=int, help='评测模式：每题 token 上限；独立重试到解出或用完')
+    p.add_argument('--blind', action='store_true', help='对已有参考证明的 Goldbach 任务做离线盲测')
     p.add_argument('--timeout-charge', type=int, default=DEFAULT_TIMEOUT_CHARGE,
                    help='无法取得 token 用量时对超时调用的记账值')
     p.add_argument('--max-failures', type=int, default=4, help='连续这么多次没有进展就整体停下')
@@ -160,6 +161,7 @@ def main(argv=None):
     p.add_argument('--depth', type=int, default=1, help='最多再拆几层')
     p.add_argument('--budget-minutes', type=int); p.add_argument('--effort', default='xhigh')
     p.add_argument('--problem-tokens', type=int, help='每题规划、证明和拼装 agent 的总 token 上限')
+    p.add_argument('--blind', action='store_true', help='对已有参考证明的 Goldbach 任务做离线盲测')
     p.add_argument('--timeout-charge', type=int, default=DEFAULT_TIMEOUT_CHARGE,
                    help='无法取得 token 用量时对超时调用的记账值')
     p.add_argument('--cooldowns', type=int, help='agent 连续出错时允许的冷却次数')
@@ -348,6 +350,8 @@ def main(argv=None):
         from .scheduler import Scheduler
         if args.problem_tokens is not None and (not args.bench or args.review_paper):
             parser.error('--problem-tokens requires benchmark mode')
+        if args.blind and (not args.bench or args.review_paper):
+            parser.error('--blind requires benchmark mode')
         runner = Scheduler(args.run, workers=args.workers, max_tasks=args.max_tasks, budget_minutes=args.budget_minutes,
                            task_minutes=args.task_minutes, max_failures=args.max_failures, agent_cmd=args.agent_cmd,
                            model=args.model, effort=args.effort, dry_run=args.dry_run, sandbox=args.sandbox,
@@ -355,7 +359,7 @@ def main(argv=None):
                            prompt=args.prompt, parity=0 if args.only_even else (1 if args.only_odd else None),
                            cooldowns=args.cooldowns, cooldown_minutes=args.cooldown_minutes,
                            min_free_memory=args.min_free_memory, problem_tokens=args.problem_tokens,
-                           timeout_charge=args.timeout_charge)
+                           timeout_charge=args.timeout_charge, blind=args.blind)
         shard = None
         if args.shard:
             k, n = (int(x) for x in args.shard.split('/'))
@@ -400,7 +404,7 @@ def main(argv=None):
                            task_minutes=args.task_minutes, max_failures=1000, effort=args.effort, agent_error_limit=5,
                            cooldowns=cooldowns, cooldown_minutes=args.cooldown_minutes,
                            min_free_memory=args.min_free_memory, model=args.model, agent_cmd=args.agent_cmd,
-                           problem_tokens=args.problem_tokens, timeout_charge=args.timeout_charge)
+                           problem_tokens=args.problem_tokens, timeout_charge=args.timeout_charge, blind=args.blind)
         lemma_minutes = args.lemma_minutes if args.lemma_minutes is not None or args.problem_tokens else 40
         emit(runner.run_portfolio(args.bench, args.problems.split(','), k=args.k, lemma_minutes=lemma_minutes,
                                   lemma_attempts=args.lemma_attempts, revive=args.revive,
@@ -422,7 +426,12 @@ def main(argv=None):
                                           dry_run=args.dry_run, baseline_run=args.baseline_run), ensure_ascii=False, indent=2))
     elif args.command == 'run-compare':
         from .scheduler import compare
-        emit(compare(args.runs, args.problems_from))
+        try:
+            result = compare(args.runs, args.problems_from)
+        except ValueError as error:
+            emit(dict(ok=False, reason=str(error)))
+            return 1
+        emit(result)
     elif args.command == 'upgrade-rehash':
         from .upgrade import rehash
         emit(rehash())
