@@ -226,6 +226,11 @@ class Portfolio(Scheduler):
     放在一个共享队列里，前一步完成后把下一步放进去。"""
     split, depth = 0, 1
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.active_problems = set()
+        self.queue_changed = threading.Condition(self.lock)
+
     def run_portfolio(self, set_name, problems, k=6, lemma_minutes=None, lemma_attempts=2, revive=False, split=0, depth=1):
         # split：一条子引理用完尝试次数还没证出、而且还有图在等它时，再把它拆成 split 张子图（递归，最多 depth 层）
         self.set_name, self.k, self.lemma_attempts = set_name, k, lemma_attempts
@@ -289,7 +294,7 @@ class Portfolio(Scheduler):
                 self._maybe_assemble_lemma(name)
         out = self._run_threads(self._worker, ())
         solved = [p for p in problems if self.state['problems'][p]['solved_by']]
-        return dict(out or {}, solved=len(solved), problems=len(problems), solved_list=solved, tokens=self.tokens,
+        return dict(out or {}, solved=len(solved), problems=len(problems), solved_list=solved,
                     state=str(_state_path(self.run)))
 
     # ---- 状态 ----
@@ -300,25 +305,32 @@ class Portfolio(Scheduler):
         tmp.replace(_state_path(self.run))
 
     def _take(self):
-        while True:
-            with self.lock:
+        with self.queue_changed:
+            while True:
                 if self.stop_reason:
                     return None
                 # 已经解出的题不再派活
-                self.queue = [w for w in self.queue if not self.state['problems'][w[1]]['solved_by']]
-                if self.queue:
+                self.queue = [w for w in self.queue if not self.state['problems'][w[1]]['solved_by']
+                              and (self._can_call(w[1]) or w[0] == 'assemble' and self._can_use_result(w[1]))]
+                eligible = [i for i, work in enumerate(self.queue) if work[1] not in self.active_problems]
+                if eligible:
                     self.busy += 1
                     # 先做离拼完一张题目图最近的活（同分时先来先做）：工人少时别把时间花在还差很多步的图上
-                    best = min(range(len(self.queue)), key=lambda i: (self._distance(self.queue[i]), i))
-                    return self.queue.pop(best)
+                    best = min(eligible, key=lambda i: (self._distance(self.queue[i]), i))
+                    work = self.queue.pop(best)
+                    if self.problem_tokens:
+                        # Usage is known at the call boundary, so two in-flight calls cannot share a remaining budget.
+                        self.active_problems.add(work[1])
+                    return work
                 if not self.busy:
                     self.stop_reason = '所有题目的拆解都已处理完'
                     return None
-            time.sleep(5)
+                self.queue_changed.wait()
 
     def _push(self, *items):
-        with self.lock:
+        with self.queue_changed:
             self.queue.extend(items)
+            self.queue_changed.notify_all()
 
     def _live(self, info):
         """还有没有人在等这条引理：题目的某张图还开着，或者某个父引理的某张子图还开着（父引理本身也还活着）。"""
@@ -378,14 +390,23 @@ class Portfolio(Scheduler):
         for parent, _ in info.get('parents', []):
             self._maybe_assemble_lemma(parent)
 
-    def _agent_down(self, code, used, agent, work, began):
+    def _agent_down(self, code, used, agent, work, began, slow=False):
         """agent 本身没跑起来（退出码非 0 且一个 token 都没用）：多半是 Codex 服务或网络故障，不是题难。
         不算一次尝试、不记失败的骨架，把这项活原样放回队列；连续几次这样由调度器暂停、探测、必要时停下。"""
+        problem = work[1]
+        if not self._can_use_result(problem):
+            self._record(dict(mode='portfolio-' + work[0].replace('_', '-'), problem=problem,
+                              task='/'.join(str(x) for x in work[1:3]), worker=agent, outcome='token_budget',
+                              progress=bool(used), seconds=round(time.time() - began), tokens=used, exit=code,
+                              timed_out=slow, reason='Per-problem token budget exceeded' if used else 'Token usage unavailable',
+                              message=self.last_raw.get(agent, '')[-800:]))
+            return True
         if code == 0 or used:
             return False
-        self._record(dict(mode='portfolio-' + work[0].replace('_', '-'), task='/'.join(str(x) for x in work[1:3]), worker=agent,
+        self._record(dict(mode='portfolio-' + work[0].replace('_', '-'), problem=problem,
+                          task='/'.join(str(x) for x in work[1:3]), worker=agent,
                           outcome='agent_error', progress=False, seconds=round(time.time() - began), tokens=0, exit=code,
-                          timed_out=False, reason='agent 没有跑起来（退出码非 0、没有用 token），放回队列',
+                          timed_out=slow, reason='agent 没有跑起来（退出码非 0、没有用 token），放回队列',
                           message=self.last_raw.get(agent, '')[-800:]))  # Codex 的原始输出：看得出是限额、断线还是别的
         self._push(work)
         return True
@@ -402,8 +423,10 @@ class Portfolio(Scheduler):
                 if self._may_start():
                     getattr(self, '_' + work[0])(agent, *work[1:])
             finally:
-                with self.lock:
+                with self.queue_changed:
                     self.busy -= 1
+                    self.active_problems.discard(work[1])
+                    self.queue_changed.notify_all()
 
     # ---- sketch ----
     def _agent_context(self, item, agent):
@@ -426,8 +449,8 @@ class Portfolio(Scheduler):
                                       check=_check_note(item, path, f'portfolio-sketch-check {self.run} {problem}'),
                                       strategy=STRATEGIES[(k - 1) % len(STRATEGIES)])
         began = time.time()
-        code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder)
-        if self._agent_down(code, used, agent, ('sketch', problem, k), began):  # Codex 出错（不是题难）：不算一次尝试，放回队列
+        code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder, problem=problem)
+        if self._agent_down(code, used, agent, ('sketch', problem, k), began, slow):  # Codex 出错（不是题难）：不算一次尝试，放回队列
             return
         check = dict(ok=False, reason='没有交出骨架')
         if path.is_file() and not path.is_symlink():
@@ -442,7 +465,7 @@ class Portfolio(Scheduler):
                 self.state['problems'][problem]['dags'][dag] = dict(skeleton=path.read_text(encoding='utf-8'), holes=holes,
                                                                     status='open', planner=agent)
                 self._save()
-        self._record(dict(mode='portfolio-sketch', task=f'{problem}/{dag}', worker=agent,
+        self._record(dict(mode='portfolio-sketch', problem=problem, task=f'{problem}/{dag}', worker=agent,
                           outcome=f'{len(holes)} holes' if check.get('ok') else 'failed', progress=bool(holes),
                           seconds=round(time.time() - began), tokens=used, exit=code, timed_out=slow,
                           reason=check.get('reason', '')[:300], message=message[-500:]))
@@ -498,8 +521,8 @@ class Portfolio(Scheduler):
                                       check=_check_note(item, path, f'portfolio-sketch-check {self.run} {lemma}'),
                                       file=path, strategy=STRATEGIES[(k - 1) % len(STRATEGIES)])
         began = time.time()
-        code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder)
-        if self._agent_down(code, used, agent, ('split_sketch', problem, lemma, k), began):  # Codex 出错（不是题难）：不算一次尝试，放回队列
+        code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder, problem=problem)
+        if self._agent_down(code, used, agent, ('split_sketch', problem, lemma, k), began, slow):
             return
         check = dict(ok=False, reason='没有交出骨架')
         if path.is_file() and not path.is_symlink():
@@ -522,7 +545,7 @@ class Portfolio(Scheduler):
             else:  # 记下失败，接着跑时不再重派这个规划者
                 info.setdefault('splits', {})[sdag] = dict(skeleton='', holes=[], status='failed', planner=agent)
             self._save()
-        self._record(dict(mode='portfolio-split', task=f'{lemma}/{sdag}', worker=agent,
+        self._record(dict(mode='portfolio-split', problem=problem, task=f'{lemma}/{sdag}', worker=agent,
                           outcome=f'{len(holes)} holes' if check.get('ok') else 'failed', progress=bool(holes),
                           seconds=round(time.time() - began), tokens=used, exit=code, timed_out=slow,
                           reason=check.get('reason', '')[:300], message=message[-500:]))
@@ -539,6 +562,8 @@ class Portfolio(Scheduler):
         """子图的空洞全部证出：机械拼成这条引理的证明，由内核按这条引理的命题检查。"""
         from .verify import check_submission
         info = self.state['lemmas'][lemma]
+        if not self._can_use_result(info['problem']):
+            return
         with self.file_lock:
             if info['status'] == 'proved':
                 return
@@ -555,7 +580,8 @@ class Portfolio(Scheduler):
             result = check_submission(_task(item, lemma, ': ' + info['statement']), body, closed=info['statement'])
             if not result.get('ok'):  # 机械拼装失败：派一个 agent 手工拼（排队，不在这里同步等）
                 self._push(('assemble_lemma', info['problem'], lemma, sdag, result.get('reason', '')[:300]))
-                self._record(dict(mode='portfolio-lemma-assemble', task=f'{lemma}/{sdag}', worker='-', outcome='mechanical failed',
+                self._record(dict(mode='portfolio-lemma-assemble', problem=info['problem'],
+                                  task=f'{lemma}/{sdag}', worker='-', outcome='mechanical failed',
                                   progress=False, seconds=0, tokens=0, exit=0, timed_out=False,
                                   reason=result.get('reason', '')[:300], message=''))
                 continue
@@ -564,7 +590,8 @@ class Portfolio(Scheduler):
                 if result.get('ok') and info['status'] != 'proved':
                     info.update(status='proved', body=body, proved_by=sdag, copied=self._copy_of(body, subs, item=item))
                 self._save()
-            self._record(dict(mode='portfolio-lemma-assemble', task=f'{lemma}/{sdag}', worker='-', copied=info.get('copied'),
+            self._record(dict(mode='portfolio-lemma-assemble', problem=info['problem'],
+                              task=f'{lemma}/{sdag}', worker='-', copied=info.get('copied'),
                               outcome='proved' if result.get('ok') else 'failed', progress=bool(result.get('ok')),
                               seconds=0, tokens=0, exit=0, timed_out=False, reason=result.get('reason', '')[:300], message=''))
             if result.get('ok'):
@@ -597,8 +624,12 @@ class Portfolio(Scheduler):
                                              reason=reason, skeleton=skel, lemmas=', '.join(files), file=out,
                                              check=_check_note(item, out, f'portfolio-lemma-check {self.run} {lemma}'))
         began = time.time()
-        code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder)
-        if self._agent_down(code, used, agent, ('assemble_lemma', problem, lemma, sdag, reason), began):  # Codex 出错（不是题难）：不算一次尝试，放回队列
+        code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder, problem=problem)
+        if self._agent_down(code, used, agent, ('assemble_lemma', problem, lemma, sdag, reason), began, slow):
+            if not self._can_use_result(problem):
+                with self.file_lock:
+                    d['status'] = 'token_budget'
+                    self._save()
             return
         result = dict(ok=False, reason='没有交出拼装结果')
         if out.is_file() and not out.is_symlink():
@@ -610,7 +641,8 @@ class Portfolio(Scheduler):
             if ok and info['status'] != 'proved':
                 info.update(status='proved', body=body, proved_by=sdag, copied=self._copy_of(body, subs, item=item))
             self._save()
-        self._record(dict(mode='portfolio-lemma-assemble', task=f'{lemma}/{sdag}', worker=agent, copied=info.get('copied'),
+        self._record(dict(mode='portfolio-lemma-assemble', problem=problem,
+                          task=f'{lemma}/{sdag}', worker=agent, copied=info.get('copied'),
                           outcome='proved' if ok else 'failed', progress=bool(ok), seconds=round(time.time() - began),
                           tokens=used, exit=code, timed_out=slow, reason='agent: ' + result.get('reason', '')[:280],
                           message=message[-300:]))
@@ -661,8 +693,9 @@ class Portfolio(Scheduler):
                                      check=_check_note(item, path, f'portfolio-lemma-check {self.run} {lemma}'),
                                      minutes=self.lemma_seconds // 60, previous=previous)
         began = time.time()
-        code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder, seconds=self.lemma_seconds)
-        if self._agent_down(code, used, agent, ('lemma', problem, lemma), began):  # Codex 出错（不是题难）：不算一次尝试，放回队列
+        code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder, problem=problem,
+                                                            seconds=self.lemma_seconds)
+        if self._agent_down(code, used, agent, ('lemma', problem, lemma), began, slow):
             return
         status, reason = 'unsolved', '没有交出证明'
         if path.is_file() and not path.is_symlink():
@@ -692,7 +725,8 @@ class Portfolio(Scheduler):
             if status == 'disproved':  # 拆法不成立：用到它的图（题目图、父引理的子图）全部作废
                 self._kill_users(info)
             self._save()
-        self._record(dict(mode='portfolio-lemma', task=lemma, worker=agent, outcome=status, progress=status != 'unsolved', copied=info.get('copied'),
+        self._record(dict(mode='portfolio-lemma', problem=problem, task=lemma, worker=agent, outcome=status,
+                          progress=status != 'unsolved', copied=info.get('copied'),
                           seconds=round(time.time() - began), tokens=used, exit=code, timed_out=slow,
                           reason=reason[:300], message=message[-500:]))
         if status == 'proved':
@@ -704,6 +738,8 @@ class Portfolio(Scheduler):
 
     # ---- assemble ----
     def _maybe_assemble(self, problem):
+        if not self._can_use_result(problem):
+            return
         with self.file_lock:
             p = self.state['problems'][problem]
             for dag, d in p['dags'].items():
@@ -722,7 +758,7 @@ class Portfolio(Scheduler):
                      inherited=next((f'lemma:{l}' for l in lemmas if self.state['lemmas'][l].get('copied')), None))
         result = _safe_check(self.set_name, problem, body, self.run, **check)
         used, code, slow, message, how = 0, 0, False, '', 'mechanical'
-        if not result.get('solved'):
+        if not result.get('solved') and self._can_call(problem):
             # 机械拼装失败：派一个 agent 手工拼，结果仍由评测检查器判定
             item = self.items[problem]
             workspace, folder = self._agent_context(item, agent)
@@ -740,8 +776,12 @@ class Portfolio(Scheduler):
             prompt = ASSEMBLE_PROMPT.format(root=workspace.project if workspace else ROOT, agent=agent, name=problem,
                                             skeleton=skel, lemmas=', '.join(files), file=out,
                                             check=_check_note(item, out, f'bench-check --run {self.run}-practice {self.set_name} {problem}'))
-            code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder)
-            if self._agent_down(code, used, agent, ('assemble', problem, dag), began):  # Codex 出错（不是题难）：不算一次尝试，放回队列
+            code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder, problem=problem)
+            if self._agent_down(code, used, agent, ('assemble', problem, dag), began, slow):
+                if not self._can_use_result(problem):
+                    with self.file_lock:
+                        d['status'] = 'token_budget'
+                        self._save()
                 return
             how = 'agent'
             if out.is_file() and not out.is_symlink():
@@ -757,7 +797,7 @@ class Portfolio(Scheduler):
             else:
                 d['status'] = 'assembly_failed'
             self._save()
-        self._record(dict(mode='portfolio-assemble', task=f'{problem}/{dag}', worker=agent,
+        self._record(dict(mode='portfolio-assemble', problem=problem, task=f'{problem}/{dag}', worker=agent,
                           outcome=('copied' if copied else 'solved') if result.get('solved') else 'failed',
                           progress=bool(result.get('solved')) and not copied,
                           seconds=round(time.time() - began), tokens=used, exit=code, timed_out=slow,

@@ -338,6 +338,21 @@ Millin 级数 ∑ 1/F_{2ⁿ} = (7 − √5)/2；e 的无理性；素数 p ≡ 1 
 - 一步推论检查只是“便宜的近似去重”：需要真正证明工作的等价重述仍会被收进来；空真检查也只覆盖自动化能找到的矛盾。
 - 内核重放要同时载入两份 Mathlib 环境，在 16 GB 内存的机器上会很吃紧。
 
+## Goldbach 评测
+
+在研究台工作副本的 `lean/` 中运行 `lake exe cache get`，使用仓库锁定的 Lean 与 Mathlib。
+用 `forge bench-import <集合> <工作副本>/research/gaps.json --goldbach --lean-project <工作副本>/lean --task <ID>`
+导入题目，`--task` 可重复。评测题名把任务 ID 中的连字符换成下划线，原命题和模块导入随题保存。
+`bench-check` 可直接校验采用模块限定定理名与允许导入的研究台证明文件。
+
+两组都使用 `--problem-tokens 3000000 --model gpt-6.2-sol --effort xhigh`。直接组用 `forge run --bench <集合> --all`，
+每次从独立会话和草稿开始，解出或用完预算就停。拆解组用 `forge portfolio --bench <集合> --k 3 --split 3 --depth 1`，
+规划、子引理证明与手工拼装共享预算。两组都可用 `--task-minutes 40` 设置每次调用的时限。
+Goldbach 的 agent 在删去目标证明及其导入者的副本中工作，shell 和网页搜索均断网。
+
+Codex 在一次调用结束后报告输入与输出 token。单次调用可能超出剩余预算，超出的用量照记，相应的证明不计分。
+用量缺失会停止该题，并在账本和比较结果中标记。`forge run-compare <直接组轮次> <拆解组轮次>` 给出两轮同题的解出状态和 token。
+
 ## 测试
 
 ```bash
