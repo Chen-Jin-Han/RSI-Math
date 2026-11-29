@@ -26,6 +26,7 @@ from pathlib import Path
 
 from . import bench, tasks
 from .leanrun import DATA, PROJECT, ROOT, SCRATCH
+from .verify import task_signature
 
 RUNS = DATA / 'runs'
 MAC_CODEX = '/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex'
@@ -498,14 +499,19 @@ class Scheduler:
             steps = self.ladder or [(None, None)]
             previous = None
             for attempt, (effort, minutes) in enumerate(steps):
-                prompt = bench_prompt(self.prompt).format(forge=FORGE, root=ROOT, agent=agent, name=item['name'], statement=item['statement'],
+                prompt = bench_prompt(self.prompt).format(forge=FORGE, root=item.get('lean_project', ROOT), agent=agent, name=item['name'], statement=task_signature(item),
                                              opens=item.get('opens', '') or '(nothing)', proof=proof, set=set_name,
                                              practice=f'{self.run}-practice', scratch=scratch,
                                              minutes=minutes or self.task_seconds // 60)
                 if item.get('preamble'):
                     # 评测题自带的前置定义（如 PutnamBench 的官方答案）：检查时放在证明前面，agent 必须知道它们
                     prompt += PREAMBLE_NOTE.format(preamble=item['preamble'])
-                if item.get('imports'):
+                if item.get('lean_project'):
+                    prompt += '\nUse the configured Lean project with import Mathlib'
+                    if item.get('imports'):
+                        prompt += ' and ' + ', '.join(item['imports'])
+                    prompt += '.\n'
+                elif item.get('imports'):
                     # 例如 Formal Conjectures 的题：定义在导入的模块里，不在前置部分；告诉 agent 去哪里读，以及不能引用原题
                     source = PROJECT / '.lake' / 'packages' / 'formal_conjectures' / item['source'] if item.get('source') else '(not recorded)'
                     prompt += SOURCE_NOTE.format(imports=', '.join(item['imports']), source=source)

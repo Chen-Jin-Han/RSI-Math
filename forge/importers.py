@@ -9,6 +9,25 @@ import re
 OPEN, CLOSE = '([{', ')]}'
 
 
+def goldbach_problems(data, task_ids=()):
+    """Convert entries from the desk's research/gaps.json into bench rows."""
+    wanted = set(task_ids)
+    rows = []
+    for entry in data['gaps']:
+        task_id = entry['id']
+        if wanted and task_id not in wanted:
+            continue
+        if not re.fullmatch(r'[A-Za-z][A-Za-z0-9_-]*', task_id):
+            raise ValueError(f'Invalid Goldbach task ID: {task_id!r}')
+        rows.append(dict(name=task_id.replace('-', '_'), task_id=task_id, statement=entry['statement'],
+                         statement_format='term', task_file=entry['file'], task_module=entry['module'],
+                         imports=entry.get('imports', [])))
+    missing = wanted - {row['task_id'] for row in rows}
+    if missing:
+        raise ValueError('Unknown Goldbach task IDs: ' + ', '.join(sorted(missing)))
+    return rows
+
+
 def convert_big_operators(text):
     """把 `∑ x in s, body` / `∏ x : T in s, body` 改成 `∑ x ∈ s, (body)` / `∏ x ∈ (s : Finset T), (body)`。
 

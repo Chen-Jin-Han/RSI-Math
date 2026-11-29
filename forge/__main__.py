@@ -83,6 +83,9 @@ def main(argv=None):
     p = sub.add_parser('bench-import', help='导入固定评测集（JSONL，每行 {name, statement}）；评测题从此不能进库')
     p.add_argument('set'); p.add_argument('file', type=Path)
     p.add_argument('--opens', default='', help='题目依赖的记号设置，例如 "BigOperators Real Nat Topology Rat"')
+    p.add_argument('--lean-project', type=Path, help='Lean 工程目录，默认用 forge 自带的 lean/')
+    p.add_argument('--goldbach', action='store_true', help='从 Goldbach research/gaps.json 导入')
+    p.add_argument('--task', action='append', default=[], help='Goldbach 任务 ID，可重复；默认导入全部')
     p = sub.add_parser('bench-check', help='对一道评测题校验证明：只判对错，不入库，记入某个轮次')
     p.add_argument('set'); p.add_argument('problem'); p.add_argument('file', type=Path)
     p.add_argument('--run', required=True, help='轮次名，例如 2026-11-16-a'); p.add_argument('--agent', default='anonymous')
@@ -292,7 +295,7 @@ def main(argv=None):
         emit(dict(ok=True, helpers=len(wanted), indexed=len(infos)))
     elif args.command == 'bench-import':
         from . import bench
-        emit(bench.import_set(args.set, args.file, args.opens))
+        emit(bench.import_set(args.set, args.file, args.opens, args.lean_project, args.goldbach, args.task))
     elif args.command == 'bench-check':
         from . import bench
         result = bench.check(args.set, args.problem, args.file.read_text(encoding='utf-8'), args.run, args.agent)

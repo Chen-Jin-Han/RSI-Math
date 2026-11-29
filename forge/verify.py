@@ -2,14 +2,14 @@
 import re
 import uuid
 
-from .leanrun import ALLOWED_AXIOMS, run_source
+from .leanrun import ALLOWED_AXIOMS, PROJECT, run_source
 from .statement import StatementError, analyse_definition, analyse_submission, closed_form, is_disproof, split_signature
 
 HEADER = 'import Mathlib\nimport Mathlib2\nimport Forge\nset_option autoImplicit false\nset_option relaxedAutoImplicit false\n'
 MODULE = re.compile(r'[A-Za-z_][A-Za-z0-9_]*(\.([A-Za-z_][A-Za-z0-9_]*|«[^«»\n]+»))*')
 
 
-def header(imports=(), library=True):
+def header(imports=(), library=True, project=None):
     """HEADER 加上评测题自带的模块导入（例如 Formal Conjectures 的题目模块，题目里的定义在那里）。
 
     import 必须在文件最前面，所以插在固定的三行 import 之后。模块名只许是普通的点分名字，防止借 import 行注入别的命令。
@@ -20,11 +20,27 @@ def header(imports=(), library=True):
             raise ValueError(f'不合法的模块名：{module!r}')
         extra.append(f'import {module}\n')
     head, _, rest = HEADER.partition('set_option')
+    if project:
+        # 同一份校验器源码由外部工程的 Lean 编译；不加载另一个工具链生成的 olean。
+        checker = (PROJECT / 'Forge.lean').read_text(encoding='utf-8').split('import Lean\n', 1)[1]
+        return 'import Lean\nimport Mathlib\n' + ''.join(extra) + 'section\n' + checker + '\nend\nset_option' + rest
     if not library:
         # 不引用 Mathlib2 的检查（例如组合拆解里评测题的子引理）不导入它：别的进程重建库时不用等入库锁
         head = head.replace('import Mathlib2\n', '')
     return head + ''.join(extra) + 'set_option' + rest
 HEARTBEATS = 400000
+
+
+def task_signature(task):
+    return ': ' + task['statement'] if task.get('statement_format') == 'term' else task['statement']
+
+
+def _proof_prefix(task):
+    opens, preamble = task.get('opens', ''), task.get('preamble', '')
+    return (header(task.get('imports'), task.get('library', True), task.get('lean_project')) +
+            (preamble.rstrip('\n') + '\n' if preamble else '') +
+            f'set_option maxHeartbeats {HEARTBEATS}\nnamespace Mathlib2\nsection\n' +
+            (f'open {opens}\n' if opens else ''))
 
 # 分诊阶梯：先问库里是否已有（exact?），再试一遍常用自动化。能被自动化关掉的命题不值得花 agent 的预算。
 LADDER = ['exact?', 'rfl', 'decide', 'simp', 'norm_num', 'omega', 'linarith', 'nlinarith', 'positivity', 'ring',
@@ -57,17 +73,14 @@ def check_submission(task, body, disproof=False, timeout=300, closed=None):
         # 题目自身的命题有问题时 closed_form 仍然抛异常，让数据错误显出来。
         return dict(ok=False, kind='disproved' if disproof else 'proved', reason=f'提交格式不合规：{exc}')
     nonce = uuid.uuid4().hex
-    # 评测集的题目可能依赖记号设置（例如 miniF2F 的 `open Real Nat …`）；只影响解析，不影响内核里的命题。
     opens = task.get('opens', '')
-    # 评测题可以带前置定义（例如 PutnamBench 的 `abbrev …_solution := 官方答案`）：由数据集给出、放在最前面，agent 不能改
-    preamble = task.get('preamble', '')
-    prefix = header(task.get('imports'), task.get('library', True)) + (preamble.rstrip('\n') + '\n' if preamble else '') + f'set_option maxHeartbeats {HEARTBEATS}\nnamespace Mathlib2\nsection\n' + (f'open {opens}\n' if opens else '')
+    prefix = _proof_prefix(task)
     offset = prefix.count('\n')
     main = names[-1]
     tail = '\nend\nend Mathlib2\n' + ''.join(f'#forge_info "{nonce}" Mathlib2.{n}\n' for n in names)
-    closed = closed or closed_form(task['statement'])
+    closed = closed or closed_form(task_signature(task))
     tail += f'open Mathlib2 {opens} in\n#forge_match "{nonce}" Mathlib2.{main} "{"disproved" if disproof else "proved"}" ({closed})\n'
-    result = run_source(prefix + body.rstrip('\n') + tail, timeout=timeout, nonce=nonce)
+    result = run_source(prefix + body.rstrip('\n') + tail, timeout=timeout, nonce=nonce, project=task.get('lean_project'))
     out = dict(ok=False, kind='disproved' if disproof else 'proved', names=names, elapsed=round(result.elapsed, 1))
     if result.timed_out:
         return dict(out, reason=f'编译超时（{timeout} 秒）。把证明拆成更小的辅助引理，或换更直接的策略。')
@@ -244,12 +257,11 @@ def check_sketch(task, body, timeout=300, closed=None):
     nonce = uuid.uuid4().hex
     marked = HOLE.sub(f'forge_hole "{nonce}"', body)
     # 评测题（例如 Formal Conjectures）的骨架：与 check_submission 一样带上题目自己的导入、前置定义和记号设置
-    opens, preamble = task.get('opens', ''), task.get('preamble', '')
-    prefix = (header(task.get('imports'), task.get('library', True)) + (preamble.rstrip('\n') + '\n' if preamble else '') +
-              f'set_option maxHeartbeats {HEARTBEATS}\nnamespace Mathlib2\nsection\n' + (f'open {opens}\n' if opens else ''))
+    opens = task.get('opens', '')
+    prefix = _proof_prefix(task)
     offset = prefix.count('\n')
-    tail = f'\nend\nend Mathlib2\nopen Mathlib2 {opens} in\n#forge_match "{nonce}" Mathlib2.{names[-1]} "proved" ({closed or closed_form(task["statement"])})\n'
-    result = run_source(prefix + marked.rstrip('\n') + tail, timeout=timeout, nonce=nonce)
+    tail = f'\nend\nend Mathlib2\nopen Mathlib2 {opens} in\n#forge_match "{nonce}" Mathlib2.{names[-1]} "proved" ({closed or closed_form(task_signature(task))})\n'
+    result = run_source(prefix + marked.rstrip('\n') + tail, timeout=timeout, nonce=nonce, project=task.get('lean_project'))
     if result.timed_out:
         return dict(ok=False, reason=f'骨架编译超时（{timeout} 秒）')
     errors = result.errors()
@@ -361,7 +373,7 @@ def validate_statements(statements, timeout=180):
     return out
 
 
-def statement_hashes(statements, opens='', timeout=900, preambles=None, imports=()):
+def statement_hashes(statements, opens='', timeout=900, preambles=None, imports=(), project=None):
     """一次 Lean 运行里求若干命题（`<绑定> : <结论>` 形式）的结构哈希，与分诊用的是同一个哈希。无效的为 None。
 
     `opens` 只影响记号解析；哈希取自内核里的命题，所以与不带 open 写出的同一命题一致。
@@ -369,7 +381,9 @@ def statement_hashes(statements, opens='', timeout=900, preambles=None, imports=
     nonce = uuid.uuid4().hex
     # opens 可以是全体共用的一个字符串，也可以是与 statements 等长的列表（每题各自的记号设置）
     per_item = opens if isinstance(opens, list) else [opens] * len(statements)
-    lines = header(imports).rstrip('\n').split('\n') + ['namespace ForgeBench', 'open Mathlib2']
+    lines = header(imports, project=project).rstrip('\n').split('\n') + ['namespace ForgeBench']
+    if not project:
+        lines.append('open Mathlib2')
     spans = []
     pre = preambles or [''] * len(statements)
     for index, (statement, item_opens, item_pre) in enumerate(zip(statements, per_item, pre)):
@@ -382,9 +396,9 @@ def statement_hashes(statements, opens='', timeout=900, preambles=None, imports=
         lines.extend(body.split('\n'))
         spans.append((start, len(lines)))
     lines.append('end ForgeBench')
-    names = [f'ForgeBench.P{i}.b{i}' if (pre[i] if i < len(pre) else '') else f'ForgeBench.b{i}' for i in range(len(statements))]
+    names = [f'ForgeBench.P{i}.b{i}' if pre[i] else f'ForgeBench.b{i}' for i in range(len(statements))]
     lines += [f'#forge_info "{nonce}" {name}' for name in names]
-    result = run_source('\n'.join(lines) + '\n', timeout=timeout, nonce=nonce)
+    result = run_source('\n'.join(lines) + '\n', timeout=timeout, nonce=nonce, project=project)
     infos = {i['name']: i['hash'] for i in result.tagged('FORGE_INFO')}
     out = []
     for index, (start, end) in enumerate(spans):
@@ -393,11 +407,11 @@ def statement_hashes(statements, opens='', timeout=900, preambles=None, imports=
     return out
 
 
-def constant_hashes(names, imports=(), timeout=900):
+def constant_hashes(names, imports=(), timeout=900, project=None):
     """若干已有常量（例如 Formal Conjectures 里的原题）的结构哈希：name -> hash，取不到的不出现。"""
     nonce = uuid.uuid4().hex
-    source = header(imports) + ''.join(f'#forge_info "{nonce}" {name}\n' for name in names)
-    result = run_source(source, timeout=timeout, nonce=nonce)
+    source = header(imports, project=project) + ''.join(f'#forge_info "{nonce}" {name}\n' for name in names)
+    result = run_source(source, timeout=timeout, nonce=nonce, project=project)
     return {i['name']: i['hash'] for i in result.tagged('FORGE_INFO')}
 
 

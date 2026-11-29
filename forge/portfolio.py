@@ -22,6 +22,7 @@ from . import bench, provenance
 from .leanrun import DATA, PROJECT, ROOT, SCRATCH
 from .scheduler import FORGE, PREAMBLE_NOTE, SOURCE_NOTE, Scheduler
 from .statement import StatementError
+from .verify import task_signature
 
 STATE_DIR = SCRATCH / 'portfolio'  # 在仓库外：状态里有证明原文，见 provenance.py
 LEGACY_STATE_DIR = DATA / 'staging' / 'portfolio'
@@ -105,8 +106,11 @@ def _notes(item):
     if item.get('preamble'):
         notes += PREAMBLE_NOTE.format(preamble=item['preamble'])
     if item.get('imports'):
-        source = PROJECT / '.lake' / 'packages' / 'formal_conjectures' / item['source'] if item.get('source') else '(not recorded)'
-        notes += SOURCE_NOTE.format(imports=', '.join(item['imports']), source=source)
+        if item.get('lean_project'):
+            notes += f'\nThe checker imports {", ".join(item["imports"])}.\n'
+        else:
+            source = PROJECT / '.lake' / 'packages' / 'formal_conjectures' / item['source'] if item.get('source') else '(not recorded)'
+            notes += SOURCE_NOTE.format(imports=', '.join(item['imports']), source=source)
     return notes
 
 
@@ -127,9 +131,11 @@ def load_state(run):
 
 def _task(item, name=None, statement=None):
     """检查用的任务：评测题本身，或者它的一个子引理（闭命题）——都带上题目的导入、前置定义和记号设置。"""
-    return dict(name=name or item['name'], statement=statement if statement is not None else item['statement'],
-                opens=item.get('opens', ''), preamble=item.get('preamble', ''), imports=item.get('imports', []),
-                library=False)  # 子引理不进库、也不引用库：不导入 Mathlib2，就不必等别的进程重建库
+    task = dict(item, name=name or item['name'], library=False)
+    if statement is not None:
+        task['statement'] = statement
+        task.pop('statement_format', None)
+    return task
 
 
 def sketch_check(run, problem, path):
@@ -400,7 +406,7 @@ class Portfolio(Scheduler):
         dag = f'd{k}'
         path = self.scratch / agent / f'{problem}.{dag}.sketch.lean'
         path.unlink(missing_ok=True)
-        prompt = SKETCH_PROMPT.format(k=k, K=self.k, root=ROOT, agent=agent, name=problem, statement=item['statement'],
+        prompt = SKETCH_PROMPT.format(k=k, K=self.k, root=item.get('lean_project', ROOT), agent=agent, name=problem, statement=task_signature(item),
                                       opens_note=_opens_note(item), notes=_notes(item), forge=FORGE, run=self.run, file=path,
                                       strategy=STRATEGIES[(k - 1) % len(STRATEGIES)])
         began = time.time()

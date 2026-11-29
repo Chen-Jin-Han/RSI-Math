@@ -100,24 +100,24 @@ def _sweep_checks(now=None):
             pass
 
 
-def run_source(source, timeout=180, nonce=None, keep=False):
-    """把 source 写成临时文件，在固定的 Lean 工程环境里编译。"""
+def run_source(source, timeout=180, nonce=None, keep=False, project=None):
+    """把 source 写成临时文件，在指定的 Lean 工程环境里编译。"""
     CHECKS.mkdir(parents=True, exist_ok=True)
     _sweep_checks()
     path = CHECKS / f'check_{os.getpid()}_{uuid.uuid4().hex}.lean'
     path.write_text(source, encoding='utf-8')
     try:
-        return _run_file(path, timeout, nonce)
+        return _run_file(path, timeout, nonce, project=project)
     finally:
         if not keep:
             path.unlink(missing_ok=True)
 
 
-def _run_file(path, timeout, nonce):
+def _run_file(path, timeout, nonce, project=None):
     command = [find_lake(), 'env', 'lean', '--json', str(path)]
     start = time.perf_counter()
     timed_out = False
-    proc = subprocess.Popen(command, cwd=PROJECT, env=_env(), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+    proc = subprocess.Popen(command, cwd=project or PROJECT, env=_env(), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                             text=True, encoding='utf-8', errors='replace', start_new_session=os.name != 'nt')
     try:
         stdout, stderr = proc.communicate(timeout=timeout)
