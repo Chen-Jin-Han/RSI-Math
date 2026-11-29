@@ -148,7 +148,7 @@ def check(name, problem, body, run, agent, before=None, exclude=(), inherited=No
     copy = None
     if solved and before is not None:
         from . import provenance
-        copy = provenance.check(body, before, exclude=exclude, references=provenance.desk_references(item))
+        copy = provenance.check_task(item, body, before, exclude=exclude)
         if inherited and not copy['copied']:
             copy.update(copied=True, source=inherited)
     RUNS.mkdir(parents=True, exist_ok=True)

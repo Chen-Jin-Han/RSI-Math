@@ -9,12 +9,14 @@
 只比较草稿和拆解状态，不比较 Mathlib2 库本身——引用库里的定理是知识复利，正是想要的。
 """
 import json
+import re
 import subprocess
 import threading
 import time
-from itertools import chain
+from functools import lru_cache
 from pathlib import Path
 
+from . import goldbach
 from .leanrun import CHECKS, DATA, ROOT, SCRATCH
 
 # 旧位置（移出仓库之前）：里面的文件还在，照样算作可能被抄的来源
@@ -110,8 +112,9 @@ def _walk(root):
 def sources(before, roots=None, exclude=()):
     """在 before（时间戳）之前就存在的草稿和拆解状态文件；exclude 里的目录和文件不算。
     不给 roots 时比 SCRATCH（除了 Lean 检查的临时文件）和所有检出里的旧位置（legacy_dirs）。"""
-    exclude = [Path(e) for e in exclude] + ([] if roots else [CHECKS])
-    for path in (p for r in (roots or (SCRATCH, *legacy_dirs())) for p in _walk(r)):
+    exclude = [Path(e) for e in exclude] + ([CHECKS] if roots is None else [])
+    selected = (SCRATCH, *legacy_dirs()) if roots is None else roots
+    for path in (p for r in selected for p in _walk(r)):
         if path.suffix not in ('.lean', '.json') or not path.is_file():
             continue
         if any(path == e or e in path.parents for e in exclude):
@@ -124,22 +127,84 @@ def sources(before, roots=None, exclude=()):
             yield path, mtime
 
 
-def desk_references(item):
-    if not item.get('task_file'):
-        return ()
-    project = Path(item['lean_project'])
-    return (project / 'Conjectures', project.parent / 'research/reference-proofs')
+TOKEN = re.compile(rf'{goldbach.IDENT}(?:\.{goldbach.IDENT})*|\d+|:=|=>|[^\s]')
+BINDERS = re.compile(rf'[({{\[⦃]\s*((?:{goldbach.IDENT}\s+)*{goldbach.IDENT})\s*:')
+LOCAL = re.compile(rf'\b(?:haveI?|letI?|replace|suffices)\s+({goldbach.IDENT})\s*(?=:=|:)')
+INTRO = re.compile(rf'\b(?:intro|intros|rintro)\s+((?:{goldbach.IDENT}[ \t]+)*{goldbach.IDENT})')
+LAMBDA = re.compile(rf'\bfun\s+((?:{goldbach.IDENT}\s+)*{goldbach.IDENT})\s*=>')
+PATTERN = re.compile(r'\b(?:obtain|rcases)\b[^;\n]*?⟨([^⟩]*)⟩')
+GRAM_WIDTH = 8
+DESK_OVERLAP = .60
 
 
-def check(text, before, roots=None, exclude=(), references=()):
+def _fingerprints(text):
+    source = goldbach._without_comments(text)
+    declarations = list(goldbach.DECLARATION.finditer(source))
+    spans = [(match.end(), declarations[i + 1].start() if i + 1 < len(declarations) else len(source))
+             for i, match in enumerate(declarations)]
+    blocks = []
+    for start, end in spans:
+        marker = goldbach.PROOF_START.search(source, start, end)
+        if not marker:
+            marker = re.compile(':=').search(source, start, end)
+        if marker:
+            blocks.append((source[start:marker.start()], source[marker.end():end]))
+    if not declarations:
+        blocks.append(('', source))
+    for header, body in blocks:
+        locals_ = {name for group in BINDERS.findall(header + '\n' + body) for name in group.split()}
+        for pattern in (LOCAL, INTRO, LAMBDA, PATTERN):
+            locals_.update(name for group in pattern.findall(body) for name in goldbach.MODULE_NAME.findall(group))
+        tokens = ['<local>' if token in locals_ else token
+                  for line in goldbach.significant_lines(body)
+                  for token in TOKEN.findall(line)]
+        grams = {hash(tuple(tokens[i:i + GRAM_WIDTH])) for i in range(len(tokens) - GRAM_WIDTH + 1)}
+        if grams:
+            yield grams
+
+
+@lru_cache(maxsize=32)
+def _desk_fingerprints(path, mtime):
+    return set().union(*_fingerprints(path.read_text(encoding='utf-8', errors='replace')))
+
+
+def _check_desk(item, body):
+    root = Path(item['lean_project']).parent
+    known = goldbach.task_filter(item)
+    references = [Path(item['task_file']), *sorted(known.leak_removed)]
+    mine = list(_fingerprints(body))
+    best = dict(copied=False, overlap=0.0, shared=0, source=None)
+    if not mine:
+        return best
+    for relative in references:
+        path = root / relative
+        if not path.is_file():
+            continue
+        source = _desk_fingerprints(path, path.stat().st_mtime_ns)
+        for grams in mine:
+            shared = len(grams & source)
+            overlap = shared / len(grams)
+            copied = shared >= MIN_SHARED and overlap >= DESK_OVERLAP
+            if (copied, overlap, shared) > (best['copied'], best['overlap'], best['shared']):
+                best.update(copied=copied, overlap=overlap, shared=shared, source=str(path))
+    best['overlap'] = round(best['overlap'], 3)
+    return best
+
+
+def check_task(item, body, before, exclude=()):
+    if item.get('task_file'):
+        return _check_desk(item, body)
+    return check(body, before, exclude=exclude)
+
+
+def check(text, before, roots=None, exclude=()):
     """返回和这份证明重合最多的旧文件：dict(copied, overlap, shared, source)。没有可比的行时 overlap 为 0。
     exclude：不算来源的目录和文件，例如组合拆解接着跑时它自己上一次留下的引理。"""
     mine = lines(text)
     best = dict(copied=False, overlap=0.0, shared=0, source=None)
     if not mine:
         return best
-    known = sources(float('inf'), roots=references, exclude=exclude) if references else ()
-    for path, mtime in chain(sources(before, roots, exclude), known):
+    for path, mtime in sources(before, roots, exclude):
         shared = len(mine & _file_lines(path, mtime))
         if shared > best['shared']:
             best.update(shared=shared, overlap=round(shared / len(mine), 3), source=str(path))

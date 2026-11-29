@@ -45,10 +45,9 @@ def _without_comments(source):
     return ''.join(parts)
 
 
-def proof_lines(source):
+def significant_lines(source):
     """Significant lines after comments, spacing and short standalone tactics are removed."""
-    return {line for raw in source.splitlines()
-            if len(line := ' '.join(raw.split())) > 8 and line != ':= by'}
+    return (line for raw in source.splitlines() if len(line := ' '.join(raw.split())) > 8)
 
 
 def proof_texts(source, name):
@@ -167,7 +166,7 @@ def _line_index(project):
         if b'\0' in raw:
             continue
         text = _without_comments(raw.decode('utf-8', errors='replace'))
-        for line in proof_lines(text):
+        for line in set(significant_lines(text)):
             index[line].add(path)
     return index
 
@@ -175,6 +174,7 @@ def _line_index(project):
 @dataclass(frozen=True)
 class TaskFilter:
     removed: frozenset
+    leak_removed: frozenset
     leaks: tuple
     blocked: tuple
     with_reference: bool
@@ -191,7 +191,7 @@ def _task_filter(project, target, module, imports):
     overlaps, max_lines = {}, 0
     if source.is_file():
         for text in proof_texts(_without_comments(source.read_text(encoding='utf-8')), module):
-            lines = proof_lines(text)
+            lines = set(significant_lines(text))
             if not lines:
                 continue
             max_lines = max(max_lines, len(lines))
@@ -203,9 +203,10 @@ def _task_filter(project, target, module, imports):
                     overlaps[path] = (overlap, shared, len(lines))
     leaks = tuple((path, *numbers) for path, numbers in sorted(overlaps.items())
                   if numbers[0] >= LEAK_THRESHOLD)
-    removed.update(_importers_of(project, [path for path, *_ in leaks], importers))
+    leak_removed = _importers_of(project, [path for path, *_ in leaks], importers) - removed
+    removed.update(leak_removed)
     blocked = tuple(sorted(removed & required))
-    return TaskFilter(frozenset(removed), leaks, blocked, source.is_file(), max_lines,
+    return TaskFilter(frozenset(removed), frozenset(leak_removed), leaks, blocked, source.is_file(), max_lines,
                       max((numbers[0] for numbers in overlaps.values()), default=0))
 
 

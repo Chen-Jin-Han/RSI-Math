@@ -663,8 +663,9 @@ class Portfolio(Scheduler):
         for l in lemmas:
             if self.state['lemmas'][l].get('copied'):
                 return f'lemma:{l}'
-        copy = provenance.check(body, self.began, exclude=self._own_files(),
-                                references=provenance.desk_references(item or {}))
+        item = item or {}
+        copy = provenance.check_task(item, body, self.began,
+                                     exclude=() if item.get('task_file') else self._own_files())
         return copy['source'] if copy['copied'] else None
 
     # ---- lemma ----
@@ -754,13 +755,13 @@ class Portfolio(Scheduler):
         bodies = [self.state['lemmas'][l]['body'] for l in lemmas]
         began = time.time()
         body = assemble_body(problem, d['skeleton'], bodies, [(h['lemma'], h['args']) for h in d['holes']])
-        check = dict(before=self.began, exclude=self._own_files(),
+        item = self.items[problem]
+        check = dict(before=self.began, exclude=() if item.get('task_file') else self._own_files(),
                      inherited=next((f'lemma:{l}' for l in lemmas if self.state['lemmas'][l].get('copied')), None))
         result = _safe_check(self.set_name, problem, body, self.run, **check)
         used, code, slow, message, how = 0, 0, False, '', 'mechanical'
         if not result.get('solved') and self._can_call(problem):
             # 机械拼装失败：派一个 agent 手工拼，结果仍由评测检查器判定
-            item = self.items[problem]
             workspace, folder = self._agent_context(item, agent)
             files = []
             for l, b in zip(lemmas, bodies):

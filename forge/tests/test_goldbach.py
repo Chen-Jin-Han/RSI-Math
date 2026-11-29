@@ -153,16 +153,44 @@ class ExternalBenchTests(unittest.TestCase):
         report = goldbach.eligibility([item, blocked])
         self.assertEqual((report['eligible'], report['ineligible'], report['overlap_ge_80']), (1, 1, 2))
 
-    def test_desk_proof_is_a_copy_source_even_if_newer_than_round(self):
-        source = self.project / 'Conjectures/Goldbach/Exception.lean'
-        source.parent.mkdir(parents=True)
-        proof = '\n'.join(f'  have statement_{n} := distinct_content_{n}' for n in range(7))
-        source.write_text('theorem Desk.Exception : True := by\n' + proof, encoding='utf-8')
-        refs = provenance.desk_references(dict(lean_project=str(self.project), task_file='x'))
-        result = provenance.check('theorem L_exception : True := by\n' + proof, time.time() - 60,
-                                  roots=[self.root / 'empty'], references=refs)
-        self.assertTrue(result['copied'])
-        self.assertEqual(result['source'], str(source))
+    def test_goldbach_copy_detection_uses_same_sources_in_both_arms(self):
+        desk = self.project.parent
+        source = self.project / 'Exception.lean'
+        sibling = self.project / 'Sibling.lean'
+        proof = ('  intro original\n'
+                 '  have previous : 0 ≤ original + 1 := Nat.zero_le (original + 1)\n'
+                 '  exact le_trans (Nat.zero_le 0) previous\n')
+        distinct = ('  intro other\n'
+                    '  have separate : 0 ≤ other + 1 := by positivity\n'
+                    '  exact Nat.le_of_lt (Nat.lt_succ_self _)\n'
+                    '  simp\n  ring\n  omega\n  exact?\n')
+        header = ' : (∀ problem : Nat, 0 ≤ problem + 1) := by\n'
+        source.write_text('theorem Exception' + header + proof, encoding='utf-8')
+        sibling.write_text('theorem Sibling' + header + proof + '  have sibling_code := Nat.add_comm 27 30\n', encoding='utf-8')
+        independent = 'theorem L_exception' + header + distinct
+        unrelated = self.project / 'Unrelated.lean'
+        unrelated.write_text(independent, encoding='utf-8')
+        subprocess.run(['git', 'init', '-q', str(desk)], check=True)
+        subprocess.run(['git', 'add', '.'], cwd=desk, check=True)
+        scratch = self.root / 'other-arm'
+        scratch.mkdir()
+        (scratch / 'prior.lean').write_text(independent, encoding='utf-8')
+        item = dict(name='L_exception', statement=': True', lean_project=str(self.project),
+                    task_file='lean/Exception.lean', task_module='Exception')
+        renamed = ('theorem L_exception' + header +
+                   proof.replace('original', 'different_name').replace('previous', 'next_step')
+                   .replace(':= Nat.zero_le', ':=\n    Nat.zero_le'))
+        with mock.patch.object(scheduler, 'RUNS', self.root / 'logs'), \
+                mock.patch.object(bench, 'load', return_value=[item]), \
+                mock.patch.object(bench, 'check_submission', return_value=dict(ok=True, kind='proved')), \
+                mock.patch.object(provenance, 'SCRATCH', scratch), \
+                mock.patch.object(provenance, 'legacy_dirs', side_effect=AssertionError('scratch consulted')):
+            p = portfolio.Portfolio('planned')
+            for body, expect in [(source.read_text(), True), (renamed, True), (independent, False)]:
+                result = bench.check('desk', item['name'], body, 'direct', 'scheduler', before=time.time() - 60)
+                self.assertEqual(result['copy']['copied'], expect, result['copy'])
+                self.assertEqual(p._copy_of(body, item=item), result['copy']['source'] if expect else None)
+        self.assertEqual(list(provenance.sources(time.time(), roots=[])), [])
 
     def test_both_arms_pass_the_clean_project_to_the_offline_launcher(self):
         workspace = goldbach.Workspace(self.root / 'clean/lean', self.root / 'packages', self.root / 'sysroot')
