@@ -94,7 +94,8 @@ def main(argv=None):
     p.add_argument('--out', type=Path, help='完整报告的 JSON 路径；默认输出到 stdout')
     p = sub.add_parser('bench-check', help='对一道评测题校验证明：只判对错，不入库，记入某个轮次')
     p.add_argument('set'); p.add_argument('problem'); p.add_argument('file', type=Path)
-    p.add_argument('--run', required=True, help='轮次名，例如 2026-11-16-a'); p.add_argument('--agent', default='anonymous')
+    p.add_argument('--run', help='轮次名，例如 2026-11-16-a'); p.add_argument('--agent', default='anonymous')
+    p.add_argument('--desk-reference', action='store_true', help='校验 Goldbach 合并证明源文件，不记评测成绩')
     p = sub.add_parser('bench-score', help='评测集各轮次的成绩'); p.add_argument('set')
     p = sub.add_parser('run', help='调度外部 agent（默认本机 Codex）无人值守地清队列或跑评测')
     p.add_argument('--run', required=True, help='轮次名，日志写到 forge/data/runs/<轮次>.jsonl')
@@ -333,7 +334,12 @@ def main(argv=None):
         emit(result)
     elif args.command == 'bench-check':
         from . import bench
-        result = bench.check(args.set, args.problem, args.file.read_text(encoding='utf-8'), args.run, args.agent)
+        if args.desk_reference:
+            result = bench.check_desk_reference(args.set, args.problem, args.file)
+        else:
+            if not args.run:
+                parser.error('bench-check requires --run for scored submissions')
+            result = bench.check(args.set, args.problem, args.file.read_text(encoding='utf-8'), args.run, args.agent)
         emit(result); return 0 if result.get('solved') else 1
     elif args.command == 'bench-score':
         from . import bench

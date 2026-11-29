@@ -38,6 +38,7 @@ def import_set(name, source, opens='', lean_project=None, goldbach=False, task_i
     `opens`：题目依赖的记号设置（如 `Real Nat`），随题目一起保存，校验证明时自动加上。
     """
     if goldbach:
+        from .goldbach import build_imports, check_reference, reference_file
         from .importers import goldbach_problems
         if lean_project is None:
             raise ValueError('--goldbach requires --lean-project')
@@ -66,7 +67,6 @@ def import_set(name, source, opens='', lean_project=None, goldbach=False, task_i
     with nullcontext() if project else locked():
         for imports, group in groups.items():
             if goldbach:
-                from .goldbach import build_imports
                 build_imports(Path(project), imports, capture=True)
             digests = statement_hashes([task_signature(item) for item in group],
                                        opens=[item.get('opens', opens) for item in group],
@@ -93,6 +93,13 @@ def import_set(name, source, opens='', lean_project=None, goldbach=False, task_i
         elif item.get('origin') and original.get(item['name']) != digest:
             unfaithful.append(row)
         else:
+            if goldbach and reference_file(row).is_file():
+                verdict = check_reference(row, digest)
+                if not verdict['ok']:
+                    raise ValueError(f'Goldbach reference check failed for {item["task_id"]}: {verdict["reason"]}'
+                                     f' (bench hash {digest}, merged hash {verdict.get("actual_hash")})'
+                                     f' {verdict.get("errors", "")}')
+                row['origin'] = item['task_module']
             kept.append(row)
     BENCH.mkdir(parents=True, exist_ok=True)
     _path(name).write_text(''.join(json.dumps(i, ensure_ascii=False) + '\n' for i in kept), encoding='utf-8')
@@ -128,6 +135,17 @@ def _desk_body(item, body):
     if any(m not in allowed for line in prefix.splitlines() if line.strip() for m in line.split()[1:]):
         return body  # let the submission checker reject unexpected imports
     return declaration.sub(lambda m: f'{m[1]} {item["name"]}', body[len(prefix):], count=1)
+
+
+def check_desk_reference(name, problem, file):
+    from . import goldbach
+    item = next((i for i in load(name) if i['name'] == problem), None)
+    if not item or not item.get('task_file'):
+        return dict(ok=False, solved=False, reason='No Goldbach task with that name')
+    expected = goldbach.reference_file(item)
+    if not expected.is_file() or file.resolve() != expected.resolve():
+        return dict(ok=False, solved=False, reason='Expected the frozen desk proof file', file=str(expected))
+    return dict(goldbach.check_reference(item, item['hash']), file=str(expected))
 
 
 def check(name, problem, body, run, agent, before=None, exclude=(), inherited=None):

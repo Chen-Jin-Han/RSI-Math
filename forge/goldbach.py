@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Optional
 
 from .leanrun import find_lake, run_source
-from .verify import MODULE
+from . import verify
 
 REFERENCE_PROOFS = Path('research/reference-proofs')
 TRIVIA = re.compile(r'\s+|--[^\n]*|/-')
@@ -210,11 +210,30 @@ def _task_filter(project, target, module, imports):
                       max((numbers[0] for numbers in overlaps.values()), default=0))
 
 
-def task_filter(item):
+def _task_paths(item):
     project, target = Path(item['lean_project']), Path(item['task_file'])
     if not target.parts or target.parts[0] != project.name or '..' in target.parts:
         raise ValueError(f'Invalid Goldbach proof path: {target}')
+    return project, target
+
+
+def task_filter(item):
+    project, target = _task_paths(item)
     return _task_filter(project, target, item['task_module'], tuple(item.get('imports', ())))
+
+
+def reference_file(item):
+    project, target = _task_paths(item)
+    return project.parent / target
+
+
+def check_reference(item, expected_hash):
+    project, target = _task_paths(item)
+    origin = item['task_module']
+    if not (project.parent / target).is_file() or _module(project, target) != origin:
+        raise ValueError(f'Missing or mismatched frozen proof path for {item["name"]}')
+    build_imports(project, [origin], capture=True)
+    return verify.check_reference(item, origin, expected_hash)
 
 
 def eligibility(items):
@@ -273,7 +292,7 @@ def prepare(item, destination):
     files, _ = _tracked_sources(project)
     copy_project = destination / project.name
     imports = ['Mathlib', *item.get('imports', [])]
-    if any(not MODULE.fullmatch(module) for module in imports):
+    if any(not verify.MODULE.fullmatch(module) for module in imports):
         raise ValueError('Invalid Goldbach import')
     packages = (project / '.lake/packages').resolve(strict=True)
     for relative in files:
@@ -302,7 +321,7 @@ def prepare(item, destination):
 def build_imports(project, imports, capture=False):
     """Build local modules against the project's already populated package cache."""
     for module in imports:
-        if not MODULE.fullmatch(module):
+        if not verify.MODULE.fullmatch(module):
             raise ValueError(f'Invalid Goldbach import: {module!r}')
         if (project / Path(*module.split('.')).with_suffix('.lean')).is_file():
             cmd = [find_lake(), 'build', module]

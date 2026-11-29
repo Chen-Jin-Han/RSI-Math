@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 from forge import bench, goldbach, leanrun, portfolio, provenance, scheduler, verify
+from forge.statement import StatementError, split_signature
 
 
 class ExternalBenchTests(unittest.TestCase):
@@ -81,6 +82,56 @@ class ExternalBenchTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'Lean called'):
                 bench.check('desk', 'L_exception', 'theorem L_exception : True := trivial', 'r', 'test')
         self.assertIn(f'"proved" ({statement})', run.call_args.args[0])
+
+    def test_instance_and_have_bindings_are_benchmark_terms(self):
+        for term in ('letI := Classical.propDecidable; True',
+                     'haveI := Classical.propDecidable; True',
+                     'have n : Nat := 0; n = 0'):
+            self.assertEqual(split_signature(': ' + term, allow_let=True), ('', term))
+        with self.assertRaises(StatementError):
+            split_signature(': True := by trivial', allow_let=True)
+
+    def test_import_verifies_frozen_reference_and_keeps_prior_set_on_mismatch(self):
+        entry = dict(id='L-exception', file='lean/Desk/Exception.lean', module='Desk.Exception',
+                     imports=[], statement='have n := 0; n = 0')
+        proof = self.project.parent / entry['file']
+        proof.parent.mkdir()
+        proof.write_text('theorem Desk.Exception : True := trivial\n', encoding='utf-8')
+        with mock.patch.object(bench, 'statement_hashes', return_value=['digest']), \
+                mock.patch.object(goldbach, 'build_imports') as build, \
+                mock.patch.object(verify, 'check_reference', return_value=dict(ok=True, solved=True)) as verify_origin:
+            self.assertEqual(self.import_tasks(entry)['imported'], 1)
+            item, = bench.load('desk')
+            self.assertEqual(item['origin'], entry['module'])
+            self.assertEqual(item['imports'], [])
+            self.assertEqual(verify_origin.call_args.args[1:], (entry['module'], 'digest'))
+            self.assertEqual(build.call_args.args[1], [entry['module']])
+            self.assertTrue(bench.check_desk_reference('desk', 'L_exception', proof)['solved'])
+            self.assertFalse(bench.check_desk_reference('desk', 'L_exception', self.root / 'fake.lean')['ok'])
+            self.assertFalse(bench.RUNS.exists())
+            verify_origin.return_value = dict(ok=False, reason='Statement mismatch with the merged theorem')
+            with self.assertRaisesRegex(ValueError, 'L-exception: Statement mismatch'):
+                self.import_tasks(dict(entry, statement='False'))
+            self.assertEqual(bench.load('desk'), [item])
+
+    def test_frozen_reference_compares_original_statement_and_standalone_hash(self):
+        item = dict(name='L_exception', statement='have n := 0; n = 0', statement_format='term',
+                    lean_project=str(self.project), imports=['Desk.Definitions'])
+        origin = 'Desk.Exception'
+
+        def checked(source, *, nonce, **_):
+            self.assertIn('import Desk.Exception\n', source)
+            self.assertIn('import Desk.Definitions\n', source)
+            self.assertIn(f'#forge_match "{nonce}" Desk.Exception "proved" ({item["statement"]})', source)
+            rows = [('FORGE_INFO', dict(name=origin, kind='theorem', hash='frozen', axioms=['propext'])),
+                    ('FORGE_MATCH', dict(name=origin, ok=True))]
+            messages = [dict(severity='information', data=tag + ' ' + json.dumps(dict(row, nonce=nonce)))
+                        for tag, row in rows]
+            return leanrun.Result(0, messages, '', 0, False, nonce)
+
+        with mock.patch.object(verify, 'run_source', side_effect=checked):
+            self.assertTrue(verify.check_reference(item, origin, 'frozen')['ok'])
+            self.assertFalse(verify.check_reference(item, origin, 'different')['ok'])
 
     def test_clean_workspace_removes_target_transitive_importers_and_reference_proofs(self):
         desk = self.project.parent

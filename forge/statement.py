@@ -71,7 +71,7 @@ def split_signature(signature, *, allow_let=False):
             if not conclusion:
                 break
             if assignment and (':=' in strip_comments(binders) or
-                               not re.search(r'\blet\b', strip_comments(conclusion))):
+                               not re.search(r'\b(?:letI?|haveI?)\b', strip_comments(conclusion))):
                 raise StatementError('命题里不能带证明的 `:=`')
             return binders, conclusion
     raise StatementError('命题必须是 `<binders> : <conclusion>` 的形式（没有 binder 时写 `: <conclusion>`）')

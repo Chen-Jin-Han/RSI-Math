@@ -419,6 +419,36 @@ def constant_hashes(names, imports=(), timeout=900, project=None):
     return {i['name']: i['hash'] for i in result.tagged('FORGE_INFO')}
 
 
+def check_reference(task, origin, expected_hash, timeout=300):
+    """Check a theorem from a trusted merged module against the bench statement and its standalone hash."""
+    project = task['lean_project']
+    nonce = uuid.uuid4().hex
+    closed = closed_form(task_signature(task), allow_let=True)
+    source = (header([origin, *task.get('imports', [])], project=project) +
+              f'set_option maxHeartbeats {HEARTBEATS}\n' +
+              f'#forge_info "{nonce}" {origin}\n')
+    if task.get('opens'):
+        source += f'open {task["opens"]} in\n'
+    source += f'#forge_match "{nonce}" {origin} "proved" ({closed})\n'
+    result = run_source(source, nonce=nonce, timeout=timeout, project=project)
+    info = next((i for i in result.tagged('FORGE_INFO') if i['name'] == origin), {})
+    match = any(m['name'] == origin and m['ok'] for m in result.tagged('FORGE_MATCH'))
+    actual_hash = info.get('hash')
+    axioms = sorted(info.get('axioms', []))
+    verdict = dict(ok=False, solved=False, origin=origin, expected_hash=expected_hash,
+                   actual_hash=actual_hash, axioms=axioms)
+    if result.returncode != 0 or result.errors():
+        return dict(verdict, reason='Lean could not check the merged statement',
+                    errors=_brief(result.errors(), 0), timed_out=result.timed_out)
+    if info.get('kind') != 'theorem':
+        return dict(verdict, reason='The merged module did not supply the expected theorem')
+    if not match or actual_hash != expected_hash:
+        return dict(verdict, reason='Statement mismatch with the merged theorem', statement_match=match)
+    if set(axioms) - ALLOWED_AXIOMS:
+        return dict(verdict, reason='The merged theorem uses nonstandard axioms')
+    return dict(verdict, ok=True, solved=True, statement_match=True, reason='Merged theorem matches with standard axioms')
+
+
 def describe(names, timeout=600):
     """取回库里若干声明的类型与结构哈希（给辅助引理建索引用）。"""
     nonce = uuid.uuid4().hex
