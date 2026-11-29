@@ -14,7 +14,7 @@ class ExternalBenchTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
-        self.project = self.root / 'desk' / 'lean'
+        self.project = (self.root / 'desk' / 'lean').resolve()
         self.project.mkdir(parents=True)
         (self.project / 'lean-toolchain').write_text('leanprover/lean4:v4.36.0\n')
         for attr in ('BENCH', 'RUNS'):
