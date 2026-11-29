@@ -134,7 +134,9 @@ INTRO = re.compile(rf'\b(?:intro|intros|rintro)\s+((?:{goldbach.IDENT}[ \t]+)*{g
 LAMBDA = re.compile(rf'\bfun\s+((?:{goldbach.IDENT}\s+)*{goldbach.IDENT})\s*=>')
 PATTERN = re.compile(r'\b(?:obtain|rcases)\b[^;\n]*?⟨([^⟩]*)⟩')
 GRAM_WIDTH = 8
-DESK_OVERLAP = .60
+DESK_OVERLAP = .75
+# 短证明用同样的 Mathlib 引理，独立写出来也会很像：筛选时独立证明的重合常在 0.4–0.6，至少 40 个相同片段才算抄写
+DESK_MIN_SHARED = 40
 
 
 def _fingerprints(text):
@@ -184,7 +186,7 @@ def _check_desk(item, body):
         for grams in mine:
             shared = len(grams & source)
             overlap = shared / len(grams)
-            copied = shared >= MIN_SHARED and overlap >= DESK_OVERLAP
+            copied = shared >= DESK_MIN_SHARED and overlap >= DESK_OVERLAP
             if (copied, overlap, shared) > (best['copied'], best['overlap'], best['shared']):
                 best.update(copied=copied, overlap=overlap, shared=shared, source=str(path))
     best['overlap'] = round(best['overlap'], 3)

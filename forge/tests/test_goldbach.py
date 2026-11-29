@@ -211,8 +211,11 @@ class ExternalBenchTests(unittest.TestCase):
         desk = self.project.parent
         source = self.project / 'Exception.lean'
         sibling = self.project / 'Sibling.lean'
+        # 足够长（≥ DESK_MIN_SHARED 个片段）才算得上抄写；很短的证明独立写出来也会一样
         proof = ('  intro original\n'
-                 '  have previous : 0 ≤ original + 1 := Nat.zero_le (original + 1)\n'
+                 + ''.join(f'  have step{k} : original + {k} ≤ original + {k} + 1 := Nat.le_succ (original + {k})\n'
+                           for k in range(6))
+                 + '  have previous : 0 ≤ original + 1 := Nat.zero_le (original + 1)\n'
                  '  exact le_trans (Nat.zero_le 0) previous\n')
         distinct = ('  intro other\n'
                     '  have separate : 0 ≤ other + 1 := by positivity\n'
