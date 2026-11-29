@@ -235,13 +235,15 @@ class Portfolio(Scheduler):
         # split：一条子引理用完尝试次数还没证出、而且还有图在等它时，再把它拆成 split 张子图（递归，最多 depth 层）
         self.set_name, self.k, self.lemma_attempts = set_name, k, lemma_attempts
         self.split, self.depth = split, depth
-        self.lemma_seconds = (lemma_minutes or self.task_seconds // 60) * 60
+        self.lemma_seconds = self.task_seconds if lemma_minutes is None else lemma_minutes * 60
+        if self.problem_tokens and self.lemma_seconds != self.task_seconds:
+            raise ValueError('Token-budgeted portfolio uses the same --task-minutes for planners and provers')
         self.items = {i['name']: i for i in bench.load(set_name) if i['name'] in set(problems)}
         missing = set(problems) - set(self.items)
         if missing:
             raise ValueError(f'评测集里没有这些题：{sorted(missing)}')
         if any(item.get('task_file') for item in self.items.values()):
-            self.cooldowns_left = 0
+            self.retry_in_place = True
         self.state = load_state(self.run)
         legacy = DATA / 'staging' / 'agents' / self.run
         if legacy.is_dir() and not self.scratch.exists():
@@ -398,7 +400,7 @@ class Portfolio(Scheduler):
             self._record(dict(mode='portfolio-' + work[0].replace('_', '-'), problem=problem,
                               task='/'.join(str(x) for x in work[1:3]), worker=agent, outcome='token_budget',
                               progress=bool(used), seconds=round(time.time() - began), tokens=used, exit=code,
-                              timed_out=slow, reason='Per-problem token budget exceeded' if used else 'Token usage unavailable',
+                              timed_out=slow, reason='Per-problem token budget exceeded',
                               message=self.last_raw.get(agent, '')[-800:]))
             return True
         if code == 0 or used:
@@ -408,6 +410,9 @@ class Portfolio(Scheduler):
                           outcome='agent_error', progress=False, seconds=round(time.time() - began), tokens=0, exit=code,
                           timed_out=slow, reason='agent 没有跑起来（退出码非 0、没有用 token），放回队列',
                           message=self.last_raw.get(agent, '')[-800:]))  # Codex 的原始输出：看得出是限额、断线还是别的
+        if self.problem_tokens:
+            with self.lock:
+                self.started -= 1
         self._push(work)
         return True
 
@@ -449,7 +454,7 @@ class Portfolio(Scheduler):
                                       check=_check_note(item, path, f'portfolio-sketch-check {self.run} {problem}'),
                                       strategy=STRATEGIES[(k - 1) % len(STRATEGIES)])
         began = time.time()
-        code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder, problem=problem)
+        code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder, problem=problem, artifact=path)
         if self._agent_down(code, used, agent, ('sketch', problem, k), began, slow):  # Codex 出错（不是题难）：不算一次尝试，放回队列
             return
         check = dict(ok=False, reason='没有交出骨架')
@@ -521,7 +526,7 @@ class Portfolio(Scheduler):
                                       check=_check_note(item, path, f'portfolio-sketch-check {self.run} {lemma}'),
                                       file=path, strategy=STRATEGIES[(k - 1) % len(STRATEGIES)])
         began = time.time()
-        code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder, problem=problem)
+        code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder, problem=problem, artifact=path)
         if self._agent_down(code, used, agent, ('split_sketch', problem, lemma, k), began, slow):
             return
         check = dict(ok=False, reason='没有交出骨架')
@@ -624,7 +629,7 @@ class Portfolio(Scheduler):
                                              reason=reason, skeleton=skel, lemmas=', '.join(files), file=out,
                                              check=_check_note(item, out, f'portfolio-lemma-check {self.run} {lemma}'))
         began = time.time()
-        code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder, problem=problem)
+        code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder, problem=problem, artifact=out)
         if self._agent_down(code, used, agent, ('assemble_lemma', problem, lemma, sdag, reason), began, slow):
             if not self._can_use_result(problem):
                 with self.file_lock:
@@ -694,7 +699,7 @@ class Portfolio(Scheduler):
                                      check=_check_note(item, path, f'portfolio-lemma-check {self.run} {lemma}'),
                                      minutes=self.lemma_seconds // 60, previous=previous)
         began = time.time()
-        code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder, problem=problem,
+        code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder, problem=problem, artifact=path,
                                                             seconds=self.lemma_seconds)
         if self._agent_down(code, used, agent, ('lemma', problem, lemma), began, slow):
             return
@@ -777,7 +782,7 @@ class Portfolio(Scheduler):
             prompt = ASSEMBLE_PROMPT.format(root=workspace.project if workspace else ROOT, agent=agent, name=problem,
                                             skeleton=skel, lemmas=', '.join(files), file=out,
                                             check=_check_note(item, out, f'bench-check --run {self.run}-practice {self.set_name} {problem}'))
-            code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder, problem=problem)
+            code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder, problem=problem, artifact=out)
             if self._agent_down(code, used, agent, ('assemble', problem, dag), began, slow):
                 if not self._can_use_result(problem):
                     with self.file_lock:

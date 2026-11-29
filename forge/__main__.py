@@ -22,6 +22,7 @@ import sys
 from pathlib import Path
 
 from . import insight, library, tasks
+from .scheduler import DEFAULT_TIMEOUT_CHARGE
 from .statement import StatementError
 from .verify import check_submission
 
@@ -115,8 +116,10 @@ def main(argv=None):
     p.add_argument('--resume', action='store_true', help='评测模式：在同一轮次里接着跑，已认真做过的题跳过，agent 出错作废的重跑')
     p.add_argument('--all', action='store_true', help='评测模式：所有题都重做（默认跳过以前已解出的），用于在同一设置下测基线')
     p.add_argument('--workers', type=int, default=2); p.add_argument('--max-tasks', type=int)
-    p.add_argument('--budget-minutes', type=int); p.add_argument('--task-minutes', type=int, default=20)
+    p.add_argument('--budget-minutes', type=int); p.add_argument('--task-minutes', type=int)
     p.add_argument('--problem-tokens', type=int, help='评测模式：每题 token 上限；独立重试到解出或用完')
+    p.add_argument('--timeout-charge', type=int, default=DEFAULT_TIMEOUT_CHARGE,
+                   help='无法取得 token 用量时对超时调用的记账值')
     p.add_argument('--max-failures', type=int, default=4, help='连续这么多次没有进展就整体停下')
     p.add_argument('--cooldowns', type=int, default=2, help='agent 连续出错时，先暂停再探测恢复的次数（之后才真正停下）')
     p.add_argument('--cooldown-minutes', type=int, default=10)
@@ -149,13 +152,17 @@ def main(argv=None):
     p.add_argument('--problems', required=True, help='题目名，逗号分隔')
     p.add_argument('--k', type=int, default=6, help='每道题几张 DAG（几个规划者）')
     p.add_argument('--workers', type=int, default=8); p.add_argument('--task-minutes', type=int, default=40)
-    p.add_argument('--lemma-minutes', type=int, default=40); p.add_argument('--lemma-attempts', type=int, default=2)
+    p.add_argument('--lemma-minutes', type=int); p.add_argument('--lemma-attempts', type=int, default=2)
     p.add_argument('--revive', action='store_true', help='接着跑时，把被判没法检查的引理重新开放、只因它们作废的图恢复')
     p.add_argument('--min-free-memory', type=_percent, default=0, metavar='0-90', help='系统空闲内存低于这个百分比时不派新活（0 = 关闭，最大 90），工人数可以开大')
     p.add_argument('--split', type=int, default=0, help='子引理试够次数仍没证出时，再拆成这么多张子图（0 = 不拆）')
     p.add_argument('--depth', type=int, default=1, help='最多再拆几层')
     p.add_argument('--budget-minutes', type=int); p.add_argument('--effort', default='xhigh')
     p.add_argument('--problem-tokens', type=int, help='每题规划、证明和拼装 agent 的总 token 上限')
+    p.add_argument('--timeout-charge', type=int, default=DEFAULT_TIMEOUT_CHARGE,
+                   help='无法取得 token 用量时对超时调用的记账值')
+    p.add_argument('--cooldowns', type=int, help='agent 连续出错时允许的冷却次数')
+    p.add_argument('--cooldown-minutes', type=int, default=10)
     p.add_argument('--model', default='gpt-6.1-sol')
     p.add_argument('--agent-cmd', help='自定义 agent 命令（提示词从 stdin 传入）；默认 codex exec')
     p = sub.add_parser('portfolio-sketch-check', help='组合拆解：规划者自检骨架'); p.add_argument('run'); p.add_argument('problem'); p.add_argument('file', type=Path)
@@ -341,7 +348,8 @@ def main(argv=None):
                            ladder=[(step.split(':')[0], int(step.split(':')[1])) for step in args.ladder.split(',')] if args.ladder else None,
                            prompt=args.prompt, parity=0 if args.only_even else (1 if args.only_odd else None),
                            cooldowns=args.cooldowns, cooldown_minutes=args.cooldown_minutes,
-                           min_free_memory=args.min_free_memory, problem_tokens=args.problem_tokens)
+                           min_free_memory=args.min_free_memory, problem_tokens=args.problem_tokens,
+                           timeout_charge=args.timeout_charge)
         shard = None
         if args.shard:
             k, n = (int(x) for x in args.shard.split('/'))
@@ -381,11 +389,14 @@ def main(argv=None):
         budget_minutes = args.budget_minutes
         if budget_minutes is None and args.problem_tokens is None:
             budget_minutes = 720
+        cooldowns = args.cooldowns if args.cooldowns is not None else (2 if args.problem_tokens else 6)
         runner = Portfolio(args.run, workers=args.workers, max_tasks=100000, budget_minutes=budget_minutes,
-                           task_minutes=args.task_minutes, max_failures=1000, effort=args.effort, agent_error_limit=5, cooldowns=6,
+                           task_minutes=args.task_minutes, max_failures=1000, effort=args.effort, agent_error_limit=5,
+                           cooldowns=cooldowns, cooldown_minutes=args.cooldown_minutes,
                            min_free_memory=args.min_free_memory, model=args.model, agent_cmd=args.agent_cmd,
-                           problem_tokens=args.problem_tokens)
-        emit(runner.run_portfolio(args.bench, args.problems.split(','), k=args.k, lemma_minutes=args.lemma_minutes,
+                           problem_tokens=args.problem_tokens, timeout_charge=args.timeout_charge)
+        lemma_minutes = args.lemma_minutes if args.lemma_minutes is not None or args.problem_tokens else 40
+        emit(runner.run_portfolio(args.bench, args.problems.split(','), k=args.k, lemma_minutes=lemma_minutes,
                                   lemma_attempts=args.lemma_attempts, revive=args.revive,
                                   split=args.split, depth=args.depth))
     elif args.command == 'portfolio-sketch-check':
