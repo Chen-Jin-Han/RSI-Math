@@ -65,6 +65,9 @@ def import_set(name, source, opens='', lean_project=None, goldbach=False, task_i
     hashes, original = {}, {}
     with nullcontext() if project else locked():
         for imports, group in groups.items():
+            if goldbach:
+                from .goldbach import build_imports
+                build_imports(Path(project), imports, capture=True)
             digests = statement_hashes([task_signature(item) for item in group],
                                        opens=[item.get('opens', opens) for item in group],
                                        preambles=[item.get('preamble', '') for item in group], imports=imports, project=project)
@@ -145,7 +148,7 @@ def check(name, problem, body, run, agent, before=None, exclude=(), inherited=No
     copy = None
     if solved and before is not None:
         from . import provenance
-        copy = provenance.check(body, before, exclude=exclude)
+        copy = provenance.check(body, before, exclude=exclude, references=provenance.desk_references(item))
         if inherited and not copy['copied']:
             copy.update(copied=True, source=inherited)
     RUNS.mkdir(parents=True, exist_ok=True)

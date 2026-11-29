@@ -20,11 +20,12 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from pathlib import Path
 
-from . import bench, tasks
+from . import bench, goldbach, tasks
 from .leanrun import DATA, PROJECT, ROOT, SCRATCH
 from .verify import task_signature
 
@@ -178,6 +179,15 @@ You have about {minutes} minutes. End with one line: RESULT: solved | disproved 
 
 
 BENCH_PROMPTS = {'v1': BENCH_PROMPT_V1, 'v2': BENCH_PROMPT_V2}
+GOLDBACH_PROMPT = '''Prove benchmark problem `{name}` in the current Lean project.
+Statement (Lean signature):
+{statement}
+
+Write the theorem to {proof} as `theorem {name} <same signature> := by ...`.
+Helper lemmas named `{name}_aux1`, etc. may precede it. Use only standard axioms and no sorry or native_decide.
+{check}
+You have about {minutes} minutes. End with one line: RESULT: solved | unsolved.
+'''
 PROMPT_DIR = DATA / 'improve' / 'prompts'
 # 评测提示词里必须出现的占位符：缺了就没法告诉 agent 做哪道题、证明写到哪里
 REQUIRED_FIELDS = ('{name}', '{statement}', '{proof}', '{forge}', '{set}', '{practice}')
@@ -302,21 +312,37 @@ class Scheduler:
         self.began = time.time()  # 抄写检测只把这之前就存在的文件当作来源：本轮自己写的草稿不算
         RUNS.mkdir(parents=True, exist_ok=True)
         self.log = RUNS / f'{run}.jsonl'
+        self._workspace_lock = threading.Lock()
+        self._workspaces = {}
 
     # ---- 调 agent ----
-    def _command(self, last_message, effort=None):
-        if self.agent_cmd:
+    def _command(self, last_message, effort=None, workspace=None, writable=None):
+        if workspace:
+            options = workspace.sandbox_options(writable)
+            if self.agent_cmd:
+                return [find_codex(), 'sandbox', '-P', 'forge-bench', '-C', str(workspace.project),
+                        *options, '--', *self.agent_cmd]
+            cmd = [find_codex(), 'exec', '--ephemeral', '--skip-git-repo-check', '--strict-config',
+                   '--ignore-user-config', '--ignore-rules', '-C', str(workspace.project), '-o', str(last_message),
+                   '-c', 'default_permissions="forge-bench"', '-c', 'approval_policy="never"',
+                   '-c', 'web_search="disabled"', '-c', 'shell_environment_policy.inherit="none"',
+                   '-c', 'allow_login_shell=false', '-c', 'skills.include_instructions=false',
+                   '-c', 'project_doc_max_bytes=0', *options]
+            for key, value in workspace.tool_environment().items():
+                cmd += ['-c', f'shell_environment_policy.set.{key}={json.dumps(value)}']
+        elif self.agent_cmd:
             return self.agent_cmd
+        else:
+            cmd = [find_codex(), 'exec', '-s', self.sandbox, '--ephemeral', '--skip-git-repo-check', '-C', str(ROOT),
+                   '-o', str(last_message), '--add-dir', str(self.scratch)]
         effort = effort or self.effort
-        cmd = [find_codex(), 'exec', '-s', self.sandbox, '--ephemeral', '--skip-git-repo-check', '-C', str(ROOT),
-               '-o', str(last_message), '--add-dir', str(self.scratch)]  # 草稿目录在仓库外，要单独给写权限
         if self.model:
             cmd += ['-m', self.model]
         if effort:
             cmd += ['-c', f'model_reasoning_effort="{effort}"']
         return cmd + ['-']
 
-    def _invoke(self, prompt, worker, effort=None, seconds=None):
+    def _invoke(self, prompt, worker, effort=None, seconds=None, workspace=None, writable=None):
         """运行一次 agent，返回 (退出码, 最后一条消息, token 数, 是否超时)。提示词经 stdin 传入。
         effort / seconds 可以覆盖本轮的默认推理强度和单题时限（分级尝试时用）。"""
         last = self.scratch / f'{worker}.last.txt'
@@ -327,8 +353,12 @@ class Scheduler:
         timeout = max(60, min(seconds or self.task_seconds, self.deadline - time.time()))
         # 新进程组：超时时连同 agent 启动的 Lean 子进程一起结束，不留孤儿进程占内存。
         extra = dict(creationflags=subprocess.CREATE_NEW_PROCESS_GROUP) if os.name == 'nt' else dict(start_new_session=True)
-        proc = subprocess.Popen(self._command(last, effort), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                cwd=ROOT, text=True, encoding='utf-8', errors='replace', **extra)
+        if workspace and self.agent_cmd:
+            extra['env'] = dict(os.environ, **workspace.tool_environment())
+        proc = subprocess.Popen(self._command(last, effort, workspace, writable), stdin=subprocess.PIPE,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                cwd=workspace.project if workspace else ROOT,
+                                text=True, encoding='utf-8', errors='replace', **extra)
         try:
             output, _ = proc.communicate(prompt, timeout=timeout)
             code, slow = proc.returncode, False
@@ -344,6 +374,26 @@ class Scheduler:
         message = last.read_text(encoding='utf-8', errors='replace') if last.exists() else output[-2000:]
         self.last_raw[worker] = output[-1500:]
         return code, message.strip(), _tokens(output), slow
+
+    def _problem_workspace(self, item):
+        if not item.get('task_file'):
+            return None
+        with self._workspace_lock:
+            if item['name'] not in self._workspaces:
+                self.scratch.mkdir(parents=True, exist_ok=True)
+                temporary = tempfile.TemporaryDirectory(prefix='goldbach-', dir=self.scratch)
+                try:
+                    workspace = goldbach.prepare(item, Path(temporary.name))
+                except BaseException:
+                    temporary.cleanup()
+                    raise
+                self._workspaces[item['name']] = (workspace, temporary)
+            return self._workspaces[item['name']][0]
+
+    def _invoke_for_problem(self, prompt, worker, workspace, writable, **overrides):
+        if workspace:
+            overrides.update(workspace=workspace, writable=writable)
+        return self._invoke(prompt, worker, **overrides)
 
     # ---- 记账与熔断 ----
     def _record(self, row):
@@ -480,8 +530,6 @@ class Scheduler:
     # ---- 评测模式 ----
     def _bench_worker(self, index, set_name, problems):
         agent = f'{self.run}-w{index}'
-        scratch = self.scratch / agent
-        scratch.mkdir(parents=True, exist_ok=True)
         while True:
             with self.lock:
                 if not problems:
@@ -490,6 +538,10 @@ class Scheduler:
                 item = problems.pop(0)
             if not self._may_start():
                 return
+            workspace = self._problem_workspace(item)
+            scratch = (self.scratch / 'goldbach-drafts' / item['name'] / agent
+                       if workspace else self.scratch / agent)
+            scratch.mkdir(parents=True, exist_ok=True)
             proof = scratch / f'{item["name"]}.lean'
             stamp = time.strftime('%Y%m%d%H%M%S')
             for old in [proof, *scratch.glob(f'{item["name"]}.attempt*.lean')]:
@@ -503,15 +555,19 @@ class Scheduler:
                                              opens=item.get('opens', '') or '(nothing)', proof=proof, set=set_name,
                                              practice=f'{self.run}-practice', scratch=scratch,
                                              minutes=minutes or self.task_seconds // 60)
+                if workspace:
+                    prompt = GOLDBACH_PROMPT.format(name=item['name'], statement=task_signature(item), proof=proof,
+                                                    check=goldbach.local_check(item, proof),
+                                                    minutes=minutes or self.task_seconds // 60)
                 if item.get('preamble'):
                     # 评测题自带的前置定义（如 PutnamBench 的官方答案）：检查时放在证明前面，agent 必须知道它们
                     prompt += PREAMBLE_NOTE.format(preamble=item['preamble'])
-                if item.get('lean_project'):
+                if item.get('lean_project') and not workspace:
                     prompt += '\nUse the configured Lean project with import Mathlib'
                     if item.get('imports'):
                         prompt += ' and ' + ', '.join(item['imports'])
                     prompt += '.\n'
-                elif item.get('imports'):
+                elif item.get('imports') and not workspace:
                     # 例如 Formal Conjectures 的题：定义在导入的模块里，不在前置部分；告诉 agent 去哪里读，以及不能引用原题
                     source = PROJECT / '.lake' / 'packages' / 'formal_conjectures' / item['source'] if item.get('source') else '(not recorded)'
                     prompt += SOURCE_NOTE.format(imports=', '.join(item['imports']), source=source)
@@ -519,13 +575,15 @@ class Scheduler:
                     prompt += RETRY_NOTE.format(**previous)
                 overrides = dict(effort=effort, seconds=minutes * 60) if effort else {}
                 began = time.time()
-                code, message, used, slow = self._invoke(prompt, agent, **overrides)
+                code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, scratch, **overrides)
                 solved, reason, copy = False, '没有交出证明文件', None
-                if proof.exists():  # 正式成绩只来自这里：调度器自己用内核校验 agent 留下的证明
+                if proof.is_file() and not proof.is_symlink():  # 正式成绩只来自这里：调度器自己用内核校验 agent 留下的证明
                     body = proof.read_text(encoding='utf-8')
                     # 解出的证明顺带做抄写检测：和本轮开始前就有的证明比（改进循环和 bench score 都不把抄来的算解出）
                     verdict = bench.check(set_name, item['name'], body, self.run, 'scheduler', before=self.began)
                     solved, reason, copy = verdict['solved'], verdict.get('reason', ''), verdict.get('copy')
+                    if workspace and copy and copy['copied']:
+                        solved = False
                 # 评测里做不出难题是正常的，不算“没有进展”；只有 agent 本身出错、或连证明文件都没交，才计入熔断。
                 attempted = code == 0 and proof.exists()
                 self._record(dict(mode='bench', task=item['name'], worker=agent, outcome='solved' if solved else 'unsolved',
@@ -544,7 +602,8 @@ class Scheduler:
                         self.started -= 1  # 重做不占任务配额
                     break
                 draft = scratch / f'{item["name"]}.attempt{attempt + 1}.lean'
-                if proof.exists():
+                if proof.is_file() and not proof.is_symlink():
+                    draft.unlink(missing_ok=True)
                     draft.write_text(proof.read_text(encoding='utf-8'), encoding='utf-8')
                 previous = dict(effort=effort or self.effort, draft=draft if draft.exists() else '(no proof file was left)',
                                 reason=reason[:600], message=message[-600:] or '(none)')
@@ -612,6 +671,9 @@ class Scheduler:
             t.start()
         for t in threads:
             t.join()
+        for _, temporary in self._workspaces.values():
+            temporary.cleanup()
+        self._workspaces.clear()
         return self.summary()
 
     def run_queue(self, prefix=None):
@@ -660,6 +722,8 @@ class Scheduler:
                     done.add(row['task'])
             items = [i for i in items if i['name'] not in done]
         problems = items[:limit] if limit else items
+        if any(item.get('task_file') for item in problems):
+            self.cooldowns_left = 0  # Health probes run without a problem workspace.
         return self._run_threads(self._bench_worker, (set_name, problems))
 
     def summary(self):

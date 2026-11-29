@@ -12,6 +12,7 @@ import json
 import subprocess
 import threading
 import time
+from itertools import chain
 from pathlib import Path
 
 from .leanrun import CHECKS, DATA, ROOT, SCRATCH
@@ -123,14 +124,22 @@ def sources(before, roots=None, exclude=()):
             yield path, mtime
 
 
-def check(text, before, roots=None, exclude=()):
+def desk_references(item):
+    if not item.get('task_file'):
+        return ()
+    project = Path(item['lean_project'])
+    return (project / 'Conjectures', project.parent / 'research/reference-proofs')
+
+
+def check(text, before, roots=None, exclude=(), references=()):
     """返回和这份证明重合最多的旧文件：dict(copied, overlap, shared, source)。没有可比的行时 overlap 为 0。
     exclude：不算来源的目录和文件，例如组合拆解接着跑时它自己上一次留下的引理。"""
     mine = lines(text)
     best = dict(copied=False, overlap=0.0, shared=0, source=None)
     if not mine:
         return best
-    for path, mtime in sources(before, roots, exclude):
+    known = sources(float('inf'), roots=references, exclude=exclude) if references else ()
+    for path, mtime in chain(sources(before, roots, exclude), known):
         shared = len(mine & _file_lines(path, mtime))
         if shared > best['shared']:
             best.update(shared=shared, overlap=round(shared / len(mine), 3), source=str(path))

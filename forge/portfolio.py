@@ -18,7 +18,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import bench, provenance
+from . import bench, goldbach, provenance
 from .leanrun import DATA, PROJECT, ROOT, SCRATCH
 from .scheduler import FORGE, PREAMBLE_NOTE, SOURCE_NOTE, Scheduler
 from .statement import StatementError
@@ -52,7 +52,7 @@ Use `have hk : <claim> := by sorry` for the hard steps and finish the rest of th
 Write the skeleton to {file} as
   theorem {name} <binders> : <conclusion> := by
     ...
-Check it with `{forge} portfolio-sketch-check {run} {name} {file}` until it says ok (it lists the holes).
+{check}
 No axioms, no native_decide. Do not edit other files. End with one line: RESULT: sketched (<n> holes) | failed.
 '''
 
@@ -65,7 +65,8 @@ Write to {file} either
 - `theorem {lemma}_disproof : ¬ (<the statement above>) := by ...`   (if it is false - that tells us the plan is wrong).
 Helper lemmas are fine but their names must start with `{lemma}_aux` and they must come BEFORE the main theorem:
 the main theorem (`{lemma}` or `{lemma}_disproof`) must be the LAST declaration in the file. No sorry, no axiom, no native_decide.
-Check with `{forge} portfolio-lemma-check {run} {lemma} {file}` until it says ok. You have up to {minutes} minutes:
+{check}
+You have up to {minutes} minutes:
 keep going; try several approaches before you stop. Do not edit other files.{previous}
 End with one line: RESULT: proved | disproved | unsolved.
 '''
@@ -83,8 +84,8 @@ Skeleton (with sorry holes): {skeleton}
 Proved lemma files (each defines `theorem <lemma> : <closed statement>` and helpers): {lemmas}
 Write ONE file {file} containing all lemma proofs (copy them, renaming every lemma and helper to start with `{name}_aux`, as
 the checker requires for extra theorems) followed by the final `theorem {name} ...` whose proof is the skeleton with every
-sorry replaced by a use of the matching lemma. Check it with `{forge} bench-check {set} {name} {file}`
-until it says solved. Do not edit other files. End with one line: RESULT: solved | failed.
+sorry replaced by a use of the matching lemma. {check}
+Do not edit other files. End with one line: RESULT: solved | failed.
 '''
 
 ASSEMBLE_LEMMA_PROMPT = '''In a Lean 4 + Mathlib project at {root} (agent `{agent}`): all parts of a decomposition of the lemma
@@ -93,8 +94,7 @@ Skeleton (with sorry holes): {skeleton}
 Proved part files (each defines `theorem <part> : <closed statement>` and helpers): {lemmas}
 Write ONE file {file} containing all part proofs (copy them, renaming every part and helper to start with `{name}_aux`, as
 the checker requires for extra theorems) followed by the final `theorem {name} ...` (LAST in the file) whose proof is the
-skeleton with every sorry replaced by a use of the matching part. Check it with
-`{forge} portfolio-lemma-check {run} {name} {file}` until it says ok. Do not edit other files.
+skeleton with every sorry replaced by a use of the matching part. {check} Do not edit other files.
 End with one line: RESULT: proved | failed.
 '''
 
@@ -116,6 +116,10 @@ def _notes(item):
 
 def _opens_note(item):
     return f' (notation assumes `open {item["opens"]}`)' if item.get('opens') else ''
+
+
+def _check_note(item, path, command):
+    return goldbach.local_check(item, path) if item.get('task_file') else f'Check with `{FORGE} {command} {path}`.'
 
 
 def _state_path(run):
@@ -231,6 +235,8 @@ class Portfolio(Scheduler):
         missing = set(problems) - set(self.items)
         if missing:
             raise ValueError(f'评测集里没有这些题：{sorted(missing)}')
+        if any(item.get('task_file') for item in self.items.values()):
+            self.cooldowns_left = 0
         self.state = load_state(self.run)
         legacy = DATA / 'staging' / 'agents' / self.run
         if legacy.is_dir() and not self.scratch.exists():
@@ -400,21 +406,31 @@ class Portfolio(Scheduler):
                     self.busy -= 1
 
     # ---- sketch ----
+    def _agent_context(self, item, agent):
+        workspace = self._problem_workspace(item)
+        folder = (self.scratch / 'goldbach-drafts' / item['name'] / agent
+                  if workspace else self.scratch / agent)
+        folder.mkdir(parents=True, exist_ok=True)
+        return workspace, folder
+
     def _sketch(self, agent, problem, k):
         from .verify import check_sketch
         item = self.items[problem]
         dag = f'd{k}'
-        path = self.scratch / agent / f'{problem}.{dag}.sketch.lean'
+        workspace, folder = self._agent_context(item, agent)
+        path = folder / f'{problem}.{dag}.sketch.lean'
         path.unlink(missing_ok=True)
-        prompt = SKETCH_PROMPT.format(k=k, K=self.k, root=item.get('lean_project', ROOT), agent=agent, name=problem, statement=task_signature(item),
-                                      opens_note=_opens_note(item), notes=_notes(item), forge=FORGE, run=self.run, file=path,
+        prompt = SKETCH_PROMPT.format(k=k, K=self.k, root=workspace.project if workspace else item.get('lean_project', ROOT),
+                                      agent=agent, name=problem, statement=task_signature(item),
+                                      opens_note=_opens_note(item), notes=_notes(item), file=path,
+                                      check=_check_note(item, path, f'portfolio-sketch-check {self.run} {problem}'),
                                       strategy=STRATEGIES[(k - 1) % len(STRATEGIES)])
         began = time.time()
-        code, message, used, slow = self._invoke(prompt, agent)
+        code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder)
         if self._agent_down(code, used, agent, ('sketch', problem, k), began):  # Codex 出错（不是题难）：不算一次尝试，放回队列
             return
         check = dict(ok=False, reason='没有交出骨架')
-        if path.exists():
+        if path.is_file() and not path.is_symlink():
             try:
                 check = check_sketch(_task(item), path.read_text(encoding='utf-8'))
             except Exception as exc:  # noqa: BLE001
@@ -473,17 +489,20 @@ class Portfolio(Scheduler):
             return
         item = self.items[problem]
         sdag = f'd{k}'
-        path = self.scratch / agent / f'{lemma}.{sdag}.sketch.lean'
+        workspace, folder = self._agent_context(item, agent)
+        path = folder / f'{lemma}.{sdag}.sketch.lean'
         path.unlink(missing_ok=True)
-        prompt = SKETCH_PROMPT.format(k=k, K=self.split, root=ROOT, agent=agent, name=lemma, statement=': ' + info['statement'],
+        prompt = SKETCH_PROMPT.format(k=k, K=self.split, root=workspace.project if workspace else ROOT,
+                                      agent=agent, name=lemma, statement=': ' + info['statement'],
                                       opens_note=_opens_note(item), notes=_notes(item) + SPLIT_NOTE.format(problem=problem),
-                                      forge=FORGE, run=self.run, file=path, strategy=STRATEGIES[(k - 1) % len(STRATEGIES)])
+                                      check=_check_note(item, path, f'portfolio-sketch-check {self.run} {lemma}'),
+                                      file=path, strategy=STRATEGIES[(k - 1) % len(STRATEGIES)])
         began = time.time()
-        code, message, used, slow = self._invoke(prompt, agent)
+        code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder)
         if self._agent_down(code, used, agent, ('split_sketch', problem, lemma, k), began):  # Codex 出错（不是题难）：不算一次尝试，放回队列
             return
         check = dict(ok=False, reason='没有交出骨架')
-        if path.exists():
+        if path.is_file() and not path.is_symlink():
             try:
                 check = check_sketch(_task(item, lemma, ': ' + info['statement']), path.read_text(encoding='utf-8'),
                                      closed=info['statement'])
@@ -543,7 +562,7 @@ class Portfolio(Scheduler):
             with self.file_lock:
                 d['status'] = 'solved' if result.get('ok') else 'assembly_failed'
                 if result.get('ok') and info['status'] != 'proved':
-                    info.update(status='proved', body=body, proved_by=sdag, copied=self._copy_of(body, subs))
+                    info.update(status='proved', body=body, proved_by=sdag, copied=self._copy_of(body, subs, item=item))
                 self._save()
             self._record(dict(mode='portfolio-lemma-assemble', task=f'{lemma}/{sdag}', worker='-', copied=info.get('copied'),
                               outcome='proved' if result.get('ok') else 'failed', progress=bool(result.get('ok')),
@@ -561,32 +580,35 @@ class Portfolio(Scheduler):
                 d['status'] = 'open'
             return
         item = self.items[problem]
-        folder = self.scratch / agent
+        workspace, folder = self._agent_context(item, agent)
         subs = list(dict.fromkeys(h['lemma'] for h in d['holes']))
         files = []
         for l in subs:
             f = folder / f'{l}.proved.lean'
+            f.unlink(missing_ok=True)
             f.write_text(self.state['lemmas'][l]['body'], encoding='utf-8')
             files.append(str(f))
         skel = folder / f'{lemma}.{sdag}.skeleton.lean'
+        skel.unlink(missing_ok=True)
         skel.write_text(d['skeleton'], encoding='utf-8')
         out = folder / f'{lemma}.{sdag}.final.lean'
         out.unlink(missing_ok=True)
-        prompt = ASSEMBLE_LEMMA_PROMPT.format(root=ROOT, agent=agent, name=lemma, reason=reason, skeleton=skel,
-                                              lemmas=', '.join(files), file=out, forge=FORGE, run=self.run)
+        prompt = ASSEMBLE_LEMMA_PROMPT.format(root=workspace.project if workspace else ROOT, agent=agent, name=lemma,
+                                             reason=reason, skeleton=skel, lemmas=', '.join(files), file=out,
+                                             check=_check_note(item, out, f'portfolio-lemma-check {self.run} {lemma}'))
         began = time.time()
-        code, message, used, slow = self._invoke(prompt, agent)
+        code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder)
         if self._agent_down(code, used, agent, ('assemble_lemma', problem, lemma, sdag, reason), began):  # Codex 出错（不是题难）：不算一次尝试，放回队列
             return
         result = dict(ok=False, reason='没有交出拼装结果')
-        if out.exists():
+        if out.is_file() and not out.is_symlink():
             body = main_last(out.read_text(encoding='utf-8'), lemma)
             result = check_submission(_task(item, lemma, ': ' + info['statement']), body, closed=info['statement'])
         ok = result.get('ok') and result.get('kind') == 'proved'
         with self.file_lock:
             d['status'] = 'solved' if ok else 'assembly_failed'
             if ok and info['status'] != 'proved':
-                info.update(status='proved', body=body, proved_by=sdag, copied=self._copy_of(body, subs))
+                info.update(status='proved', body=body, proved_by=sdag, copied=self._copy_of(body, subs, item=item))
             self._save()
         self._record(dict(mode='portfolio-lemma-assemble', task=f'{lemma}/{sdag}', worker=agent, copied=info.get('copied'),
                           outcome='proved' if ok else 'failed', progress=bool(ok), seconds=round(time.time() - began),
@@ -603,13 +625,14 @@ class Portfolio(Scheduler):
             own += [d / self.run, d / f'{self.run}.json']
         return own
 
-    def _copy_of(self, body, lemmas=()):
+    def _copy_of(self, body, lemmas=(), item=None):
         """证出的引理或题目是不是抄来的：自己和本轮开始前就有的别的文件比；用到的子引理里有抄来的，也算抄来的。
         返回来源（文件路径或 `lemma:<名字>`），不是抄的返回 None。"""
         for l in lemmas:
             if self.state['lemmas'][l].get('copied'):
                 return f'lemma:{l}'
-        copy = provenance.check(body, self.began, exclude=self._own_files())
+        copy = provenance.check(body, self.began, exclude=self._own_files(),
+                                references=provenance.desk_references(item or {}))
         return copy['source'] if copy['copied'] else None
 
     # ---- lemma ----
@@ -619,20 +642,30 @@ class Portfolio(Scheduler):
         if info['status'] == 'proved' or not self._live(info):  # 用到它的图都已作废，或已经由子图拼出
             return
         item = self.items[problem]
-        path = self.scratch / agent / f'{lemma}.lean'
+        workspace, folder = self._agent_context(item, agent)
+        path = folder / f'{lemma}.lean'
         path.unlink(missing_ok=True)
         last = info.get('last_attempt')
-        previous = PREVIOUS_NOTE.format(path=last['file'], reason=last['reason'][:1500]) \
-            if last and Path(last['file']).exists() else ''
-        prompt = LEMMA_PROMPT.format(root=ROOT, agent=agent, lemma=lemma, problem=problem, statement=info['statement'],
-                                     opens_note=_opens_note(item), notes=_notes(item), file=path, forge=FORGE, run=self.run,
+        previous = ''
+        if last and Path(last['file']).is_file():
+            earlier = Path(last['file'])
+            if workspace:
+                draft = folder / f'{lemma}.previous.lean'
+                draft.unlink(missing_ok=True)
+                draft.write_text(earlier.read_text(encoding='utf-8'), encoding='utf-8')
+                earlier = draft
+            previous = PREVIOUS_NOTE.format(path=earlier, reason=last['reason'][:1500])
+        prompt = LEMMA_PROMPT.format(root=workspace.project if workspace else ROOT, agent=agent, lemma=lemma,
+                                     problem=problem, statement=info['statement'],
+                                     opens_note=_opens_note(item), notes=_notes(item), file=path,
+                                     check=_check_note(item, path, f'portfolio-lemma-check {self.run} {lemma}'),
                                      minutes=self.lemma_seconds // 60, previous=previous)
         began = time.time()
-        code, message, used, slow = self._invoke(prompt, agent, seconds=self.lemma_seconds)
+        code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder, seconds=self.lemma_seconds)
         if self._agent_down(code, used, agent, ('lemma', problem, lemma), began):  # Codex 出错（不是题难）：不算一次尝试，放回队列
             return
         status, reason = 'unsolved', '没有交出证明'
-        if path.exists():
+        if path.is_file() and not path.is_symlink():
             body = main_last(path.read_text(encoding='utf-8'), lemma)
             try:
                 result = check_submission(_task(item, lemma, ': ' + info['statement']), body, closed=info['statement'])
@@ -650,7 +683,7 @@ class Portfolio(Scheduler):
                     info['last_attempt'] = dict(file=str(keep), reason=reason)
             if result.get('ok'):
                 status = 'disproved' if result['kind'] == 'disproved' else 'proved'
-                copied = self._copy_of(body) if status == 'proved' else None
+                copied = self._copy_of(body, item=item) if status == 'proved' else None
         with self.file_lock:  # 别的线程可能正在 _save 里序列化状态：改共享字典都在锁里
             if status == 'proved':
                 info.update(body=body, copied=copied)
@@ -691,23 +724,27 @@ class Portfolio(Scheduler):
         used, code, slow, message, how = 0, 0, False, '', 'mechanical'
         if not result.get('solved'):
             # 机械拼装失败：派一个 agent 手工拼，结果仍由评测检查器判定
-            folder = self.scratch / agent
+            item = self.items[problem]
+            workspace, folder = self._agent_context(item, agent)
             files = []
             for l, b in zip(lemmas, bodies):
                 f = folder / f'{l}.proved.lean'
+                f.unlink(missing_ok=True)
                 f.write_text(b, encoding='utf-8')
                 files.append(str(f))
             skel = folder / f'{problem}.{dag}.skeleton.lean'
+            skel.unlink(missing_ok=True)
             skel.write_text(d['skeleton'], encoding='utf-8')
             out = folder / f'{problem}.{dag}.final.lean'
             out.unlink(missing_ok=True)
-            prompt = ASSEMBLE_PROMPT.format(root=ROOT, agent=agent, name=problem, skeleton=skel, lemmas=', '.join(files),
-                                            file=out, forge=FORGE, set=self.set_name)
-            code, message, used, slow = self._invoke(prompt, agent)
+            prompt = ASSEMBLE_PROMPT.format(root=workspace.project if workspace else ROOT, agent=agent, name=problem,
+                                            skeleton=skel, lemmas=', '.join(files), file=out,
+                                            check=_check_note(item, out, f'bench-check --run {self.run}-practice {self.set_name} {problem}'))
+            code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder)
             if self._agent_down(code, used, agent, ('assemble', problem, dag), began):  # Codex 出错（不是题难）：不算一次尝试，放回队列
                 return
             how = 'agent'
-            if out.exists():
+            if out.is_file() and not out.is_symlink():
                 result = _safe_check(self.set_name, problem, out.read_text(encoding='utf-8'), self.run, **check)
         with self.file_lock:
             copied = (result.get('copy') or {}).get('copied')

@@ -1,10 +1,12 @@
 import json
+import subprocess
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
 
-from forge import bench, leanrun, portfolio, verify
+from forge import bench, goldbach, leanrun, portfolio, provenance, scheduler, verify
 
 
 class ExternalBenchTests(unittest.TestCase):
@@ -79,3 +81,80 @@ class ExternalBenchTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'Lean called'):
                 bench.check('desk', 'L_exception', 'theorem L_exception : True := trivial', 'r', 'test')
         self.assertIn(f'"proved" ({statement})', run.call_args.args[0])
+
+    def test_clean_workspace_removes_target_transitive_importers_and_reference_proofs(self):
+        desk = self.project.parent
+        files = {
+            'lean/Desk/Exception.lean': 'import Mathlib\n',
+            'lean/Desk/Consumer.lean': '/- import Unrelated -/\nimport /- inline -/ Desk.Exception\n',
+            'lean/Desk/Chain.lean': 'module\npublic meta import\n  Desk.Consumer\n',
+            'lean/Desk/Allowed.lean': '-- import Desk.Exception\nimport Mathlib\n',
+            'research/reference-proofs/reference.lean': '-- removed\n',
+        }
+        for name, source in files.items():
+            path = desk / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(source, encoding='utf-8')
+        subprocess.run(['git', 'init', '-q', str(desk)], check=True)
+        subprocess.run(['git', 'add', '.'], cwd=desk, check=True)
+        (self.project / '.lake/packages').mkdir(parents=True)
+        (self.project / '.lake/stale.olean').touch()
+        destination = self.root / 'workspace'
+        item = dict(name='L_exception', lean_project=str(self.project), task_file='lean/Desk/Exception.lean',
+                    task_module='Desk.Exception', imports=['Desk.Allowed'])
+        with mock.patch.object(goldbach, 'find_lake', return_value='lake'), \
+                mock.patch.object(goldbach, 'subprocess') as process, \
+                mock.patch.object(goldbach, 'run_source', return_value=leanrun.Result(0, [], '', 0, False, None)) as check:
+            process.check_output.side_effect = lambda args, **kw: (str(self.root) if args[0] == 'lake'
+                                                                   else subprocess.check_output(args, **kw))
+            workspace = goldbach.prepare(item, destination)
+        self.assertEqual(workspace.project, destination / 'lean')
+        for name in ('Exception', 'Consumer', 'Chain'):
+            self.assertFalse((workspace.project / f'Desk/{name}.lean').exists())
+        self.assertTrue((workspace.project / 'Desk/Allowed.lean').is_file())
+        self.assertFalse((destination / 'research/reference-proofs').exists())
+        self.assertFalse((destination / '.git').exists())
+        self.assertFalse((workspace.project / '.lake/stale.olean').exists())
+        self.assertTrue((desk / item['task_file']).is_file())
+        process.run.assert_called_once_with(['lake', 'build', 'Desk.Allowed'], cwd=workspace.project,
+                                            check=True, timeout=900, capture_output=False, text=False)
+        check.assert_called_once_with('import Mathlib\nimport Desk.Allowed\n', project=workspace.project)
+        with self.assertRaisesRegex(ValueError, 'imports its removed'):
+            goldbach.prepare(dict(item, imports=['Desk.Chain']), self.root / 'rejected')
+
+    def test_desk_proof_is_a_copy_source_even_if_newer_than_round(self):
+        source = self.project / 'Conjectures/Goldbach/Exception.lean'
+        source.parent.mkdir(parents=True)
+        proof = '\n'.join(f'  have statement_{n} := distinct_content_{n}' for n in range(7))
+        source.write_text('theorem Desk.Exception : True := by\n' + proof, encoding='utf-8')
+        refs = provenance.desk_references(dict(lean_project=str(self.project), task_file='x'))
+        result = provenance.check('theorem L_exception : True := by\n' + proof, time.time() - 60,
+                                  roots=[self.root / 'empty'], references=refs)
+        self.assertTrue(result['copied'])
+        self.assertEqual(result['source'], str(source))
+
+    def test_both_arms_pass_the_clean_project_to_the_offline_launcher(self):
+        workspace = goldbach.Workspace(self.root / 'clean/lean', self.root / 'packages', self.root / 'sysroot')
+        item = dict(name='L_exception', statement='True', statement_format='term', lean_project=str(self.project),
+                    task_file='lean/Desk/Exception.lean')
+        with mock.patch.object(scheduler, 'SCRATCH', self.root / 'scratch'), \
+                mock.patch.object(scheduler, 'RUNS', self.root / 'logs'), \
+                mock.patch.object(portfolio, 'STATE_DIR', self.root / 'state'), \
+                mock.patch.object(bench, 'load', return_value=[item]), \
+                mock.patch.object(goldbach, 'prepare', return_value=workspace), \
+                mock.patch.object(scheduler, 'find_codex', return_value='codex'):
+            for runner_type in (scheduler.Scheduler, portfolio.Portfolio):
+                runner = runner_type(runner_type.__name__, workers=1)
+                with mock.patch.object(runner, '_invoke', return_value=(0, '', 1, False)) as agent:
+                    if runner_type is scheduler.Scheduler:
+                        runner.run_bench('desk')
+                    else:
+                        runner.run_portfolio('desk', [item['name']], k=1)
+                prompt, _ = agent.call_args.args
+                self.assertIn('lake env lean', prompt)
+                self.assertNotIn(str(self.project), prompt)
+                self.assertEqual(agent.call_args.kwargs['workspace'], workspace)
+                command = runner._command(self.root / 'last', **agent.call_args.kwargs)
+                self.assertIn('permissions.forge-bench.network.enabled=false', command)
+                self.assertIn('web_search="disabled"', command)
+                self.assertEqual(command[command.index('-C') + 1], str(workspace.project))
