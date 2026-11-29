@@ -63,3 +63,19 @@ class ExternalBenchTests(unittest.TestCase):
                 mock.patch.object(leanrun.subprocess, 'Popen', return_value=process) as popen:
             leanrun.run_source('theorem p : True := trivial', project=self.project)
         self.assertEqual(popen.call_args.kwargs['cwd'], self.project)
+
+    def test_let_statement_keeps_original_text_for_hash_and_match(self):
+        statement = 'let n : Nat := 1; let m := n + 1; m = 2'
+        entry = dict(id='L-exception', file='lean/Desk/Exception.lean', module='Desk.Exception',
+                     imports=[], statement=statement)
+        info = dict(nonce='nonce', name='ForgeBench.b0', hash='digest')
+        result = leanrun.Result(0, [dict(severity='information', data='FORGE_INFO ' + json.dumps(info))],
+                                '', 0, False, 'nonce')
+        with mock.patch.object(verify, 'run_source', return_value=result) as run:
+            self.assertEqual(self.import_tasks(entry)['imported'], 1)
+        self.assertIn(f'({statement}) := by', run.call_args.args[0])
+        self.assertEqual(bench.load('desk')[0]['statement'], statement)
+        with mock.patch.object(verify, 'run_source', side_effect=RuntimeError('Lean called')) as run:
+            with self.assertRaisesRegex(RuntimeError, 'Lean called'):
+                bench.check('desk', 'L_exception', 'theorem L_exception : True := trivial', 'r', 'test')
+        self.assertIn(f'"proved" ({statement})', run.call_args.args[0])

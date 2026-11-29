@@ -50,9 +50,9 @@ def import_set(name, source, opens='', lean_project=None, goldbach=False, task_i
     if project and not (Path(project) / 'lean-toolchain').is_file():
         raise ValueError(f'No lean-toolchain in {project}')
     unusable = []
-    for item in items:  # 命题本身不符合 `<binders> : <conclusion>` 格式（比如内部带 `:=`）的题先剔出来，不中断整批导入
+    for item in items:
         try:
-            split_signature(task_signature(item))
+            split_signature(task_signature(item), allow_let=True)
         except StatementError:
             unusable.append(item['name'])
     items = [item for item in items if item['name'] not in unusable]
@@ -134,12 +134,13 @@ def check(name, problem, body, run, agent, before=None, exclude=(), inherited=No
     item = next((i for i in load(name) if i['name'] == problem), None)
     if item is None:
         return dict(ok=False, reason=f'评测集 {name} 里没有 {problem}')
-    result = check_submission(item, _desk_body(item, body))
+    task = dict(item, benchmark=True)
+    result = check_submission(task, _desk_body(item, body))
     if not item.get('lean_project') and _library_mid_build(result):
         # 别的进程正在入库重建时 Mathlib2 的 .olean 会暂时缺失，这不是证明的错；拿着库锁重查一次
         from .library import locked
         with locked():
-            result = check_submission(item, body)
+            result = check_submission(task, body)
     solved = bool(result['ok']) and result['kind'] == 'proved'
     copy = None
     if solved and before is not None:

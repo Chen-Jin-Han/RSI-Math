@@ -131,7 +131,7 @@ def load_state(run):
 
 def _task(item, name=None, statement=None):
     """检查用的任务：评测题本身，或者它的一个子引理（闭命题）——都带上题目的导入、前置定义和记号设置。"""
-    task = dict(item, name=name or item['name'], library=False)
+    task = dict(item, name=name or item['name'], library=False, benchmark=True)
     if statement is not None:
         task['statement'] = statement
         task.pop('statement_format', None)

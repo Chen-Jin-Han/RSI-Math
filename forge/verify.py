@@ -78,7 +78,7 @@ def check_submission(task, body, disproof=False, timeout=300, closed=None):
     offset = prefix.count('\n')
     main = names[-1]
     tail = '\nend\nend Mathlib2\n' + ''.join(f'#forge_info "{nonce}" Mathlib2.{n}\n' for n in names)
-    closed = closed or closed_form(task_signature(task))
+    closed = closed or closed_form(task_signature(task), allow_let=task.get('benchmark', False))
     tail += f'open Mathlib2 {opens} in\n#forge_match "{nonce}" Mathlib2.{main} "{"disproved" if disproof else "proved"}" ({closed})\n'
     result = run_source(prefix + body.rstrip('\n') + tail, timeout=timeout, nonce=nonce, project=task.get('lean_project'))
     out = dict(ok=False, kind='disproved' if disproof else 'proved', names=names, elapsed=round(result.elapsed, 1))
@@ -260,7 +260,8 @@ def check_sketch(task, body, timeout=300, closed=None):
     opens = task.get('opens', '')
     prefix = _proof_prefix(task)
     offset = prefix.count('\n')
-    tail = f'\nend\nend Mathlib2\nopen Mathlib2 {opens} in\n#forge_match "{nonce}" Mathlib2.{names[-1]} "proved" ({closed or closed_form(task_signature(task))})\n'
+    closed = closed or closed_form(task_signature(task), allow_let=task.get('benchmark', False))
+    tail = f'\nend\nend Mathlib2\nopen Mathlib2 {opens} in\n#forge_match "{nonce}" Mathlib2.{names[-1]} "proved" ({closed})\n'
     result = run_source(prefix + marked.rstrip('\n') + tail, timeout=timeout, nonce=nonce, project=task.get('lean_project'))
     if result.timed_out:
         return dict(ok=False, reason=f'骨架编译超时（{timeout} 秒）')
@@ -387,9 +388,12 @@ def statement_hashes(statements, opens='', timeout=900, preambles=None, imports=
     spans = []
     pre = preambles or [''] * len(statements)
     for index, (statement, item_opens, item_pre) in enumerate(zip(statements, per_item, pre)):
-        binders, conclusion = split_signature(statement)
+        binders, conclusion = split_signature(statement, allow_let=True)
         start = len(lines) + 1
         prefix = f'open {item_opens} in\n' if item_opens else ''
+        # Parse a let conclusion as a term, so a proof assignment cannot become part of the declaration.
+        if ':=' in conclusion:
+            conclusion = f'({conclusion})'
         body = f'{prefix}theorem b{index} {binders} : {conclusion} := by\n  sorry'
         if item_pre:
             body = f'namespace P{index}\n{item_pre.rstrip()}\n{body}\nend P{index}'

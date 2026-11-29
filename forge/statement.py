@@ -54,10 +54,11 @@ def strip_comments(text):
     return ''.join(out)
 
 
-def split_signature(signature):
+def split_signature(signature, *, allow_let=False):
     """按第一个顶层冒号拆成 (binders, conclusion)。"""
     text = signature.strip()
-    if ':=' in strip_comments(text):
+    assignment = ':=' in strip_comments(text)
+    if assignment and not allow_let:
         raise StatementError('命题里不能带 `:=`；只写签名（binders : conclusion）')
     depth = 0
     for i, ch in enumerate(text):
@@ -69,12 +70,15 @@ def split_signature(signature):
             binders, conclusion = text[:i].strip(), text[i + 1:].strip()
             if not conclusion:
                 break
+            if assignment and (':=' in strip_comments(binders) or
+                               not re.search(r'\blet\b', strip_comments(conclusion))):
+                raise StatementError('命题里不能带证明的 `:=`')
             return binders, conclusion
     raise StatementError('命题必须是 `<binders> : <conclusion>` 的形式（没有 binder 时写 `: <conclusion>`）')
 
 
-def closed_form(signature):
-    binders, conclusion = split_signature(signature)
+def closed_form(signature, *, allow_let=False):
+    binders, conclusion = split_signature(signature, allow_let=allow_let)
     return f'∀ {binders}, {conclusion}' if binders else conclusion
 
 
