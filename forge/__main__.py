@@ -86,6 +86,11 @@ def main(argv=None):
     p.add_argument('--lean-project', type=Path, help='Lean 工程目录，默认用 forge 自带的 lean/')
     p.add_argument('--goldbach', action='store_true', help='从 Goldbach research/gaps.json 导入')
     p.add_argument('--task', action='append', default=[], help='Goldbach 任务 ID，可重复；默认导入全部')
+    p = sub.add_parser('goldbach-eligibility', help='检查 Goldbach 任务的参考证明泄漏与导入冲突')
+    p.add_argument('bench', nargs='?')
+    p.add_argument('--gaps', type=Path, help='直接扫描 research/gaps.json')
+    p.add_argument('--lean-project', type=Path, help='使用 --gaps 时的 Lean 工程目录')
+    p.add_argument('--out', type=Path, help='完整报告的 JSON 路径；默认输出到 stdout')
     p = sub.add_parser('bench-check', help='对一道评测题校验证明：只判对错，不入库，记入某个轮次')
     p.add_argument('set'); p.add_argument('problem'); p.add_argument('file', type=Path)
     p.add_argument('--run', required=True, help='轮次名，例如 2026-11-16-a'); p.add_argument('--agent', default='anonymous')
@@ -300,6 +305,25 @@ def main(argv=None):
     elif args.command == 'bench-import':
         from . import bench
         emit(bench.import_set(args.set, args.file, args.opens, args.lean_project, args.goldbach, args.task))
+    elif args.command == 'goldbach-eligibility':
+        from . import bench, goldbach
+        from .importers import goldbach_problems
+        if args.bench and not args.gaps and not args.lean_project:
+            items = bench.load(args.bench)
+        elif args.gaps and args.lean_project and not args.bench:
+            project = str(args.lean_project.resolve())
+            items = [dict(row, lean_project=project) for row in
+                     goldbach_problems(json.loads(args.gaps.read_text(encoding='utf-8')))]
+        else:
+            parser.error('Provide a bench or both --gaps and --lean-project')
+        if not items or any(not row.get('task_file') or not row.get('lean_project') for row in items):
+            parser.error('No Goldbach tasks found')
+        result = goldbach.eligibility(items)
+        if args.out:
+            args.out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+            result.pop('rows')
+            result['file'] = str(args.out)
+        emit(result)
     elif args.command == 'bench-check':
         from . import bench
         result = bench.check(args.set, args.problem, args.file.read_text(encoding='utf-8'), args.run, args.agent)

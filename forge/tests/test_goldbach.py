@@ -85,9 +85,10 @@ class ExternalBenchTests(unittest.TestCase):
     def test_clean_workspace_removes_target_transitive_importers_and_reference_proofs(self):
         desk = self.project.parent
         files = {
-            'lean/Desk/Exception.lean': 'import Mathlib\n',
+            'lean/Desk/Exception.lean': 'import Mathlib\ntheorem Desk.Exception : True := by\n  exact True.intro\n',
             'lean/Desk/Consumer.lean': '/- import Unrelated -/\nimport /- inline -/ Desk.Exception\n',
             'lean/Desk/Chain.lean': 'module\npublic meta import\n  Desk.Consumer\n',
+            'lean/Desk/Sibling.lean': 'theorem Duplicate : True := by\n  exact True.intro\n',
             'lean/Desk/Allowed.lean': '-- import Desk.Exception\nimport Mathlib\n',
             'research/reference-proofs/reference.lean': '-- removed\n',
         }
@@ -109,7 +110,7 @@ class ExternalBenchTests(unittest.TestCase):
                                                                    else subprocess.check_output(args, **kw))
             workspace = goldbach.prepare(item, destination)
         self.assertEqual(workspace.project, destination / 'lean')
-        for name in ('Exception', 'Consumer', 'Chain'):
+        for name in ('Exception', 'Consumer', 'Chain', 'Sibling'):
             self.assertFalse((workspace.project / f'Desk/{name}.lean').exists())
         self.assertTrue((workspace.project / 'Desk/Allowed.lean').is_file())
         self.assertFalse((destination / 'research/reference-proofs').exists())
@@ -119,8 +120,38 @@ class ExternalBenchTests(unittest.TestCase):
         process.run.assert_called_once_with(['lake', 'build', 'Desk.Allowed'], cwd=workspace.project,
                                             check=True, timeout=900, capture_output=False, text=False)
         check.assert_called_once_with('import Mathlib\nimport Desk.Allowed\n', project=workspace.project)
-        with self.assertRaisesRegex(ValueError, 'imports its removed'):
+        with self.assertRaisesRegex(ValueError, 'ineligible'):
             goldbach.prepare(dict(item, imports=['Desk.Chain']), self.root / 'rejected')
+
+    def test_sibling_proof_is_removed_or_blocks_a_required_import(self):
+        desk = self.project.parent
+        proof = '  have step_one : Nat := Nat.succ 2\n  exact Nat.zero_le step_one\n'
+        files = {
+            'lean/Desk/Exception.lean': 'theorem Desk.Exception : True := by\n' + proof,
+            'lean/Desk/Sibling.lean': 'theorem Sibling : True := by\n' + proof.replace('  have', '    have'),
+            'lean/Desk/Consumer.lean': 'import Desk.Sibling\n',
+            'lean/Desk/Clean.lean': '--' + proof.splitlines()[0] + '\nimport Mathlib\n  simp\n',
+            'research/copied.md': '```lean\n' + proof + '```\n',
+        }
+        for name, source in files.items():
+            path = desk / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(source, encoding='utf-8')
+        subprocess.run(['git', 'init', '-q', str(desk)], check=True)
+        subprocess.run(['git', 'add', '.'], cwd=desk, check=True)
+        item = dict(name='L_exception', lean_project=str(self.project), task_file='lean/Desk/Exception.lean',
+                    task_module='Desk.Exception', imports=['Desk.Clean'])
+        allowed = goldbach.task_filter(item)
+        self.assertFalse(allowed.blocked)
+        self.assertEqual({str(path) for path, *_ in allowed.leaks}, {'lean/Desk/Sibling.lean', 'research/copied.md'})
+        self.assertIn(Path('lean/Desk/Consumer.lean'), allowed.removed)
+        blocked = dict(item, imports=['Desk.Consumer'])
+        self.assertEqual(goldbach.task_filter(blocked).blocked,
+                         (Path('lean/Desk/Consumer.lean'), Path('lean/Desk/Sibling.lean')))
+        with self.assertRaisesRegex(ValueError, 'ineligible'):
+            goldbach.prepare(blocked, self.root / 'rejected')
+        report = goldbach.eligibility([item, blocked])
+        self.assertEqual((report['eligible'], report['ineligible'], report['overlap_ge_80']), (1, 1, 2))
 
     def test_desk_proof_is_a_copy_source_even_if_newer_than_round(self):
         source = self.project / 'Conjectures/Goldbach/Exception.lean'

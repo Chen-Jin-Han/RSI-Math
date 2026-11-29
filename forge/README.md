@@ -344,6 +344,8 @@ Millin 级数 ∑ 1/F_{2ⁿ} = (7 − √5)/2；e 的无理性；素数 p ≡ 1 
 用 `forge bench-import <集合> <工作副本>/research/gaps.json --goldbach --lean-project <工作副本>/lean --task <ID>`
 导入题目，`--task` 可重复。评测题名把任务 ID 中的连字符换成下划线，原命题和模块导入随题保存。
 `bench-check` 可直接校验采用模块限定定理名与允许导入的研究台证明文件。
+用 `forge goldbach-eligibility <集合> --out eligibility.json` 查看每道题的参考证明重合与导入冲突。
+工作副本删去重合至少 30% 的文件及其导入者。需要这些文件的题标为不合格。
 
 两组都使用 `--problem-tokens 3000000 --model gpt-6.2-sol --effort xhigh`。直接组用 `forge run --bench <集合> --all`，
 每次从独立会话和草稿开始，解出或用完预算就停。拆解组用 `forge portfolio --bench <集合> --k 3 --split 3 --depth 1`，

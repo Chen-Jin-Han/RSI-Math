@@ -5,7 +5,7 @@ import re
 import shutil
 import subprocess
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -20,6 +20,57 @@ HEADER_WORD = re.compile(r'(module|prelude|public|meta|import|all)\b')
 COMMENT_MARKER = re.compile(r'/-|-/')
 IDENT = r"(?:[^\W\d][\w']*|«[^»]+»)"
 MODULE_NAME = re.compile(rf'{IDENT}(?:\.{IDENT})*')
+COMMENT = re.compile(r'/-|--[^\n]*|"(?:\\.|[^"\\])*"')
+DECLARATION = re.compile(r'^(?:(?:private|protected|noncomputable)\s+)*(?:theorem|lemma)\s+(\S+?)(?=\s|:|\()', re.M)
+PROOF_START = re.compile(r':=\s*by\b')
+LEAK_THRESHOLD = 0.30
+
+
+def _without_comments(source):
+    parts, end = [], 0
+    while marker := COMMENT.search(source, end):
+        parts.append(source[end:marker.start()])
+        end = marker.end()
+        if marker[0] == '/-':
+            depth = 1
+            while depth and (closing := COMMENT_MARKER.search(source, end)):
+                end = closing.end()
+                depth += 1 if closing[0] == '/-' else -1
+            if depth:
+                end = len(source)
+            parts.append(' ' + '\n' * source.count('\n', marker.start(), end))
+        elif marker[0].startswith('"'):
+            parts.append(marker[0])
+    parts.append(source[end:])
+    return ''.join(parts)
+
+
+def proof_lines(source):
+    """Significant lines after comments, spacing and short standalone tactics are removed."""
+    return {line for raw in source.splitlines()
+            if len(line := ' '.join(raw.split())) > 8 and line != ':= by'}
+
+
+def proof_texts(source, name):
+    """The named proof and the proof-bearing portion of a file with supporting declarations."""
+    declarations = list(DECLARATION.finditer(source))
+    for index, decl in enumerate(declarations):
+        end = declarations[index + 1].start() if index + 1 < len(declarations) else len(source)
+        proof = PROOF_START.search(source, decl.end(), end)
+        if not proof:
+            continue
+        yield source[proof.end():]
+        break
+    for index, decl in enumerate(declarations):
+        if decl[1] not in (name, name.rsplit('.', 1)[-1]):
+            continue
+        end = declarations[index + 1].start() if index + 1 < len(declarations) else len(source)
+        proof = PROOF_START.search(source, decl.end(), end)
+        if not proof:
+            proof = re.compile(':=').search(source, decl.end(), end)
+        if proof:
+            yield source[proof.end():end]
+        break
 
 
 def _skip_trivia(source, start):
@@ -74,17 +125,113 @@ def _module(project, relative):
     return '.'.join(relative.with_suffix('').parts)
 
 
-def _filtered_files(item):
-    project = Path(item['lean_project'])
-    target = Path(item['task_file'])
-    files, importers = _tracked_sources(project)
-    removed, pending = {target}, [item['task_module'], _module(project, target)]
+def _importers_of(project, seeds, importers, modules=()):
+    removed = set(seeds)
+    pending = [*modules, *(_module(project, path) for path in seeds)]
     while pending:
         for dependent in importers.get(pending.pop(), ()):
             if dependent not in removed:
                 removed.add(dependent)
                 pending.append(_module(project, dependent))
-    return project, [path for path in files if path not in removed], removed
+    return removed
+
+
+@lru_cache(maxsize=4)
+def _local_imports(project):
+    _, importers = _tracked_sources(project)
+    imports = defaultdict(set)
+    for module, files in importers.items():
+        for path in files:
+            imports[path].add(module)
+    return imports
+
+
+def _import_closure(project, required):
+    dependencies = _local_imports(project)
+    seen, pending = set(), list(required)
+    while pending:
+        module = pending.pop()
+        path = Path(project.name, *module.split('.')).with_suffix('.lean')
+        if path not in seen:
+            seen.add(path)
+            pending.extend(dependencies.get(path, ()))
+    return seen
+
+
+@lru_cache(maxsize=2)
+def _line_index(project):
+    files, _ = _tracked_sources(project)
+    index = defaultdict(set)
+    for path in files:
+        raw = (project.parent / path).read_bytes()
+        if b'\0' in raw:
+            continue
+        text = _without_comments(raw.decode('utf-8', errors='replace'))
+        for line in proof_lines(text):
+            index[line].add(path)
+    return index
+
+
+@dataclass(frozen=True)
+class TaskFilter:
+    removed: frozenset
+    leaks: tuple
+    blocked: tuple
+    with_reference: bool
+    proof_lines: int
+    max_overlap: float
+
+
+@lru_cache(maxsize=4096)
+def _task_filter(project, target, module, imports):
+    _, importers = _tracked_sources(project)
+    removed = _importers_of(project, (target,), importers, (module,))
+    required = _import_closure(project, imports)
+    source = project.parent / target
+    overlaps, max_lines = {}, 0
+    if source.is_file():
+        for text in proof_texts(_without_comments(source.read_text(encoding='utf-8')), module):
+            lines = proof_lines(text)
+            if not lines:
+                continue
+            max_lines = max(max_lines, len(lines))
+            index = _line_index(project)
+            counts = Counter(path for line in lines for path in index.get(line, ()) if path not in removed)
+            for path, shared in counts.items():
+                overlap = shared / len(lines)
+                if overlap > overlaps.get(path, (0, 0, 0))[0]:
+                    overlaps[path] = (overlap, shared, len(lines))
+    leaks = tuple((path, *numbers) for path, numbers in sorted(overlaps.items())
+                  if numbers[0] >= LEAK_THRESHOLD)
+    removed.update(_importers_of(project, [path for path, *_ in leaks], importers))
+    blocked = tuple(sorted(removed & required))
+    return TaskFilter(frozenset(removed), leaks, blocked, source.is_file(), max_lines,
+                      max((numbers[0] for numbers in overlaps.values()), default=0))
+
+
+def task_filter(item):
+    project, target = Path(item['lean_project']), Path(item['task_file'])
+    if not target.parts or target.parts[0] != project.name or '..' in target.parts:
+        raise ValueError(f'Invalid Goldbach proof path: {target}')
+    return _task_filter(project, target, item['task_module'], tuple(item.get('imports', ())))
+
+
+def eligibility(items):
+    rows = []
+    for item in items:
+        report = task_filter(item)
+        rows.append(dict(task=item.get('task_id', item['name']), name=item['name'], eligible=not report.blocked,
+                         with_reference=report.with_reference, proof_lines=report.proof_lines,
+                         max_overlap=report.max_overlap, blocked_imports=list(map(str, report.blocked)),
+                         removed_files=len(report.removed),
+                         leaks=[dict(file=str(path), overlap=overlap, shared=shared, proof_lines=total)
+                                for path, overlap, shared, total in report.leaks]))
+    return dict(tasks=len(rows), with_reference=sum(r['with_reference'] for r in rows),
+                scanned=sum(bool(r['proof_lines']) for r in rows), eligible=sum(r['eligible'] for r in rows),
+                ineligible=sum(not r['eligible'] for r in rows),
+                eligible_with_reference=sum(r['eligible'] and r['with_reference'] for r in rows),
+                overlap_ge_30=sum(r['max_overlap'] >= LEAK_THRESHOLD for r in rows),
+                overlap_ge_80=sum(r['max_overlap'] >= .8 for r in rows), rows=rows)
 
 
 @dataclass(frozen=True)
@@ -117,16 +264,20 @@ class Workspace:
 
 
 def prepare(item, destination):
-    project, files, removed = _filtered_files(item)
+    project = Path(item['lean_project'])
+    report = task_filter(item)
+    if report.blocked:
+        raise ValueError(f'Goldbach task {item["name"]} is ineligible: allowed imports include removed files '
+                         + ', '.join(map(str, report.blocked)))
+    files, _ = _tracked_sources(project)
     copy_project = destination / project.name
     imports = ['Mathlib', *item.get('imports', [])]
-    forbidden = {_module(project, path) for path in removed} | {item['task_module']}
-    if forbidden.intersection(imports):
-        raise ValueError(f'Goldbach task {item["name"]} imports its removed proof or an importer')
     if any(not MODULE.fullmatch(module) for module in imports):
         raise ValueError('Invalid Goldbach import')
     packages = (project / '.lake/packages').resolve(strict=True)
     for relative in files:
+        if relative in report.removed:
+            continue
         path = destination / relative
         path.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(project.parent / relative, path)
