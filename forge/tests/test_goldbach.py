@@ -89,6 +89,11 @@ class ExternalBenchTests(unittest.TestCase):
         self.assertEqual(source.count('import Mathlib\n'), 1)
         self.assertIn('#forge_match', source)
         self.assertRegex(source, r'#forge_match "[0-9a-f]+" L_exception "proved"')
+        disproof = 'theorem L_exception_disproof : ¬ (∀ n : Nat, n = n) := by\n  simp\n'
+        with mock.patch.object(verify, 'run_source', side_effect=RuntimeError('Lean called')) as run:
+            with self.assertRaisesRegex(RuntimeError, 'Lean called'):
+                bench.check('desk', item['name'], disproof, 'r', 'test')
+        self.assertRegex(run.call_args.args[0], r'#forge_match "[0-9a-f]+" L_exception_disproof "disproved"')
         rejected = {
             'import Desk.Other\ntheorem L_exception : ∀ n : Nat, n = n := fun _ => rfl\n': 'import Desk.Other',
             'theorem L_exception : ∀ n : Nat, n = n := by\n  sorry\n': 'sorry',

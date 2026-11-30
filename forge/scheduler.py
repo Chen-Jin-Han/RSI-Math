@@ -188,8 +188,10 @@ Statement (Lean signature):
 Write the theorem to {proof} as `theorem {name} <same signature> := by ...`, at top level (not inside a namespace).
 The desk's submission rules apply: helper lemmas, `private` lemmas and helper `def`s may precede it; use only standard
 axioms and no sorry, native_decide, set_option (except maxHeartbeats ... in), attributes other than simp, or string literals.
+If the statement is false, prove its negation instead, in the same file:
+`theorem {name}_disproof : ¬ (<the statement as one closed proposition>) := by ...`.
 {check}
-You have about {minutes} minutes. End with one line: RESULT: solved | unsolved.
+You have about {minutes} minutes. End with one line: RESULT: solved | disproved | unsolved.
 '''
 PROMPT_DIR = DATA / 'improve' / 'prompts'
 # 评测提示词里必须出现的占位符：缺了就没法告诉 agent 做哪道题、证明写到哪里
@@ -766,7 +768,7 @@ class Scheduler:
                                       progress=False, seconds=round(time.time() - began), tokens=0, exit=code,
                                       timed_out=False, message=message[-500:], raw=self.last_raw.get(agent, '')[-1200:]))
                     continue
-                solved, reason, copy = False, '没有交出证明文件', None
+                solved, refuted, reason, copy = False, False, '没有交出证明文件', None
                 if not self._can_use_result(item['name']):
                     reason = 'Per-problem token budget exceeded'
                 elif proof.is_file() and not proof.is_symlink():  # 正式成绩只来自这里：调度器自己用内核校验 agent 留下的证明
@@ -777,19 +779,21 @@ class Scheduler:
                         copy_check['blind'] = True
                     verdict = bench.check(set_name, item['name'], body, self.run, 'scheduler', **copy_check)
                     solved, reason, copy = verdict['solved'], verdict.get('reason', ''), verdict.get('copy')
+                    # 内核通过的反证：题目本身为假（研究台的拆题前提可以被反驳），记为 disproved，不再重试
+                    refuted = bool(verdict.get('ok')) and verdict.get('kind') == 'disproved'
                     if (workspace or self.problem_tokens) and copy and copy['copied']:
                         solved = False
                 # 评测里做不出难题是正常的，不算“没有进展”；只有 agent 本身出错、或连证明文件都没交，才计入熔断。
                 attempted = (code == 0 and proof.is_file()) if not self.problem_tokens else bool(used)
                 number = self.problem_usage[item['name']]['calls'] if self.problem_tokens and not self.dry_run else attempt + 1
-                self._record(dict(mode='bench', task=item['name'], worker=agent, outcome='solved' if solved else 'unsolved',
-                                  progress=solved or attempted, seconds=round(time.time() - began), tokens=used, exit=code,
+                self._record(dict(mode='bench', task=item['name'], worker=agent, outcome='solved' if solved else 'disproved' if refuted else 'unsolved',
+                                  progress=solved or refuted or attempted, seconds=round(time.time() - began), tokens=used, exit=code,
                                   timed_out=slow, reason=reason[:300], message=message[-500:], attempt=number,
                                   effort=effort or self.effort, prompt=self.prompt,
                                   raw=self.last_raw.get(agent, '')[-1200:] if code != 0 else '',
                                   **(dict(copied=copy['copied'], copy_overlap=copy['overlap'], copy_source=copy['source'])
                                      if copy else {})))
-                if solved or self.stop_reason:
+                if solved or refuted or self.stop_reason:
                     break
                 if self.problem_tokens:
                     continue  # Each attempt starts a new session with its own draft and no retry notes.
