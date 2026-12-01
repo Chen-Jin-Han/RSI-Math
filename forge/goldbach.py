@@ -339,9 +339,22 @@ def local_check(item, file, *, blind):
              f'`set_option relaxedAutoImplicit false`{opens} on separate lines to a temporary copy of {file} in its folder, '
              'then run `lake env lean <temporary file>` from the current Lean project. '
              'Submit only the original theorem and helper declarations.')
+    check += '\n' + DESK_RULES
     if not blind:
         check += f'\nYou can consult the full Goldbach checkout, the Mathlib2 sources at {PROJECT / "Mathlib2"}, and the web.'
     return check
+
+
+# The desk's submission guard (tools/goldbach.py local_check_proof), in words. It scans code AND comments, and `lake env lean`
+# does not run it, so agents of both arms get the same list up front instead of learning it from rejected files.
+DESK_RULES = '''The desk's submission guard then rejects the file (it scans code and comments alike) if it:
+- is over 2 MiB, or has imports other than the leading `import` lines above, or the word `import` later on;
+- contains sorry, admit, axiom, opaque, unsafe, partial, native_decide or any `native`, bv_decide, polyrith, set_option
+  (except `set_option maxHeartbeats N in` and the other limit options), any attribute (`@[...]`, `attribute`), notation,
+  infix/prefix/postfix, macro, syntax, elab, any `#command`, string literals (the `"` character), `«»`, `_root_`, or the
+  words Lean, Meta, Elab, IO, System, Lake, FS, Process as whole words (also in comments);
+- has any line whose first token starts with `add_` (write `(add_le_add h1 h2)` inside a term, or `exact add_le_add ...`).
+Helper lemmas, `private` lemmas, helper `def`s and instances may precede the main theorem.'''
 
 
 # Used only when a desk checkout has no tools/goldbach.py (synthetic test desks): forge's words minus the declaration
@@ -363,9 +376,10 @@ def _fallback_guard(lean_bytes, gap, repo_root):
 
 @lru_cache(maxsize=4)
 def _desk_guard(repo):
-    """The desk's own submission guard (tools/goldbach.py local_check_proof), loaded from the desk checkout."""
+    """The desk's own submission guard (tools/goldbach.py local_check_proof), loaded from the desk checkout.
+    FORGE_DESK_GUARD may name a newer tools/goldbach.py (the desk tightens its guard more often than the Lean pin moves)."""
     import importlib.util
-    path = Path(repo) / 'tools' / 'goldbach.py'
+    path = Path(os.environ.get('FORGE_DESK_GUARD') or Path(repo) / 'tools' / 'goldbach.py')
     if not path.is_file():
         return _fallback_guard
     spec = importlib.util.spec_from_file_location('_goldbach_desk_tools', path)

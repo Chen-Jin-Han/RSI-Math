@@ -186,8 +186,6 @@ Statement (Lean signature):
 {statement}
 
 Write the theorem to {proof} as `theorem {name} <same signature> := by ...`, at top level (not inside a namespace).
-The desk's submission rules apply: helper lemmas, `private` lemmas and helper `def`s may precede it; use only standard
-axioms and no sorry, native_decide, set_option (except maxHeartbeats ... in), attributes other than simp, or string literals.
 If the statement is false, prove its negation instead, in the same file:
 `theorem {name}_disproof : ¬ (<the statement as one closed proposition>) := by ...`.
 {check}

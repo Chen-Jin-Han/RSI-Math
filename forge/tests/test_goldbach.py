@@ -122,6 +122,31 @@ class ExternalBenchTests(unittest.TestCase):
                 self.assertFalse(result['ok'], body)
                 self.assertIn(word, result['reason'])
 
+    def test_both_arms_get_the_same_desk_rules(self):
+        entry = dict(id='L-exception', file='lean/Desk/Exception.lean', module='Desk.Exception',
+                     imports=['Desk.Definitions'], statement='∀ n : Nat, n = n')
+        with mock.patch.object(bench, 'statement_hashes', return_value=['digest']):
+            self.import_tasks(entry)
+        item, = bench.load('desk')
+        direct = goldbach.local_check(item, '/tmp/p.lean', blind=False)
+        planner = portfolio._check_note(item, '/tmp/p.lean', 'portfolio-sketch-check', blind=False)
+        for text in (direct, planner):
+            self.assertIn(goldbach.DESK_RULES, text)
+        self.assertIn('add_', goldbach.DESK_RULES)
+        self.assertNotIn('attributes other than simp', scheduler.GOLDBACH_PROMPT)
+
+    def test_desk_guard_can_come_from_a_newer_desk_checkout(self):
+        with tempfile.TemporaryDirectory() as folder:
+            guard = Path(folder) / 'goldbach.py'
+            guard.write_text('def local_check_proof(lean_bytes, gap, repo_root):\n    raise SystemExit("REFUSED: newer guard")\n')
+            goldbach._desk_guard.cache_clear()
+            try:
+                with mock.patch.dict('os.environ', {'FORGE_DESK_GUARD': str(guard)}):
+                    with self.assertRaisesRegex(SystemExit, 'newer guard'):
+                        goldbach._desk_guard('/nonexistent')(b'x', {}, Path(folder))
+            finally:
+                goldbach._desk_guard.cache_clear()
+
     def test_let_statement_keeps_original_text_for_hash_and_match(self):
         statement = 'let n : Nat := 1; let m := n + 1; m = 2'
         entry = dict(id='L-exception', file='lean/Desk/Exception.lean', module='Desk.Exception',
