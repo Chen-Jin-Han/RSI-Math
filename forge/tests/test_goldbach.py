@@ -1,6 +1,7 @@
 import contextlib
 import io
 import json
+import re
 import subprocess
 import tempfile
 import time
@@ -94,6 +95,22 @@ class ExternalBenchTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'Lean called'):
                 bench.check('desk', item['name'], disproof, 'r', 'test')
         self.assertRegex(run.call_args.args[0], r'#forge_match "[0-9a-f]+" L_exception_disproof "disproved"')
+        sketch = ('import Mathlib\nnoncomputable def helperValue : Nat := 3\n'
+                  'private theorem helper_eq : helperValue = 3 := by\n  sorry\n'
+                  'theorem L_exception : ∀ n : Nat, n = n := by\n  intro n\n  sorry\n')
+        with mock.patch.object(verify, 'run_source', side_effect=RuntimeError('Lean called')) as run:
+            with self.assertRaisesRegex(RuntimeError, 'Lean called'):
+                verify.check_sketch(item, sketch)
+        source = run.call_args.args[0]
+        self.assertNotIn('namespace Mathlib2', source)
+        self.assertIn('noncomputable def helperValue', source)
+        self.assertEqual(len(re.findall(r'forge_hole "[0-9a-f]{32}"', source)), 2)
+        self.assertNotIn('placeholder', source)
+        self.assertRegex(source, r'#forge_match "[0-9a-f]+" L_exception "proved"')
+        with mock.patch.object(verify, 'run_source', side_effect=RuntimeError('Lean called')):
+            bad = verify.check_sketch(item, 'import Desk.Other\n' + sketch)
+        self.assertFalse(bad['ok'])
+        self.assertIn('import Desk.Other', bad['reason'])
         rejected = {
             'import Desk.Other\ntheorem L_exception : ∀ n : Nat, n = n := fun _ => rfl\n': 'import Desk.Other',
             'theorem L_exception : ∀ n : Nat, n = n := by\n  sorry\n': 'sorry',

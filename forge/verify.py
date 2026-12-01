@@ -259,7 +259,17 @@ def check_sketch(task, body, timeout=300, closed=None):
     骨架本身必须能编译、命题必须匹配——也就是说，只要这些空洞都成立，父命题就成立。
     """
     from .statement import strip_comments
-    names = analyse_submission(body, task['name'], allow_holes=True)
+    desk = bool(task.get('task_file') and task.get('lean_project'))
+    if desk:
+        # 研究台的题按研究台的提交规则查骨架（允许 def、private 等），和 check_submission 一致；空洞先换成占位词再过它的检查
+        from .goldbach import desk_submission
+        try:
+            stripped, names = desk_submission(task, HOLE.sub('forge_hole_placeholder', body))
+        except StatementError as exc:
+            return dict(ok=False, reason=f'提交格式不合规：{exc}')
+        body = stripped.replace('forge_hole_placeholder', 'sorry')
+    else:
+        names = analyse_submission(body, task['name'], allow_holes=True)
     holes = len(HOLE.findall(strip_comments(body)))
     if not holes:
         return dict(ok=False, reason='骨架里没有 `sorry` 空洞；完整证明请直接 submit')
@@ -267,10 +277,13 @@ def check_sketch(task, body, timeout=300, closed=None):
     marked = HOLE.sub(f'forge_hole "{nonce}"', body)
     # 评测题（例如 Formal Conjectures）的骨架：与 check_submission 一样带上题目自己的导入、前置定义和记号设置
     opens = task.get('opens', '')
-    prefix = _proof_prefix(task)
+    prefix = _proof_prefix(task, wrap=not desk)
     offset = prefix.count('\n')
     closed = closed or closed_form(task_signature(task), allow_let=task.get('benchmark', False))
-    tail = f'\nend\nend Mathlib2\nopen Mathlib2 {opens} in\n#forge_match "{nonce}" Mathlib2.{names[-1]} "proved" ({closed})\n'
+    if desk:
+        tail = '\n' + (f'open {opens} in\n' if opens else '') + f'#forge_match "{nonce}" {names[-1]} "proved" ({closed})\n'
+    else:
+        tail = f'\nend\nend Mathlib2\nopen Mathlib2 {opens} in\n#forge_match "{nonce}" Mathlib2.{names[-1]} "proved" ({closed})\n'
     result = run_source(prefix + marked.rstrip('\n') + tail, timeout=timeout, nonce=nonce, project=task.get('lean_project'))
     if result.timed_out:
         return dict(ok=False, reason=f'骨架编译超时（{timeout} 秒）')
