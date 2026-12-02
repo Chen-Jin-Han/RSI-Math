@@ -252,6 +252,16 @@ class KernelTests(unittest.TestCase):
         self.assertFalse(result['ok'])
         self.assertIn('不是原来的命题', result['reason'])
 
+    def test_hole_text_falls_back_to_explicit_types(self):
+        # `∀ ε ≤ 1` 不印 ε 的类型，读回来会变成自然数：默认印法读不回来时改用带类型的印法，而不是整份骨架被拒
+        from forge.verify import check_sketch
+        task = dict(name='itest_rpow', statement='(x : ℝ) (h : x ≤ 1) : x ≤ 2')
+        body = ('theorem itest_rpow (x : ℝ) (h : x ≤ 1) : x ≤ 2 := by\n'
+                '  have key : ∀ ε ≤ (1 : ℝ), ε ≤ 2 := by\n    sorry\n  exact key x h\n')
+        result = check_sketch(task, body)
+        self.assertTrue(result['ok'], result)
+        self.assertIn('∀ (ε : ℝ), ε ≤ (1 : ℝ) →', result['holes'][0]['statement'])
+
     def test_one_sorry_may_cover_several_goals(self):
         from forge.verify import check_sketch
         task = dict(name='itest_conj', statement='(n : ℕ) : n ≤ n * n + n ∧ n + 0 = n')

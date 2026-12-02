@@ -112,18 +112,27 @@ open Lean.Elab.Tactic in
     let ty ← instantiateMVars (← reverted.getType)
     pure (ty, reverted, args)
   -- 打印时带上绑定变量的类型，保证这段文本能被原样解析回同一个命题。
-  let text ← withOptions (fun o => (o.setBool `pp.funBinderTypes true).setBool `pp.coercions.types true) do
-    return (← ppExpr closed).pretty 1000000
   -- 打印出来的文本必须能解析回同一个命题：否则子任务证的就不是这个空洞（例如置换乘积被读成逐点乘积）。
-  let roundtrip ← withoutModifyingState <| withLCtx {} {} do
-    try
+  -- 解析失败可能是运行时异常（递归过深、心跳超限），普通 try/catch 接不住，会变成整份骨架的编译错误
+  let roundtrips (text : String) : TacticM Bool := withoutModifyingState <| withLCtx {} {} do
+    tryCatchRuntimeEx (do
       match Parser.runParserCategory (← getEnv) `term text with
       | .error _ => pure false
       | .ok stx =>
         let e ← Term.elabType stx
         Term.synthesizeSyntheticMVarsNoPostponing
-        isDefEq (← instantiateMVars e) closed
-    catch _ => pure false
+        isDefEq (← instantiateMVars e) closed) (fun _ => pure false)
+  let render (explicit : Bool) : TacticM String := do
+    let set (o : Options) :=
+      let o := (o.setBool `pp.funBinderTypes true).setBool `pp.coercions.types true
+      -- 默认印法读不回来时再试更显式的：数字字面量带类型（`(-1 / 12 : ℝ)` 不会被读成自然数），
+      -- 展开 `∀ ε ≤ 1` 这类简写（它不印 ε 的类型）
+      if explicit then (o.setBool `pp.numericTypes true).setBool `pp.mathlib.binderPredicates false else o
+    withOptions set do return (← ppExpr closed).pretty 1000000
+  let plain ← render false
+  let (text, roundtrip) ← if ← roundtrips plain then pure (plain, true) else do
+    let explicit ← render true
+    if ← roundtrips explicit then pure (explicit, true) else pure (plain, false)
   logInfo m!"FORGE_HOLE {(Json.mkObj [("nonce", nonce), ("statement", text), ("hash", toString closed.hash), ("args", toJson args), ("roundtrip", roundtrip)]).compress}"
   reverted.admit
   replaceMainGoal []
