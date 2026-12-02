@@ -83,7 +83,7 @@ class TokenBudgetTests(unittest.TestCase):
                         '--problem-tokens', str(cap), '--agent-cmd', agent, *options, *extra)
 
     def test_cli_charges_direct_attempts_and_portfolio_planner_and_prover_equally(self):
-        holes = [dict(statement='True', hash='one'), dict(statement='True ∧ True', hash='two')]
+        holes = [dict(statement='1 = 1', hash='one'), dict(statement='True ∧ True', hash='two')]
         with mock.patch.object(bench, 'check', return_value=dict(ok=False, solved=False)), \
                 mock.patch.object(verify, 'check_sketch', return_value=dict(ok=True, holes=holes)), \
                 mock.patch.object(verify, 'check_submission', return_value=dict(ok=True, kind='proved')):
@@ -105,7 +105,7 @@ class TokenBudgetTests(unittest.TestCase):
 
     def test_success_at_cap_and_resume(self):
         with mock.patch.object(bench, 'check', return_value=dict(ok=True, solved=True)), \
-                mock.patch.object(verify, 'check_sketch', return_value=dict(ok=True, holes=[dict(statement='True', hash='one')])), \
+                mock.patch.object(verify, 'check_sketch', return_value=dict(ok=True, holes=[dict(statement='1 = 1', hash='one')])), \
                 mock.patch.object(verify, 'check_submission', return_value=dict(ok=True, kind='proved')):
             direct = self.run_arm('run', 'direct', 200)
             planned = self.run_arm('portfolio', 'planned', 200)
@@ -126,7 +126,7 @@ class TokenBudgetTests(unittest.TestCase):
     @contextlib.contextmanager
     def accepted_artifacts(self):
         with mock.patch.object(bench, 'check', return_value=dict(ok=True, solved=True)) as accepted, \
-                mock.patch.object(verify, 'check_sketch', return_value=dict(ok=True, holes=[dict(statement='True', hash='one')])), \
+                mock.patch.object(verify, 'check_sketch', return_value=dict(ok=True, holes=[dict(statement='1 = 1', hash='one')])), \
                 mock.patch.object(verify, 'check_submission', return_value=dict(ok=True, kind='proved')):
             yield accepted
 

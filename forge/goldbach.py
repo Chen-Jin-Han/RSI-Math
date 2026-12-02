@@ -335,8 +335,9 @@ def build_imports(project, imports, capture=False):
 def local_check(item, file, *, blind):
     modules = ' '.join(f'`import {module}`' for module in ['Mathlib', *item.get('imports', [])])
     opens = f' and `open {item["opens"]}`' if item.get('opens') else ''
+    defs = ', then the fixed definitions shown above,' if item.get('preamble') else ''
     check = (f'To test, prepend {modules}, `set_option autoImplicit false`, '
-             f'`set_option relaxedAutoImplicit false`{opens} on separate lines to a temporary copy of {file} in its folder, '
+             f'`set_option relaxedAutoImplicit false`{opens}{defs} on separate lines to a temporary copy of {file} in its folder, '
              'then run `lake env lean <temporary file>` from the current Lean project. '
              'Submit only the original theorem and helper declarations.')
     check += '\n' + DESK_RULES

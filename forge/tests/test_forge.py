@@ -1631,6 +1631,7 @@ class PortfolioTests(unittest.TestCase):
         runner.state = dict(run='t-pf', problems={'p': dict(set='s', solved_by=None, dags={'d1': dict(skeleton='', holes=[dict(lemma='L', args=[])], status='open')})},
                             lemmas={'L': dict(set='s', problem='p', statement='True', hash='h', status='open', dags=['d1'])})
         runner.file_lock, runner.lemma_seconds, runner.scratch, runner.lemma_attempts = threading.Lock(), 60, root / 'scratch', 1
+        runner.audit = False
 
         def invoke(prompt, agent, seconds=None):
             (root / 'scratch' / agent).mkdir(parents=True, exist_ok=True)
@@ -1651,6 +1652,7 @@ class PortfolioTests(unittest.TestCase):
         runner.state = dict(run='t-pf', problems={'p': dict(set='s', solved_by=None, dags={'d1': dict(skeleton='', holes=[dict(lemma='L', args=[])], status='open')})},
                             lemmas={'L': dict(set='s', problem='p', statement='True', hash='h', status='open', dags=['d1'])})
         runner.file_lock, runner.lemma_seconds, runner.scratch, runner.lemma_attempts = threading.Lock(), 60, root / 'scratch', 1
+        runner.audit = False
 
         def invoke(prompt, agent, seconds=None):
             (root / 'scratch' / agent).mkdir(parents=True, exist_ok=True)
@@ -2110,6 +2112,153 @@ class PortfolioSplitTests(unittest.TestCase):
         self.assertEqual(result['solved'], 0)
 
 
+class PortfolioPlanContextTests(unittest.TestCase):
+    """子引理用到骨架里的定义：检查时由检查器放在前面，证明者不能自己重写；拼装时定义只出现一次、放最前。"""
+    SKELETON = 'private def foo : ℕ := 3\n\ntheorem p : foo = 3 := by\n  exact (by sorry)'
+
+    def _state(self, **lemma):
+        return dict(run='t-c', problems=dict(p=dict(set='s', solved_by=None, dags=dict(
+            d1=dict(skeleton=self.SKELETON, holes=[dict(lemma='p_d1_h1', args=[])], status='open', planner='w')))),
+            lemmas=dict(p_d1_h1=dict(dict(set='s', problem='p', statement='foo = 3', hash='h', status='open', dags=['d1']), **lemma)))
+
+    def test_lemma_check_and_prompt_carry_the_plan_definitions(self):
+        from forge import portfolio
+        state = self._state()  # 旧状态：没记 context，按所在的图现算
+        task = portfolio.lemma_task(dict(name='p', statement=': foo = 3'), state, 'p_d1_h1')
+        self.assertEqual(task['preamble'], 'private def foo : ℕ := 3')
+        self.assertEqual(task['statement'], ': foo = 3')
+        tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        (root / 'pf').mkdir()
+        (root / 'pf' / 't-c.json').write_text(json.dumps(self._state()))
+        prompts, checked = [], []
+
+        def submission(task, body, **kw):
+            checked.append(task)
+            return dict(ok=True, kind='proved')
+        with mock.patch.object(portfolio, 'STATE_DIR', root / 'pf'), mock.patch('forge.scheduler.RUNS', root / 'runs'), \
+             mock.patch('forge.scheduler.DATA', root), \
+             mock.patch.object(portfolio.bench, 'load', return_value=[dict(name='p', statement=': foo = 3')]), \
+             mock.patch('forge.verify.check_submission', side_effect=submission), \
+             mock.patch.object(portfolio.bench, 'check', return_value=dict(ok=True, solved=True)):
+            runner = portfolio.Portfolio('t-c', workers=1, max_tasks=1000, dry_run=True)
+
+            def fake_invoke(prompt, agent, **kw):
+                prompts.append(prompt)
+                (runner.scratch / agent / 'p_d1_h1.lean').write_text('theorem p_d1_h1 : foo = 3 := rfl')
+                return 0, '', 0, False
+            runner._invoke = fake_invoke
+            runner.run_portfolio('s', ['p'], k=1)
+        self.assertIn('private def foo : ℕ := 3', prompts[0])
+        self.assertIn('do not repeat or change them', prompts[0])
+        self.assertEqual(checked[0]['preamble'], 'private def foo : ℕ := 3')
+
+    def test_assembly_puts_definitions_first_and_drops_identical_copies_only(self):
+        from forge.portfolio import assemble_body
+        copied = 'noncomputable def bar : ℕ := 1\n\ndef foo : ℕ := 3\n\ntheorem p_d1_h1 : foo = 3 := rfl'
+        body = assemble_body('p', self.SKELETON, [copied], [('p_d1_h1', [])])
+        self.assertTrue(body.startswith('private def foo : ℕ := 3'))
+        self.assertEqual(body.count('def foo'), 1)
+        self.assertIn('def bar', body)
+        self.assertLess(body.index('theorem p_aux_d1_h1'), body.index('theorem p :'))
+        # 同名但内容不同的定义不能悄悄换成骨架里的：留着，拼装会因重名失败
+        changed = assemble_body('p', self.SKELETON, [copied.replace(':= 3', ':= 4', 1)], [('p_d1_h1', [])])
+        self.assertEqual(changed.count('def foo'), 2)
+
+    def test_holes_are_shared_only_under_the_same_definitions(self):
+        from forge import portfolio
+        tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        with mock.patch.object(portfolio, 'STATE_DIR', root / 'pf'), mock.patch('forge.scheduler.RUNS', root / 'runs'), \
+             mock.patch('forge.scheduler.DATA', root):
+            runner = portfolio.Portfolio('t-c', workers=1, max_tasks=1000, dry_run=True)
+        runner.set_name = 's'
+        runner.state = dict(run='t-c', problems=dict(p=dict(set='s', solved_by=None, dags={})), lemmas={})
+        hole = [dict(statement='foo = 3', hash='h')]
+        a = runner._register_holes('p', 'p_d1', hole, depth=0, dag='d1', context='def foo : ℕ := 3')
+        b = runner._register_holes('p', 'p_d2', hole, depth=0, dag='d2', context='def foo : ℕ := 4')
+        c = runner._register_holes('p', 'p_d3', hole, depth=0, dag='d3', context='def foo : ℕ := 3')
+        self.assertEqual([a[0]['lemma'], b[0]['lemma'], c[0]['lemma']], ['p_d1_h1', 'p_d2_h1', 'p_d1_h1'])
+        self.assertEqual(runner.state['lemmas']['p_d2_h1']['context'], 'def foo : ℕ := 4')
+
+
+class PortfolioAuditTests(unittest.TestCase):
+    """一张图只差最后一步、这一步又试够了：先查它是不是原题换了说法。是（内核证出“原题 + 其余空洞 ⇒ 这一步”）
+    就整张图作废、带着反面教材重新拆；查不出照旧再拆一层。"""
+
+    def _run(self, audit_writes, split=0):
+        from forge import portfolio
+        tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        (root / 'pf').mkdir()
+        state = dict(run='t-a', problems=dict(p=dict(set='s', solved_by=None, dags=dict(
+            d1=dict(skeleton='theorem p : 2 + 2 = 4 := by\n  sorry', holes=[dict(lemma='p_d1_h1', args=[]), dict(lemma='p_d1_h2', args=[])],
+                    status='open', planner='w')))),
+            lemmas=dict(p_d1_h1=dict(set='s', problem='p', statement='1 = 1', hash='a', status='proved', dags=['d1'], body='x'),
+                        p_d1_h2=dict(set='s', problem='p', statement='4 = 2 + 2', hash='b', status='unsolved', dags=['d1'], attempts=2)))
+        (root / 'pf' / 't-a.json').write_text(json.dumps(state))
+        prompts, checked = [], []
+
+        def submission(task, body, **kw):
+            checked.append(task)
+            return dict(ok=True, kind='proved')
+        with mock.patch.object(portfolio, 'STATE_DIR', root / 'pf'), mock.patch('forge.scheduler.RUNS', root / 'runs'), \
+             mock.patch('forge.scheduler.DATA', root), \
+             mock.patch.object(portfolio.bench, 'load', return_value=[dict(name='p', statement=': 2 + 2 = 4')]), \
+             mock.patch('forge.verify.check_submission', side_effect=submission), \
+             mock.patch('forge.verify.check_sketch', return_value=dict(ok=False, reason='no')):
+            runner = portfolio.Portfolio('t-a', workers=1, max_tasks=1000, dry_run=True)
+
+            def fake_invoke(prompt, agent, **kw):
+                prompts.append(prompt)
+                if 'p_d1_h2_audit.lean' in prompt and audit_writes:
+                    (runner.scratch / agent / 'p_d1_h2_audit.lean').write_text('theorem p_d1_h2_audit : True := trivial')
+                return 0, '', 0, False
+            runner._invoke = fake_invoke
+            runner.run_portfolio('s', ['p'], k=1, split=split)
+        return runner, prompts, checked
+
+    def test_a_last_step_equivalent_to_the_problem_kills_the_plan_and_replans(self):
+        runner, prompts, checked = self._run(audit_writes=True)
+        p = runner.state['problems']['p']
+        self.assertEqual(p['dags']['d1']['status'], 'dead')
+        self.assertEqual(p['dags']['d1']['dead_reason'], 'no_progress:p_d1_h2')
+        self.assertEqual(runner.state['lemmas']['p_d1_h2']['audit'], 'equivalent')
+        self.assertEqual(p['rejected'][0]['statement'], '4 = 2 + 2')
+        self.assertEqual(p['resketch'], [2])
+        audit = checked[0]
+        self.assertEqual(audit['name'], 'p_d1_h2_audit')
+        self.assertEqual(audit['statement'], ': (2 + 2 = 4) →\n  (1 = 1) →\n  (4 = 2 + 2)')
+        replan = next(x for x in prompts if 'p.d2.sketch.lean' in x)
+        self.assertIn('problem itself in', replan)
+        self.assertIn('- 4 = 2 + 2', replan)
+
+    def test_an_unshown_equivalence_falls_back_to_splitting(self):
+        runner, prompts, _ = self._run(audit_writes=False, split=1)
+        self.assertEqual(runner.state['lemmas']['p_d1_h2']['audit'], 'not_shown')
+        self.assertEqual(runner.state['problems']['p']['dags']['d1']['status'], 'open')
+        self.assertTrue(any('p_d1_h2.d1.sketch.lean' in x for x in prompts))
+        self.assertNotIn('resketch', runner.state['problems']['p'])
+
+    def test_a_sketch_that_leaves_the_problem_as_a_hole_is_rejected(self):
+        from forge import portfolio
+        tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        with mock.patch.object(portfolio, 'STATE_DIR', root / 'pf'), mock.patch('forge.scheduler.RUNS', root / 'runs'), \
+             mock.patch('forge.scheduler.DATA', root), \
+             mock.patch.object(portfolio.bench, 'load', return_value=[dict(name='p', statement=': 2 + 2 = 4')]), \
+             mock.patch('forge.verify.check_sketch', return_value=dict(ok=True, holes=[dict(statement='2 +  2 = 4', hash='x')])):
+            runner = portfolio.Portfolio('t-r', workers=1, max_tasks=1000, dry_run=True)
+
+            def fake_invoke(prompt, agent, **kw):
+                (runner.scratch / agent / 'p.d1.sketch.lean').write_text('theorem p : 2 + 2 = 4 := by\n  sorry')
+                return 0, '', 0, False
+            runner._invoke = fake_invoke
+            runner.run_portfolio('s', ['p'], k=1)
+        self.assertEqual(runner.state['problems']['p']['dags'], {})
+        self.assertEqual(runner.state['lemmas'], {})
+
+
 class PortfolioRetryTests(unittest.TestCase):
     def test_a_retry_sees_the_previous_failed_attempt(self):
         from forge import portfolio
@@ -2125,6 +2274,7 @@ class PortfolioRetryTests(unittest.TestCase):
              mock.patch('forge.scheduler.DATA', root), mock.patch.object(portfolio.bench, 'load', return_value=[dict(name='p', statement=': True')]), \
              mock.patch('forge.verify.check_submission', return_value=dict(ok=False, reason='Lean 报错', errors=[dict(line=1, message='boom')])):
             runner = portfolio.Portfolio('t-p', workers=1, max_tasks=1000, dry_run=True)
+            runner.audit = False  # 只看重试；最后一步的等价检查另有测试
 
             def fake_invoke(prompt, agent, **kw):
                 prompts.append(prompt)

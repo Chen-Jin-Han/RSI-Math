@@ -82,7 +82,8 @@ Decompose it further: every hole should be clearly easier than this lemma (a hol
 ASSEMBLE_PROMPT = '''In a Lean 4 + Mathlib project at {root} (agent `{agent}`): all lemmas of a proof plan for `{name}` are proved.
 Skeleton (with sorry holes): {skeleton}
 Proved lemma files (each defines `theorem <lemma> : <closed statement>` and helpers): {lemmas}
-Write ONE file {file} containing all lemma proofs (copy them, renaming every lemma and helper to start with `{name}_aux`, as
+Write ONE file {file} that starts with the skeleton's definitions (everything before its main theorem; the lemma
+statements use them), then all lemma proofs (copy them, renaming every lemma and helper to start with `{name}_aux`, as
 the checker requires for extra theorems) followed by the final `theorem {name} ...` whose proof is the skeleton with every
 sorry replaced by a use of the matching lemma. {check}
 Do not edit other files. End with one line: RESULT: solved | failed.
@@ -92,13 +93,41 @@ ASSEMBLE_LEMMA_PROMPT = '''In a Lean 4 + Mathlib project at {root} (agent `{agen
 `{name}` are proved, but mechanical assembly failed ({reason}).
 Skeleton (with sorry holes): {skeleton}
 Proved part files (each defines `theorem <part> : <closed statement>` and helpers): {lemmas}
-Write ONE file {file} containing all part proofs (copy them, renaming every part and helper to start with `{name}_aux`, as
+Write ONE file {file} that starts with the skeleton's definitions (everything before its main theorem; the part
+statements use them), then all part proofs (copy them, renaming every part and helper to start with `{name}_aux`, as
 the checker requires for extra theorems) followed by the final `theorem {name} ...` (LAST in the file) whose proof is the
 skeleton with every sorry replaced by a use of the matching part. {check} Do not edit other files.
 End with one line: RESULT: proved | failed.
 '''
 
+AUDIT_PROMPT = '''In a Lean 4 + Mathlib project at {root} (agent `{agent}`): a proof plan for the problem `{problem}` reduced it
+to several lemmas. All are proved except `{lemma}`, which several provers failed to prove. Find out whether `{lemma}` is
+really easier than the problem, or just the problem itself in another form.
+Prove that the problem, together with the {n} proved lemmas, implies `{lemma}`:
+theorem {name} :
+  {goal} := by ...
+(the first hypothesis is the problem, the last formula is `{lemma}`, the ones in between are the proved lemmas).
+{notes}
+Write it to {file}. If you prove it, the plan made no progress (its last step is as hard as the problem) and a new plan
+will be made. If the implication looks false or out of reach, write nothing to that file.
+If on the way you can prove `{lemma}` itself, write `theorem {lemma} : <its statement> := by ...` to {direct} instead.
+Helper lemmas must come before the main theorem. No sorry, no axiom, no native_decide.
+{check}
+You have up to an hour; do not edit other files. End with one line: RESULT: equivalent | not_shown | proved.
+'''
+
+REJECTED_NOTE = '''
+Earlier plans for this problem were thrown away because their last open step turned out to be the problem itself in
+another form (Lean proved: the problem plus that plan's other steps implies the step). Do not reduce the problem to any of
+these statements or to anything equivalent; every hole must be strictly easier than the problem:
+{statements}
+'''
+
 HOLE = re.compile(r'(?<![\w.\'])sorry(?![\w\'])')
+
+
+def _same(a, b):
+    return ' '.join(a.split()) == ' '.join(b.split())
 
 
 def _notes(item):
@@ -144,6 +173,81 @@ def _task(item, name=None, statement=None):
     return task
 
 
+def _join(*parts):
+    return '\n\n'.join(p.strip() for p in parts if p and p.strip())
+
+
+def _main_decl(text, name):
+    return re.search(r"^(?:theorem|lemma)\s+" + re.escape(name) + r"(?![\w'])", text, re.M)
+
+
+def plan_context(skeleton, name):
+    """骨架里主定理之前的部分：规划者写的定义和辅助声明。子引理的命题会用到它们（例如 `cut89Model n`），
+    所以检查子引理时由检查器放在证明前面，证明者不能自己重写一份（重写的版本可能和骨架里的不一样）。"""
+    m = _main_decl(skeleton or '', name)
+    return skeleton[:m.start()].strip() if m else ''
+
+
+def lemma_context(state, name):
+    """一条子引理所在拆法的定义：题目图的骨架前缀；再拆一层的子引理还要加上父引理子图的骨架前缀。
+    旧状态里没记 context 的引理按它所在的图现算。"""
+    info = state['lemmas'][name]
+    if 'context' in info:
+        return info['context']
+    for d in info.get('dags', []):
+        dag = state['problems'][info['problem']]['dags'].get(d)
+        if dag and dag.get('skeleton'):
+            return plan_context(dag['skeleton'], info['problem'])
+    for parent, sdag in info.get('parents', []):
+        split = state['lemmas'][parent].get('splits', {}).get(sdag, {})
+        if split.get('skeleton'):
+            return _join(lemma_context(state, parent), plan_context(split['skeleton'], parent))
+    return ''
+
+
+def lemma_task(item, state, lemma, name=None, statement=None):
+    """检查子引理 `lemma`（或另一条用到它所在拆法的命题 `name : statement`）用的任务：
+    题目的导入和设置，加上这条引理所在拆法的定义（作为前置部分）。"""
+    task = _task(item, name or lemma, ': ' + (statement if statement is not None else state['lemmas'][lemma]['statement']))
+    context = lemma_context(state, lemma)
+    if context:
+        task['preamble'] = _join(item.get('preamble', ''), context)
+    return task
+
+
+def _blocks(text):
+    """按顶格的行把文件切成一段段声明（注释和缩进的行跟着前一段）。"""
+    blocks, current = [], []
+    for line in text.splitlines():
+        if line and not line[0].isspace() and current and not line.startswith(('--', '/-')):
+            blocks.append('\n'.join(current))
+            current = []
+        current.append(line)
+    if current:
+        blocks.append('\n'.join(current))
+    return blocks
+
+
+def drop_redefinitions(body, context):
+    """去掉证明里和拆法定义逐字相同的副本（以前的证明者得自己抄一份定义；拼装时和骨架里的那份会重名）。
+    和骨架不同的“同名定义”不去掉：那样的证明证的不是这张图要的命题，拼装应当失败。"""
+    if not context:
+        return body
+    norm = lambda b: ' '.join(re.sub(r'\b(?:private|protected)\s+', '', b).split())
+    fixed = {norm(b) for b in _blocks(context) if b.strip()}
+    return '\n'.join(b for b in _blocks(body) if not b.strip() or norm(b) not in fixed)
+
+
+def problem_prop(item):
+    """题目的闭命题（Lean 项），没有就返回 None：桌面题本来就是项；`: P` 形式的签名去掉冒号就是。"""
+    statement = (item.get('statement') or '').strip()
+    if item.get('statement_format') == 'term':
+        return statement
+    if statement.startswith(':'):
+        return statement[1:].strip()
+    return None
+
+
 def sketch_check(run, problem, path):
     from .verify import check_sketch
     state = load_state(run)
@@ -154,7 +258,7 @@ def sketch_check(run, problem, path):
     try:
         if lemma:
             item = next(i for i in bench.load(lemma['set']) if i['name'] == lemma['problem'])
-            return check_sketch(_task(item, problem, ': ' + lemma['statement']), Path(path).read_text(encoding='utf-8'),
+            return check_sketch(lemma_task(item, state, problem), Path(path).read_text(encoding='utf-8'),
                                 closed=lemma['statement'])
         item = next(i for i in bench.load(info['set']) if i['name'] == problem)
         return check_sketch(_task(item), Path(path).read_text(encoding='utf-8'))
@@ -170,7 +274,7 @@ def lemma_check(run, lemma, path):
         return dict(ok=False, reason=f'轮次 {run} 里没有引理 {lemma}')
     item = next(i for i in bench.load(info['set']) if i['name'] == info['problem'])
     try:
-        return check_submission(_task(item, lemma, ': ' + info['statement']),
+        return check_submission(lemma_task(item, state, lemma),
                                 main_last(Path(path).read_text(encoding='utf-8'), lemma), closed=info['statement'])
     except Exception as exc:  # noqa: BLE001
         return dict(ok=False, reason=str(exc))
@@ -211,8 +315,12 @@ def aux_names(name, text):
 
 
 def assemble_body(name, skeleton, lemma_bodies, lemma_args):
-    """机械拼装：引理证明放在前面，骨架里每个 sorry 处把所有引理挨个试（sorry 与目标不必一一对应）。"""
-    lemma_bodies = [aux_names(name, b) for b in lemma_bodies]
+    """机械拼装：骨架里的定义最先（引理的命题用到它们），然后是引理证明，最后是主定理，
+    骨架里每个 sorry 处把所有引理挨个试（sorry 与目标不必一一对应）。"""
+    context = plan_context(skeleton, name)
+    if context:
+        skeleton = skeleton[_main_decl(skeleton, name).start():]
+    lemma_bodies = [aux_names(name, drop_redefinitions(b, context)) for b in lemma_bodies]
     lemma_args = [(aux_names(name, lemma), args) for lemma, args in lemma_args]
     options = []
     for lemma, args in lemma_args:
@@ -220,13 +328,14 @@ def assemble_body(name, skeleton, lemma_bodies, lemma_args):
             options.append(f'exact @{lemma} {" ".join(args)}')
         options += [f'exact {lemma}', f'apply {lemma} <;> assumption', f'simpa using {lemma}']
     combined = '(first | ' + ' | '.join(options) + ')'
-    return '\n\n'.join(b.strip() for b in lemma_bodies) + '\n\n' + HOLE.sub(lambda _: combined, skeleton)
+    return _join(context, *lemma_bodies) + '\n\n' + HOLE.sub(lambda _: combined, skeleton)
 
 
 class Portfolio(Scheduler):
     """在调度器上加几种工作项：sketch、lemma、assemble，以及卡住的子引理再拆一层用的 split、split_sketch，
     放在一个共享队列里，前一步完成后把下一步放进去。"""
     split, depth = 0, 1
+    audit = True  # 最后一个没证出的空洞先查是不是原题换了说法（见 _audit）
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -270,7 +379,8 @@ class Portfolio(Scheduler):
         for lemma in self.state['lemmas'].values():
             lemma['queued'] = False  # 排队标记只在本次运行内有效
         # 接着上次的状态跑：已有骨架的图不再重写；没证完的子引理、该拼装的图重新排队
-        self.queue = [('sketch', p, i) for i in range(1, k + 1) for p in problems
+        self.queue = [('sketch', p, i) for p in problems
+                      for i in [*range(1, k + 1), *self.state['problems'][p].get('resketch', [])]
                       if f'd{i}' not in self.state['problems'][p]['dags']]
         for name, lemma in self.state['lemmas'].items():
             lemma['splitting'] = False  # 和 queued 一样只在本次运行内有效
@@ -282,6 +392,9 @@ class Portfolio(Scheduler):
             if lemma.get('attempts', 0) < lemma_attempts:
                 lemma['status'], lemma['queued'] = 'open', True
                 self.queue.append(('lemma', lemma['problem'], name))
+            elif lemma.get('audit') == 'queued' or self._may_audit(name):
+                lemma['audit'] = 'queued'
+                self.queue.append(('audit', lemma['problem'], name))
             elif self._may_split(lemma):
                 self.queue.append(('split', lemma['problem'], name))
             elif lemma.get('splits'):
@@ -396,6 +509,13 @@ class Portfolio(Scheduler):
         self._maybe_assemble(info['problem'])
         for parent, _ in info.get('parents', []):
             self._maybe_assemble_lemma(parent)
+        # 兄弟空洞证出后，一条早已试够的引理可能成了图里最后一步：这时才查它是不是原题换了说法
+        for d in info['dags']:
+            for h in self.state['problems'][info['problem']]['dags'][d]['holes']:
+                if self._may_audit(h['lemma']):
+                    with self.file_lock:
+                        self.state['lemmas'][h['lemma']]['audit'] = 'queued'
+                    self._push(('audit', info['problem'], h['lemma']))
 
     def _agent_down(self, code, used, agent, work, began, slow=False):
         """agent 本身没跑起来（退出码非 0 且一个 token 都没用）：多半是 Codex 服务或网络故障，不是题难。
@@ -446,6 +566,12 @@ class Portfolio(Scheduler):
         folder.mkdir(parents=True, exist_ok=True)
         return workspace, folder
 
+    def _rejected_note(self, problem):
+        rejected = self.state['problems'][problem].get('rejected', [])
+        if not rejected:
+            return ''
+        return REJECTED_NOTE.format(statements='\n'.join(f'- {r["statement"][:2000]}' for r in rejected))
+
     def _sketch(self, agent, problem, k):
         from .verify import check_sketch
         item = self.items[problem]
@@ -455,7 +581,7 @@ class Portfolio(Scheduler):
         path.unlink(missing_ok=True)
         prompt = SKETCH_PROMPT.format(k=k, K=self.k, root=workspace.project if workspace else item.get('lean_project', ROOT),
                                       agent=agent, name=problem, statement=task_signature(item),
-                                      opens_note=_opens_note(item), notes=_notes(item), file=path,
+                                      opens_note=_opens_note(item), notes=_notes(item) + self._rejected_note(problem), file=path,
                                       check=_check_note(item, path, f'portfolio-sketch-check {self.run} {problem}', blind=self.blind),
                                       strategy=STRATEGIES[(k - 1) % len(STRATEGIES)])
         began = time.time()
@@ -468,10 +594,14 @@ class Portfolio(Scheduler):
                 check = check_sketch(_task(item), path.read_text(encoding='utf-8'))
             except Exception as exc:  # noqa: BLE001
                 check = dict(ok=False, reason=str(exc))
+        prop = problem_prop(item)
+        if check.get('ok') and prop and any(_same(h['statement'], prop) for h in check['holes']):
+            check = dict(ok=False, reason='骨架把原题原样留成了空洞，等于没拆')
         holes = []
         if check.get('ok'):
             with self.file_lock:
-                holes = self._register_holes(problem, f'{problem}_{dag}', check['holes'], depth=0, dag=dag)
+                holes = self._register_holes(problem, f'{problem}_{dag}', check['holes'], depth=0, dag=dag,
+                                             context=plan_context(path.read_text(encoding='utf-8'), problem))
                 self.state['problems'][problem]['dags'][dag] = dict(skeleton=path.read_text(encoding='utf-8'), holes=holes,
                                                                     status='open', planner=agent)
                 self._save()
@@ -486,17 +616,19 @@ class Portfolio(Scheduler):
                 self._push(('lemma', problem, h['lemma']))
         self._maybe_assemble(problem)
 
-    def _register_holes(self, problem, prefix, found, depth, dag=None, parent=None):
+    def _register_holes(self, problem, prefix, found, depth, dag=None, parent=None, context=''):
         """把骨架的空洞登记成子引理。结构相同的子命题只证一次，各处共用；子图的空洞只和同一父引理下的共用，
         因为拼装时附加定理必须叫 `<父引理>_aux…`。"""
         holes = []
         for h_index, hole in enumerate(found, 1):
+            # 同名的定义在不同拆法里可以不一样：只有定义也相同时才共用
             same = next((n for n, l in self.state['lemmas'].items() if l['problem'] == problem and l['hash'] == hole['hash']
+                         and lemma_context(self.state, n) == context
                          and (not parent or n.startswith(parent[0] + '_'))), None)
             lemma = same or f'{prefix}_h{h_index}'
             if not same:
                 self.state['lemmas'][lemma] = dict(set=self.set_name, problem=problem, statement=hole['statement'],
-                                                   hash=hole['hash'], status='open', dags=[], depth=depth)
+                                                   hash=hole['hash'], status='open', dags=[], depth=depth, context=context)
             info = self.state['lemmas'][lemma]
             info['depth'] = min(info.get('depth', 0), depth)  # 共用时按最浅的用法算层数
             if dag:
@@ -525,10 +657,11 @@ class Portfolio(Scheduler):
         workspace, folder = self._agent_context(item, agent)
         path = folder / f'{lemma}.{sdag}.sketch.lean'
         path.unlink(missing_ok=True)
+        task = lemma_task(item, self.state, lemma)
         prompt = SKETCH_PROMPT.format(k=k, K=self.split, root=workspace.project if workspace else ROOT,
                                       agent=agent, name=lemma, statement=': ' + info['statement'],
-                                      opens_note=_opens_note(item), notes=_notes(item) + SPLIT_NOTE.format(problem=problem),
-                                      check=_check_note(item, path, f'portfolio-sketch-check {self.run} {lemma}', blind=self.blind),
+                                      opens_note=_opens_note(item), notes=_notes(task) + SPLIT_NOTE.format(problem=problem),
+                                      check=_check_note(task, path, f'portfolio-sketch-check {self.run} {lemma}', blind=self.blind),
                                       file=path, strategy=STRATEGIES[(k - 1) % len(STRATEGIES)])
         began = time.time()
         code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder, problem=problem, artifact=path)
@@ -537,12 +670,11 @@ class Portfolio(Scheduler):
         check = dict(ok=False, reason='没有交出骨架')
         if path.is_file() and not path.is_symlink():
             try:
-                check = check_sketch(_task(item, lemma, ': ' + info['statement']), path.read_text(encoding='utf-8'),
+                check = check_sketch(lemma_task(item, self.state, lemma), path.read_text(encoding='utf-8'),
                                      closed=info['statement'])
             except Exception as exc:  # noqa: BLE001
                 check = dict(ok=False, reason=str(exc))
-        same = lambda a, b: ' '.join(a.split()) == ' '.join(b.split())
-        if check.get('ok') and any(same(h['statement'], info['statement']) for h in check['holes']):
+        if check.get('ok') and any(_same(h['statement'], info['statement']) for h in check['holes']):
             check = dict(ok=False, reason='骨架把整条引理原样留成了空洞，等于没拆')
         holes = []
         with self.file_lock:
@@ -550,7 +682,9 @@ class Portfolio(Scheduler):
                 info.setdefault('splits', {})[sdag] = dict(skeleton=path.read_text(encoding='utf-8'), holes=[],
                                                            status='open', planner=agent)
                 holes = self._register_holes(problem, f'{lemma}_{sdag}', check['holes'], depth=info.get('depth', 0) + 1,
-                                             parent=(lemma, sdag))
+                                             parent=(lemma, sdag),
+                                             context=_join(lemma_context(self.state, lemma),
+                                                           plan_context(path.read_text(encoding='utf-8'), lemma)))
                 info['splits'][sdag]['holes'] = holes
             else:  # 记下失败，接着跑时不再重派这个规划者
                 info.setdefault('splits', {})[sdag] = dict(skeleton='', holes=[], status='failed', planner=agent)
@@ -587,7 +721,7 @@ class Portfolio(Scheduler):
             subs = list(dict.fromkeys(h['lemma'] for h in d['holes']))
             body = main_last(assemble_body(lemma, d['skeleton'], [self.state['lemmas'][l]['body'] for l in subs],
                                            [(h['lemma'], h['args']) for h in d['holes']]), lemma)
-            result = check_submission(_task(item, lemma, ': ' + info['statement']), body, closed=info['statement'])
+            result = check_submission(lemma_task(item, self.state, lemma), body, closed=info['statement'])
             if not result.get('ok'):  # 机械拼装失败：派一个 agent 手工拼（排队，不在这里同步等）
                 self._push(('assemble_lemma', info['problem'], lemma, sdag, result.get('reason', '')[:300]))
                 self._record(dict(mode='portfolio-lemma-assemble', problem=info['problem'],
@@ -644,7 +778,7 @@ class Portfolio(Scheduler):
         result = dict(ok=False, reason='没有交出拼装结果')
         if out.is_file() and not out.is_symlink():
             body = main_last(out.read_text(encoding='utf-8'), lemma)
-            result = check_submission(_task(item, lemma, ': ' + info['statement']), body, closed=info['statement'])
+            result = check_submission(lemma_task(item, self.state, lemma), body, closed=info['statement'])
         ok = result.get('ok') and result.get('kind') == 'proved'
         with self.file_lock:
             d['status'] = 'solved' if ok else 'assembly_failed'
@@ -700,10 +834,11 @@ class Portfolio(Scheduler):
                 draft.write_text(earlier.read_text(encoding='utf-8'), encoding='utf-8')
                 earlier = draft
             previous = PREVIOUS_NOTE.format(path=earlier, reason=last['reason'][:1500])
+        task = lemma_task(item, self.state, lemma)  # 带着拆法的定义：提示里给证明者看，自检的命令也带上
         prompt = LEMMA_PROMPT.format(root=workspace.project if workspace else ROOT, agent=agent, lemma=lemma,
                                      problem=problem, statement=info['statement'],
-                                     opens_note=_opens_note(item), notes=_notes(item), file=path,
-                                     check=_check_note(item, path, f'portfolio-lemma-check {self.run} {lemma}', blind=self.blind),
+                                     opens_note=_opens_note(item), notes=_notes(task), file=path,
+                                     check=_check_note(task, path, f'portfolio-lemma-check {self.run} {lemma}', blind=self.blind),
                                      minutes=self.lemma_seconds // 60, previous=previous)
         began = time.time()
         code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder, problem=problem, artifact=path,
@@ -714,7 +849,7 @@ class Portfolio(Scheduler):
         if path.is_file() and not path.is_symlink():
             body = main_last(path.read_text(encoding='utf-8'), lemma)
             try:
-                result = check_submission(_task(item, lemma, ': ' + info['statement']), body, closed=info['statement'])
+                result = check_submission(task, body, closed=info['statement'])
             except StatementError as exc:  # 提交本身不合规（剩 sorry、辅助引理名不对……）：算没证出来，可以再试
                 result = dict(ok=False, reason=str(exc))
             reason = result.get('reason', '')
@@ -746,8 +881,105 @@ class Portfolio(Scheduler):
             self._resolved(lemma)
         elif status == 'unsolved' and info['attempts'] < self.lemma_attempts:
             self._push(('lemma', problem, lemma))  # 再派一个人接着试（放到队尾，先让别的图推进）
-        elif status == 'unsolved' and self._may_split(info) and self._live(info):
-            self._push(('split', problem, lemma))  # 试够了还没证出：再拆一层
+        elif status == 'unsolved':
+            self._stuck(problem, lemma)
+
+    def _stuck(self, problem, lemma):
+        """试够了还没证出：它若是某张图里唯一没证出的空洞，先查它是不是原题换了个说法（是就整张图作废、重新拆）；
+        否则（或查不出）照旧再拆一层。"""
+        info = self.state['lemmas'][lemma]
+        if self._may_audit(lemma):
+            info['audit'] = 'queued'
+            self._push(('audit', problem, lemma))
+        elif self._may_split(info) and self._live(info):
+            self._push(('split', problem, lemma))
+
+    # ---- audit：最后一步是不是原题换了说法 ----
+    def _last_hole_dags(self, lemma):
+        """这条引理是唯一没证出的空洞的那些还开着的题目图。"""
+        info = self.state['lemmas'][lemma]
+        dags = self.state['problems'][info['problem']]['dags']
+        return [d for d in info['dags'] if dags[d]['status'] == 'open' and
+                {h['lemma'] for h in dags[d]['holes'] if self.state['lemmas'][h['lemma']]['status'] != 'proved'} == {lemma}]
+
+    def _may_audit(self, lemma):
+        info = self.state['lemmas'][lemma]
+        return bool(self.audit and info['status'] == 'unsolved' and info.get('attempts', 0) >= self.lemma_attempts
+                    and not info.get('audit') and info['problem'] in self.items and problem_prop(self.items[info['problem']])
+                    and self._last_hole_dags(lemma))
+
+    def _audit(self, agent, problem, lemma):
+        from .verify import check_submission
+        info = self.state['lemmas'][lemma]
+        dags = self._last_hole_dags(lemma)
+        if info['status'] == 'proved' or not dags:
+            with self.file_lock:
+                info['audit'] = 'skipped'
+                self._save()
+            return self._stuck(problem, lemma) if info['status'] != 'proved' else None
+        item = self.items[problem]
+        dag = self.state['problems'][problem]['dags'][dags[0]]
+        others = [self.state['lemmas'][l]['statement'] for l in dict.fromkeys(h['lemma'] for h in dag['holes']) if l != lemma]
+        goal = ' →\n  '.join(f'({s})' for s in [problem_prop(item), *others, info['statement']])
+        name = f'{lemma}_audit'
+        task = lemma_task(item, self.state, lemma, name=name, statement=goal)
+        workspace, folder = self._agent_context(item, agent)
+        path, direct = folder / f'{name}.lean', folder / f'{lemma}.lean'
+        path.unlink(missing_ok=True)
+        direct.unlink(missing_ok=True)
+        prompt = AUDIT_PROMPT.format(root=workspace.project if workspace else ROOT, agent=agent, problem=problem,
+                                     lemma=lemma, n=len(others), name=name, goal=goal, notes=_notes(task), file=path,
+                                     direct=direct, check=_check_note(task, path, f'portfolio-lemma-check {self.run} {lemma}',
+                                                                      blind=self.blind))
+        began = time.time()
+        code, message, used, slow = self._invoke_for_problem(prompt, agent, workspace, folder, problem=problem, artifact=path,
+                                                            seconds=self.lemma_seconds)
+        if self._agent_down(code, used, agent, ('audit', problem, lemma), began, slow):
+            return
+        outcome, reason = 'not_shown', '没有交出蕴含的证明'
+        if direct.is_file() and not direct.is_symlink():  # 顺手把这一步本身证出来了：按普通证明收
+            body = main_last(direct.read_text(encoding='utf-8'), lemma)
+            try:
+                result = check_submission(lemma_task(item, self.state, lemma), body, closed=info['statement'])
+            except StatementError as exc:
+                result = dict(ok=False, reason=str(exc))
+            if result.get('ok') and result.get('kind') == 'proved':
+                with self.file_lock:
+                    info.update(status='proved', body=body, copied=self._copy_of(body, item=item), audit='proved_instead')
+                    self._save()
+                self._record(dict(mode='portfolio-audit', problem=problem, task=lemma, worker=agent, outcome='proved',
+                                  progress=True, seconds=round(time.time() - began), tokens=used, exit=code,
+                                  timed_out=slow, reason='proved the lemma itself', message=message[-500:]))
+                return self._resolved(lemma)
+        if path.is_file() and not path.is_symlink():
+            try:
+                result = check_submission(task, main_last(path.read_text(encoding='utf-8'), name), closed=goal)
+            except StatementError as exc:
+                result = dict(ok=False, reason=str(exc))
+            reason = result.get('reason', '')
+            if result.get('ok') and result.get('kind') == 'proved':
+                outcome = 'equivalent'
+        with self.file_lock:
+            info['audit'] = outcome
+            if outcome == 'equivalent':
+                # 原题加上已证的其余空洞就推出这一步：这一步不比原题容易，整张图没有进展
+                p = self.state['problems'][problem]
+                for d in dags:
+                    p['dags'][d].update(status='dead', dead_reason=f'no_progress:{lemma}')
+                p.setdefault('rejected', []).append(dict(dags=dags, lemma=lemma, statement=info['statement']))
+                again = len(p.setdefault('resketch', [])) < self.k
+                if again:
+                    index = max([int(d[1:]) for d in p['dags']] + p['resketch'] + [self.k]) + 1
+                    p['resketch'].append(index)
+            self._save()
+        self._record(dict(mode='portfolio-audit', problem=problem, task=lemma, worker=agent, outcome=outcome,
+                          progress=outcome == 'equivalent', seconds=round(time.time() - began), tokens=used, exit=code,
+                          timed_out=slow, reason=reason[:300], message=message[-500:]))
+        if outcome == 'equivalent':
+            if again:
+                self._push(('sketch', problem, index))
+        elif self._may_split(info) and self._live(info):
+            self._push(('split', problem, lemma))
 
     # ---- assemble ----
     def _maybe_assemble(self, problem):
