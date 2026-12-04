@@ -1,0 +1,19 @@
+{
+  "name": "x1909_06982_svt_solves_V_subproblem_s1h1",
+  "statement": ": ∀ (m n k : ℕ) (U : Matrix (Fin m) (Fin k) ℝ) (V : Matrix (Fin n) (Fin k) ℝ) (w : Fin k → ℝ), U.transpose * U = 1 → V.transpose * V = 1 → (∀ (i : Fin k), |w i| ≤ 1) → ∀ (Z : Matrix (Fin m) (Fin n) ℝ), ∑ i : Fin m, ∑ j : Fin n, (U * Matrix.diagonal w * V.transpose) i j * Z i j ≤ x1909_06982_nuclearNorm (Z.map fun (x : ℝ) => (↑x : ℂ))",
+  "closed": "∀ (m n k : ℕ) (U : Matrix (Fin m) (Fin k) ℝ) (V : Matrix (Fin n) (Fin k) ℝ) (w : Fin k → ℝ), U.transpose * U = 1 → V.transpose * V = 1 → (∀ (i : Fin k), |w i| ≤ 1) → ∀ (Z : Matrix (Fin m) (Fin n) ℝ), ∑ i : Fin m, ∑ j : Fin n, (U * Matrix.diagonal w * V.transpose) i j * Z i j ≤ x1909_06982_nuclearNorm (Z.map fun (x : ℝ) => (↑x : ℂ))",
+  "informal": "x1909_06982_svt_solves_V_subproblem 的证明骨架中第 1 个空洞",
+  "origin": "decomposition",
+  "source": "x1909_06982_svt_solves_V_subproblem",
+  "original": "",
+  "proposed_by": "framelet-prove1-opus-med-w1",
+  "hash": "1181543415",
+  "type": "∀ (m n k : ℕ) (U : Matrix (Fin m) (Fin k) ℝ) (V : Matrix (Fin n) (Fin k) ℝ) (w : Fin k → ℝ), U.transpose * U = 1 → V.transpose * V = 1 → (∀ (i : Fin k), |w i| ≤ 1) → ∀ (Z : Matrix (Fin m) (Fin n) ℝ), ∑ i, ∑ j, (U * Matrix.diagonal w * V.transpose) i j * Z i j ≤ Mathlib2.x1909_06982_nuclearNorm (Z.map fun x => ↑x)",
+  "attempts": [],
+  "created_at": "2026-11-26T12:06:08+0800",
+  "status": "proved",
+  "claimed_by": "framelet-prove2-opus-med-w0",
+  "claimed_at": "2026-11-26T12:11:19+0800",
+  "closed_by": "framelet-prove2-opus-med-w0",
+  "finished_at": "2026-11-26T12:15:31+0800"
+}

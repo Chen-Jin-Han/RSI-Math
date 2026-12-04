@@ -1,0 +1,19 @@
+{
+  "name": "x1909_06982_ftnn_eq_sum_slices",
+  "statement": "(n1 n2 n3 w : ℕ) (W : Matrix (Fin (w * n3)) (Fin n3) ℝ) (X : Fin n1 → Fin n2 → Fin n3 → ℝ) : x1909_06982_FTNN W X = ∑ k : Fin (w * n3), x1909_06982_nuclearNorm (fun i j => (((x1909_06982_fold3 (W * x1909_06982_unfold3 X) : Fin n1 → Fin n2 → Fin (w * n3) → ℝ) i j k : ℝ) : ℂ) : Matrix (Fin n1) (Fin n2) ℂ)",
+  "closed": "∀ (n1 n2 n3 w : ℕ) (W : Matrix (Fin (w * n3)) (Fin n3) ℝ) (X : Fin n1 → Fin n2 → Fin n3 → ℝ), x1909_06982_FTNN W X = ∑ k : Fin (w * n3), x1909_06982_nuclearNorm (fun i j => (((x1909_06982_fold3 (W * x1909_06982_unfold3 X) : Fin n1 → Fin n2 → Fin (w * n3) → ℝ) i j k : ℝ) : ℂ) : Matrix (Fin n1) (Fin n2) ℂ)",
+  "informal": "Definition III.2 eq. (9)",
+  "origin": "paper",
+  "source": "https://arxiv.org/abs/1909.06982",
+  "original": "Similarly, the framelet representation of the tensor nuclear norm can be formulated as $\\|\\mathbf{\\mathcal{X}}\\|_{\\text{F-TNN}}=\\|{\\tt{blockdiag}}(\\mathcal{X}_{\\mathbf{W}})\\|_{*}=\\sum\\limits_{k=1}^{wn_{3}}\\|\\mathcal{X}_{\\mathbf{W}}(:,:,k)\\|_{*}=\\sum\\limits_{k=1}^{wn_{3}}\\|\\left[{\\tt fold}_{3}\\left(\\mathbf{W}\\mathbf{X}_{(3)}\\right)\\right](:,:,k)\\|_{*},$ where $\\mathbf{W}\\in\\mathbb{R}^{wn_{3}\\times n_{3}}$ is the framelet transform matrix.",
+  "proposed_by": "framelet-audit-opus-med",
+  "hash": "1827868575",
+  "type": "∀ (n1 n2 n3 w : ℕ) (W : Matrix (Fin (w * n3)) (Fin n3) ℝ) (X : Fin n1 → Fin n2 → Fin n3 → ℝ), Mathlib2.x1909_06982_FTNN W X = ∑ k, Mathlib2.x1909_06982_nuclearNorm fun i j => ↑(Mathlib2.x1909_06982_fold3 (W * Mathlib2.x1909_06982_unfold3 X) i j k)",
+  "attempts": [],
+  "created_at": "2026-11-26T11:51:23+0800",
+  "status": "proved",
+  "claimed_by": "framelet-prove1-opus-med-w1",
+  "claimed_at": "2026-11-26T11:59:50+0800",
+  "closed_by": "framelet-prove1-opus-med-w1",
+  "finished_at": "2026-11-26T12:00:28+0800"
+}

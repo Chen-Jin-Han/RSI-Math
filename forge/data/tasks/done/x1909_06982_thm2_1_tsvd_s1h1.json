@@ -1,0 +1,19 @@
+{
+  "name": "x1909_06982_thm2_1_tsvd_s1h1",
+  "statement": ": ∀ (n3 : ℕ) {a b c : ℕ} (X : Fin a → Fin b → Fin n3 → ℝ) (Y : Fin b → Fin c → Fin n3 → ℝ) (k : Fin n3), ((Matrix.of : (Fin a → Fin c → ℂ) → Matrix (Fin a) (Fin c) ℂ) fun (i : Fin a) (j : Fin c) => x1909_06982_fourierTensor (x1909_06982_tprod X Y) i j k) = ((Matrix.of : (Fin a → Fin b → ℂ) → Matrix (Fin a) (Fin b) ℂ) fun (i : Fin a) (j : Fin b) => x1909_06982_fourierTensor X i j k) * (Matrix.of : (Fin b → Fin c → ℂ) → Matrix (Fin b) (Fin c) ℂ) fun (i : Fin b) (j : Fin c) => x1909_06982_fourierTensor Y i j k",
+  "closed": "∀ (n3 : ℕ) {a b c : ℕ} (X : Fin a → Fin b → Fin n3 → ℝ) (Y : Fin b → Fin c → Fin n3 → ℝ) (k : Fin n3), ((Matrix.of : (Fin a → Fin c → ℂ) → Matrix (Fin a) (Fin c) ℂ) fun (i : Fin a) (j : Fin c) => x1909_06982_fourierTensor (x1909_06982_tprod X Y) i j k) = ((Matrix.of : (Fin a → Fin b → ℂ) → Matrix (Fin a) (Fin b) ℂ) fun (i : Fin a) (j : Fin b) => x1909_06982_fourierTensor X i j k) * (Matrix.of : (Fin b → Fin c → ℂ) → Matrix (Fin b) (Fin c) ℂ) fun (i : Fin b) (j : Fin c) => x1909_06982_fourierTensor Y i j k",
+  "informal": "x1909_06982_thm2_1_tsvd 的证明骨架中第 1 个空洞",
+  "origin": "decomposition",
+  "source": "x1909_06982_thm2_1_tsvd",
+  "original": "",
+  "proposed_by": "framelet-prove1-opus-med-w1",
+  "hash": "2275623104",
+  "type": "∀ (n3 : ℕ) {a b c : ℕ} (X : Fin a → Fin b → Fin n3 → ℝ) (Y : Fin b → Fin c → Fin n3 → ℝ) (k : Fin n3), (Matrix.of fun i j => Mathlib2.x1909_06982_fourierTensor (Mathlib2.x1909_06982_tprod X Y) i j k) = (Matrix.of fun i j => Mathlib2.x1909_06982_fourierTensor X i j k) * Matrix.of fun i j => Mathlib2.x1909_06982_fourierTensor Y i j k",
+  "attempts": [],
+  "created_at": "2026-11-26T11:58:56+0800",
+  "status": "proved",
+  "claimed_by": "framelet-prove1-opus-med-w1",
+  "claimed_at": "2026-11-26T12:06:32+0800",
+  "closed_by": "framelet-prove1-opus-med-w1",
+  "finished_at": "2026-11-26T12:07:02+0800"
+}

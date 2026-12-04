@@ -1,0 +1,16 @@
+{
+  "name": "x1909_06982_fourierTensor",
+  "statement": "/-- Fourier transformed tensor `X̂ = X ×₃ F_{n3} = fold3(F_{n3} X_(3))` (DFT along the tubes) of a\nreal tensor. -/\nnoncomputable def x1909_06982_fourierTensor {n1 n2 n3 : ℕ} (X : Fin n1 → Fin n2 → Fin n3 → ℝ) :\n    Fin n1 → Fin n2 → Fin n3 → ℂ :=\n  x1909_06982_mode3Prod (fun i j k => ((X i j k : ℝ) : ℂ)) (x1909_06982_dftMatrix n3)",
+  "informal": "",
+  "origin": "definition",
+  "source": "",
+  "original": "",
+  "hash": null,
+  "tier": "definition",
+  "attempts": [],
+  "created_at": "2026-11-26T11:43:29+0800",
+  "status": "defined",
+  "closed_by": "framelet-audit-opus-med-w1",
+  "finished_at": "2026-11-26T11:43:36+0800",
+  "type": "{n1 n2 n3 : ℕ} → (Fin n1 → Fin n2 → Fin n3 → ℝ) → Fin n1 → Fin n2 → Fin n3 → ℂ"
+}

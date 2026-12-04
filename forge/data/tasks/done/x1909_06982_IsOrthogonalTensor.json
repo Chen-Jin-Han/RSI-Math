@@ -1,0 +1,16 @@
+{
+  "name": "x1909_06982_IsOrthogonalTensor",
+  "statement": "/-- Orthogonal tensor (Def. II.6): `Qᴴ * Q = Q * Qᴴ = I` (t-prod). -/\ndef x1909_06982_IsOrthogonalTensor {R : Type*} [CommSemiring R] [Star R] {n1 n3 : ℕ}\n    (Q : Fin n1 → Fin n1 → Fin n3 → R) : Prop :=\n  x1909_06982_tprod (x1909_06982_tconj Q) Q = x1909_06982_identityTensor n1 n3 ∧\n  x1909_06982_tprod Q (x1909_06982_tconj Q) = x1909_06982_identityTensor n1 n3",
+  "informal": "",
+  "origin": "definition",
+  "source": "",
+  "original": "",
+  "hash": null,
+  "tier": "definition",
+  "attempts": [],
+  "created_at": "2026-11-26T11:44:10+0800",
+  "status": "defined",
+  "closed_by": "framelet-audit-opus-med-w1",
+  "finished_at": "2026-11-26T11:44:17+0800",
+  "type": "{R : Type u_1} → [CommSemiring R] → [Star R] → {n1 n3 : ℕ} → (Fin n1 → Fin n1 → Fin n3 → R) → Prop"
+}

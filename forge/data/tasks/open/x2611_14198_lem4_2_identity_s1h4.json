@@ -1,0 +1,15 @@
+{
+  "name": "x2611_14198_lem4_2_identity_s1h4",
+  "statement": ": ∀ (d : ℕ) [NeZero d], 1 < d → Odd d → ∀ (χ : DirichletCharacter ℂ d), χ.Even → (χ : ZMod d → ℂ) 2 ≠ 0 ∧ (↑((ZMod.χ₄ : ZMod 4 → ℤ) (↑d : ZMod 4)) : ℂ) ^ 2 = 1",
+  "closed": "∀ (d : ℕ) [NeZero d], 1 < d → Odd d → ∀ (χ : DirichletCharacter ℂ d), χ.Even → (χ : ZMod d → ℂ) 2 ≠ 0 ∧ (↑((ZMod.χ₄ : ZMod 4 → ℤ) (↑d : ZMod 4)) : ℂ) ^ 2 = 1",
+  "informal": "x2611_14198_lem4_2_identity 的证明骨架中第 4 个空洞",
+  "origin": "decomposition",
+  "source": "x2611_14198_lem4_2_identity",
+  "original": "",
+  "proposed_by": "paper-b1-opus-w5",
+  "hash": "2505673187",
+  "type": "∀ (d : ℕ) [NeZero d], 1 < d → Odd d → ∀ (χ : DirichletCharacter ℂ d), χ.Even → χ 2 ≠ 0 ∧ ↑(ZMod.χ₄ ↑d) ^ 2 = 1",
+  "attempts": [],
+  "created_at": "2026-11-25T15:53:39+0800",
+  "status": "open"
+}

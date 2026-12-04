@@ -11,5 +11,52 @@
   "type": "(∀ (a b s : ℕ), b < a → 1 ≤ b → 1 ≤ s → 6 * s ≤ b + 1 → 2 * a + s - 1 ≤ Mathlib2.x2611_14160_zeroSumRamsey (Mathlib2.x2611_14160_subdividedStar a b) (a + b)) ∧ ∀ (V : Type) [inst : Fintype V] (T : SimpleGraph V) (m t₁ t₂ L s : ℕ) (B₁ B₂ : Finset V) (c : V), T.IsTree → Nat.card ↑T.edgeSet = m → t₁ ≤ t₂ → T.IsBipartiteWith ↑B₁ ↑B₂ → ↑B₁ ∪ ↑B₂ = Set.univ → B₁.card = t₁ → B₂.card = t₂ → 1 ≤ L → 1 ≤ s → (∀ (C : (SimpleGraph.induce {v | v ≠ c} T).ConnectedComponent), Nat.card ↑C.supp ≤ L) → (∃ M, M.IsMatching ∧ Nat.card ↑M.edgeSet = s) → m < 2 * Nat.card ↑(T.neighborSet c) → L * (L + 1) * s ≤ t₁ → 2 * t₂ + s - 1 ≤ Mathlib2.x2611_14160_zeroSumRamsey T m",
   "attempts": [],
   "created_at": "2026-11-16T12:13:56+0800",
-  "status": "open"
+  "status": "open",
+  "claimed_by": "paper-b1-opus-w0",
+  "claimed_at": "2026-11-25T15:47:32+0800",
+  "sketches": [
+    {
+      "agent": "paper-b1-opus-w0",
+      "body": "theorem x2611_14160_lem2_1_i : (∀ a b s : ℕ, b < a → 1 ≤ b → 1 ≤ s → 6*s ≤ b+1 →\n    2*a+s-1 ≤ x2611_14160_zeroSumRamsey (x2611_14160_subdividedStar a b) (a+b)) ∧\n  (∀ (V : Type) [Fintype V] (T : SimpleGraph V) (m t₁ t₂ L s : ℕ)\n    (B₁ B₂ : Finset V) (c : V),\n    T.IsTree → Nat.card T.edgeSet = m → t₁ ≤ t₂ →\n    T.IsBipartiteWith (B₁ : Set V) (B₂ : Set V) →\n    (B₁ : Set V) ∪ (B₂ : Set V) = Set.univ → B₁.card = t₁ → B₂.card = t₂ →\n    1 ≤ L → 1 ≤ s →\n    (∀ C : (T.induce {v : V | v ≠ c}).ConnectedComponent, Nat.card C.supp ≤ L) →\n    (∃ M : (T.induce {v : V | v ≠ c}).Subgraph, M.IsMatching ∧ Nat.card M.edgeSet = s) →\n    m < 2 * Nat.card (T.neighborSet c) → L*(L+1)*s ≤ t₁ →\n    2*t₂+s-1 ≤ x2611_14160_zeroSumRamsey T m) := by\n  have lb : ∀ (V : Type) [Fintype V] (G : SimpleGraph V) (m L : ℕ),\n      (∃ N, x2611_14160_zeroSumForces G m N) → ¬ x2611_14160_zeroSumForces G m (L - 1) →\n      L ≤ x2611_14160_zeroSumRamsey G m := by\n    intro V _ G m L hex hno\n    by_contra h\n    push_neg at h\n    have hmem : x2611_14160_zeroSumForces G m (x2611_14160_zeroSumRamsey G m) :=\n      Nat.sInf_mem (s := {N : ℕ | x2611_14160_zeroSumForces G m N}) hex\n    exact hno (x2611_14160_remark3_4_aux3 G m (by omega) hmem)\n  have H : (∀ (V : Type) [Fintype V] (G : SimpleGraph V) (A B : Set V),\n        G.IsBipartiteWith A B → ∃ N, x2611_14160_zeroSumForces G (Nat.card G.edgeSet) N) ∧\n      (∀ a b : ℕ, b < a → ∃ N, x2611_14160_zeroSumForces (x2611_14160_subdividedStar a b) (a+b) N) ∧\n      (∀ a b s : ℕ, b < a → 1 ≤ b → 1 ≤ s → 6*s ≤ b+1 →\n        ¬ x2611_14160_zeroSumForces (x2611_14160_subdividedStar a b) (a+b) (2*a+s-2)) ∧\n      (∀ (V : Type) [Fintype V] (T : SimpleGraph V) (m t₁ t₂ L s : ℕ)\n        (B₁ B₂ : Finset V) (c : V),\n        T.IsTree → Nat.card T.edgeSet = m → t₁ ≤ t₂ →\n        T.IsBipartiteWith (B₁ : Set V) (B₂ : Set V) →\n        (B₁ : Set V) ∪ (B₂ : Set V) = Set.univ → B₁.card = t₁ → B₂.card = t₂ →\n        1 ≤ L → 1 ≤ s →\n        (∀ C : (T.induce {v : V | v ≠ c}).ConnectedComponent, Nat.card C.supp ≤ L) →\n        (∃ M : (T.induce {v : V | v ≠ c}).Subgraph, M.IsMatching ∧ Nat.card M.edgeSet = s) →\n        m < 2 * Nat.card (T.neighborSet c) → L*(L+1)*s ≤ t₁ →\n        ¬ x2611_14160_zeroSumForces T m (2*t₂+s-2)) := by\n    clear lb\n    refine ⟨?_, ?_, ?_, ?_⟩ <;> sorry\n  obtain ⟨hE, hEs, hS, hG⟩ := H\n  refine ⟨?_, ?_⟩\n  · intro a b s hba hb hs h6\n    apply lb _ _ _ _ (hEs a b hba)\n    have : 2*a+s-1-1 = 2*a+s-2 := by omega\n    rw [this]\n    exact hS a b s hba hb hs h6\n  · intro V _ T m t₁ t₂ L s B₁ B₂ c hT hm h12 hbip huniv hc1 hc2 hL hs hcomp hmat hdeg hLs\n    apply lb _ _ _ _ (by rw [← hm]; exact hE V T _ _ hbip)\n    have : 2*t₂+s-1-1 = 2*t₂+s-2 := by omega\n    rw [this]\n    exact hG V T m t₁ t₂ L s B₁ B₂ c hT hm h12 hbip huniv hc1 hc2 hL hs hcomp hmat hdeg hLs\n",
+      "children": [
+        {
+          "hole": 1,
+          "task": "x2611_14160_lem2_1_i_s1h1",
+          "status": "open",
+          "statement": "∀ (V : Type) [inst : Fintype V] (G : SimpleGraph V) (A B : Set V), G.IsBipartiteWith A B → ∃ (N : ℕ), x2611_14160_zeroSumForces G (Nat.card (↑G.edgeSet : Type)) N",
+          "args": [],
+          "known_as": "",
+          "counterexample": ""
+        },
+        {
+          "hole": 2,
+          "task": "x2611_14160_lem2_1_i_s1h2",
+          "status": "open",
+          "statement": "∀ (a b : ℕ), b < a → ∃ (N : ℕ), x2611_14160_zeroSumForces (x2611_14160_subdividedStar a b) (a + b) N",
+          "args": [],
+          "known_as": "",
+          "counterexample": ""
+        },
+        {
+          "hole": 3,
+          "task": "x2611_14160_lem2_1_i_s1h3",
+          "status": "open",
+          "statement": "∀ (a b s : ℕ), b < a → 1 ≤ b → 1 ≤ s → 6 * s ≤ b + 1 → ¬x2611_14160_zeroSumForces (x2611_14160_subdividedStar a b) (a + b) (2 * a + s - 2)",
+          "args": [],
+          "known_as": "",
+          "counterexample": ""
+        },
+        {
+          "hole": 4,
+          "task": "x2611_14160_lem2_1_i_s1h4",
+          "status": "open",
+          "statement": "∀ (V : Type) [inst : Fintype V] (T : SimpleGraph V) (m t₁ t₂ L s : ℕ) (B₁ B₂ : Finset V) (c : V), T.IsTree → Nat.card (↑T.edgeSet : Type) = m → t₁ ≤ t₂ → T.IsBipartiteWith (↑B₁ : Set V) (↑B₂ : Set V) → (↑B₁ : Set V) ∪ (↑B₂ : Set V) = Set.univ → B₁.card = t₁ → B₂.card = t₂ → 1 ≤ L → 1 ≤ s → (∀ (C : (SimpleGraph.induce {v : V | v ≠ c} T).ConnectedComponent), Nat.card (↑C.supp : Type) ≤ L) → (∃ (M : (SimpleGraph.induce {v : V | v ≠ c} T).Subgraph), M.IsMatching ∧ Nat.card (↑M.edgeSet : Type) = s) → m < 2 * Nat.card (↑(T.neighborSet c) : Type) → L * (L + 1) * s ≤ t₁ → ¬x2611_14160_zeroSumForces T m (2 * t₂ + s - 2)",
+          "args": [],
+          "known_as": "",
+          "counterexample": ""
+        }
+      ],
+      "at": "2026-11-25T15:52:05+0800"
+    }
+  ]
 }

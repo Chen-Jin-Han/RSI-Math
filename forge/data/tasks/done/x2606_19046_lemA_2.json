@@ -1,0 +1,44 @@
+{
+  "name": "x2606_19046_lemA_2",
+  "statement": "(n1 n2 n3 : ℕ) (L : Matrix (Fin n3) (Fin n3) ℂ) (ℓ : ℝ) (hℓ : 0 < ℓ) (hL : Matrix.conjTranspose L * L = (ℓ : ℂ) • (1 : Matrix (Fin n3) (Fin n3) ℂ) ∧ L * Matrix.conjTranspose L = (ℓ : ℂ) • (1 : Matrix (Fin n3) (Fin n3) ℂ)) (X : (Fin n1 → Fin n2 → Fin n3 → ℝ)) (hX : X ≠ 0) (r k : ℕ) (hr : x2606_19046_tubalRank L ℓ (x2606_19046_toC X) = r) (hk1 : 1 ≤ k) (hkr : k ≤ r) (hrn : r ≤ min n1 n2) : ∀ H : (Fin n1 → Fin n2 → Fin n3 → ℝ), x2606_19046_kyFan L ℓ k (x2606_19046_toC (X + H)) ≤ x2606_19046_kyFan L ℓ k (x2606_19046_toC X) + x2606_19046_kyFan L ℓ k (x2606_19046_toC H)",
+  "closed": "∀ (n1 n2 n3 : ℕ) (L : Matrix (Fin n3) (Fin n3) ℂ) (ℓ : ℝ) (hℓ : 0 < ℓ) (hL : Matrix.conjTranspose L * L = (ℓ : ℂ) • (1 : Matrix (Fin n3) (Fin n3) ℂ) ∧ L * Matrix.conjTranspose L = (ℓ : ℂ) • (1 : Matrix (Fin n3) (Fin n3) ℂ)) (X : (Fin n1 → Fin n2 → Fin n3 → ℝ)) (hX : X ≠ 0) (r k : ℕ) (hr : x2606_19046_tubalRank L ℓ (x2606_19046_toC X) = r) (hk1 : 1 ≤ k) (hkr : k ≤ r) (hrn : r ≤ min n1 n2), ∀ H : (Fin n1 → Fin n2 → Fin n3 → ℝ), x2606_19046_kyFan L ℓ k (x2606_19046_toC (X + H)) ≤ x2606_19046_kyFan L ℓ k (x2606_19046_toC X) + x2606_19046_kyFan L ℓ k (x2606_19046_toC H)",
+  "informal": "Lemma A.2",
+  "origin": "paper",
+  "source": "https://arxiv.org/abs/2606.19046",
+  "original": "For every tensor $\\mathcal{H}\\in\\mathbb{R}^{n_{1}\\times n_{2}\\times n_{3}},$ we have $\\|\\mathcal{X}+\\mathcal{H}\\|_{(k)}\\leq\\|\\mathcal{X}\\|_{(k)}+\\|\\mathcal{H}_{k}\\|_{*}.$ (27)",
+  "proposed_by": "zhao-pilot-opus-med",
+  "hash": "2646220793",
+  "type": "∀ (n1 n2 n3 : ℕ) (L : Matrix (Fin n3) (Fin n3) ℂ) (ℓ : ℝ), 0 < ℓ → L.conjTranspose * L = ↑ℓ • 1 ∧ L * L.conjTranspose = ↑ℓ • 1 → ∀ (X : Fin n1 → Fin n2 → Fin n3 → ℝ), X ≠ 0 → ∀ (r k : ℕ), Mathlib2.x2606_19046_tubalRank L ℓ (Mathlib2.x2606_19046_toC X) = r → 1 ≤ k → k ≤ r → r ≤ min n1 n2 → ∀ (H : Fin n1 → Fin n2 → Fin n3 → ℝ), Mathlib2.x2606_19046_kyFan L ℓ k (Mathlib2.x2606_19046_toC (X + H)) ≤ Mathlib2.x2606_19046_kyFan L ℓ k (Mathlib2.x2606_19046_toC X) + Mathlib2.x2606_19046_kyFan L ℓ k (Mathlib2.x2606_19046_toC H)",
+  "attempts": [],
+  "created_at": "2026-11-26T09:50:13+0800",
+  "status": "proved",
+  "claimed_by": "zhao-pilot-prove-opus-med-w2",
+  "claimed_at": "2026-11-26T10:01:04+0800",
+  "sketches": [
+    {
+      "agent": "zhao-pilot-prove-opus-med-w2",
+      "body": "theorem x2606_19046_lemA_2 (n1 n2 n3 : ℕ) (L : Matrix (Fin n3) (Fin n3) ℂ) (ℓ : ℝ) (hℓ : 0 < ℓ) (hL : Matrix.conjTranspose L * L = (ℓ : ℂ) • (1 : Matrix (Fin n3) (Fin n3) ℂ) ∧ L * Matrix.conjTranspose L = (ℓ : ℂ) • (1 : Matrix (Fin n3) (Fin n3) ℂ)) (X : (Fin n1 → Fin n2 → Fin n3 → ℝ)) (hX : X ≠ 0) (r k : ℕ) (hr : x2606_19046_tubalRank L ℓ (x2606_19046_toC X) = r) (hk1 : 1 ≤ k) (hkr : k ≤ r) (hrn : r ≤ min n1 n2) : ∀ H : (Fin n1 → Fin n2 → Fin n3 → ℝ), x2606_19046_kyFan L ℓ k (x2606_19046_toC (X + H)) ≤ x2606_19046_kyFan L ℓ k (x2606_19046_toC X) + x2606_19046_kyFan L ℓ k (x2606_19046_toC H) := by\n  have key : ∀ (m n k : ℕ) (A B : Matrix (Fin m) (Fin n) ℂ),\n      ∑ j ∈ Finset.range k, x2606_19046_matSV (A + B) j ≤\n        ∑ j ∈ Finset.range k, x2606_19046_matSV A j + ∑ j ∈ Finset.range k, x2606_19046_matSV B j := by\n    clear hr hX hL hℓ hkr hk1 hrn X L\n    sorry\n  intro H\n  have hsl : ∀ i, x2606_19046_transSlice L (x2606_19046_toC (X + H)) i =\n      x2606_19046_transSlice L (x2606_19046_toC X) i + x2606_19046_transSlice L (x2606_19046_toC H) i := by\n    intro i\n    ext a b\n    simp [x2606_19046_transSlice, x2606_19046_toC, mul_add, Finset.sum_add_distrib]\n  unfold x2606_19046_kyFan x2606_19046_tsv\n  simp_rw [hsl]\n  rw [← Finset.mul_sum, ← Finset.mul_sum, ← Finset.mul_sum, ← mul_add]\n  apply mul_le_mul_of_nonneg_left _ (by positivity)\n  rw [Finset.sum_comm, Finset.sum_comm (f := fun j i => x2606_19046_matSV (x2606_19046_transSlice L (x2606_19046_toC X) i) j),\n    Finset.sum_comm (f := fun j i => x2606_19046_matSV (x2606_19046_transSlice L (x2606_19046_toC H) i) j),\n    ← Finset.sum_add_distrib]\n  exact Finset.sum_le_sum fun i _ => key _ _ _ _ _\n",
+      "children": [
+        {
+          "hole": 1,
+          "task": "x2606_19046_lemA_2_s1h1",
+          "status": "open",
+          "statement": "∀ (n1 n2 n3 : ℕ) (ℓ : ℝ) (r k m n k : ℕ) (A B : Matrix (Fin m) (Fin n) ℂ), ∑ j ∈ Finset.range k, x2606_19046_matSV (A + B) j ≤ ∑ j ∈ Finset.range k, x2606_19046_matSV A j + ∑ j ∈ Finset.range k, x2606_19046_matSV B j",
+          "args": [
+            "n1",
+            "n2",
+            "n3",
+            "ℓ",
+            "r",
+            "k"
+          ],
+          "known_as": "",
+          "counterexample": ""
+        }
+      ],
+      "at": "2026-11-26T10:03:23+0800"
+    }
+  ],
+  "closed_by": "zhao-pilot",
+  "finished_at": "2026-11-26T10:50:26+0800"
+}

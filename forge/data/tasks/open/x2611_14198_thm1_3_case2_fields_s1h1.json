@@ -1,0 +1,15 @@
+{
+  "name": "x2611_14198_thm1_3_case2_fields_s1h1",
+  "statement": ": ∀ (ℓ p n : ℕ) [Fact (Nat.Prime ℓ)] [inst : Fact (Nat.Prime p)], ℓ % 4 = 1 → p % 4 = 1 → ℓ ≠ p → 1 ≤ n → IsPrimitiveRoot (↑p : ZMod (ℓ ^ n)) (ℓ ^ n).totient → 4 ≤ 2 * ℓ ^ n → Even (2 * ℓ ^ n) → ¬p ∣ 2 * (2 * ℓ ^ n) → ∀ (r : ℕ), 1 ≤ r → Even r → (x2611_14198_maximal (2 * ℓ ^ n) p r ↔ ∃ (b : ℕ), 1 ≤ b ∧ Odd b ∧ r = ℓ ^ (n - 1) * (ℓ - 1) * b)",
+  "closed": "∀ (ℓ p n : ℕ) [Fact (Nat.Prime ℓ)] [inst : Fact (Nat.Prime p)], ℓ % 4 = 1 → p % 4 = 1 → ℓ ≠ p → 1 ≤ n → IsPrimitiveRoot (↑p : ZMod (ℓ ^ n)) (ℓ ^ n).totient → 4 ≤ 2 * ℓ ^ n → Even (2 * ℓ ^ n) → ¬p ∣ 2 * (2 * ℓ ^ n) → ∀ (r : ℕ), 1 ≤ r → Even r → (x2611_14198_maximal (2 * ℓ ^ n) p r ↔ ∃ (b : ℕ), 1 ≤ b ∧ Odd b ∧ r = ℓ ^ (n - 1) * (ℓ - 1) * b)",
+  "informal": "x2611_14198_thm1_3_case2_fields 的证明骨架中第 1 个空洞",
+  "origin": "decomposition",
+  "source": "x2611_14198_thm1_3_case2_fields",
+  "original": "",
+  "proposed_by": "paper-b1-opus-w3",
+  "hash": "698652135",
+  "type": "∀ (ℓ p n : ℕ) [Fact (Nat.Prime ℓ)] [inst : Fact (Nat.Prime p)], ℓ % 4 = 1 → p % 4 = 1 → ℓ ≠ p → 1 ≤ n → IsPrimitiveRoot (↑p) (ℓ ^ n).totient → 4 ≤ 2 * ℓ ^ n → Even (2 * ℓ ^ n) → ¬p ∣ 2 * (2 * ℓ ^ n) → ∀ (r : ℕ), 1 ≤ r → Even r → (Mathlib2.x2611_14198_maximal (2 * ℓ ^ n) p r ↔ ∃ b, 1 ≤ b ∧ Odd b ∧ r = ℓ ^ (n - 1) * (ℓ - 1) * b)",
+  "attempts": [],
+  "created_at": "2026-11-25T15:53:58+0800",
+  "status": "open"
+}

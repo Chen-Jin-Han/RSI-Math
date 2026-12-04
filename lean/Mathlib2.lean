@@ -65,3 +65,6 @@ import Mathlib2.Shard.S0059
 import Mathlib2.Shard.S0060
 import Mathlib2.Shard.S0061
 import Mathlib2.Shard.S0062
+import Mathlib2.Shard.S0063
+import Mathlib2.Shard.S0064
+import Mathlib2.Shard.S0065

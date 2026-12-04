@@ -1,0 +1,16 @@
+{
+  "name": "x1909_06982_IsFDiagonal",
+  "statement": "/-- f-diagonal tensor (Def. II.7): every frontal slice is a diagonal matrix. -/\ndef x1909_06982_IsFDiagonal {R : Type*} [Zero R] {n1 n2 n3 : ℕ}\n    (A : Fin n1 → Fin n2 → Fin n3 → R) : Prop :=\n  ∀ (i : Fin n1) (j : Fin n2) (k : Fin n3), (i : ℕ) ≠ (j : ℕ) → A i j k = 0",
+  "informal": "",
+  "origin": "definition",
+  "source": "",
+  "original": "",
+  "hash": null,
+  "tier": "definition",
+  "attempts": [],
+  "created_at": "2026-11-26T11:46:05+0800",
+  "status": "defined",
+  "closed_by": "framelet-audit-opus-med-w1",
+  "finished_at": "2026-11-26T11:46:12+0800",
+  "type": "{R : Type u_1} → [Zero R] → {n1 n2 n3 : ℕ} → (Fin n1 → Fin n2 → Fin n3 → R) → Prop"
+}

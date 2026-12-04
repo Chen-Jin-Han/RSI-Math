@@ -1,0 +1,16 @@
+{
+  "name": "x2606_19046_transSlice",
+  "statement": "def x2606_19046_transSlice {n1 n2 n3 : ℕ} (L : Matrix (Fin n3) (Fin n3) ℂ)\n    (A : Fin n1 → Fin n2 → Fin n3 → ℂ) (i : Fin n3) : Matrix (Fin n1) (Fin n2) ℂ :=\n  Matrix.of fun a b => ∑ j, L i j * A a b j",
+  "informal": "",
+  "origin": "definition",
+  "source": "",
+  "original": "",
+  "hash": null,
+  "tier": "definition",
+  "attempts": [],
+  "created_at": "2026-11-26T09:39:10+0800",
+  "status": "defined",
+  "closed_by": "zhao-pilot-opus-med-w1",
+  "finished_at": "2026-11-26T09:39:18+0800",
+  "type": "{n1 n2 n3 : ℕ} → Matrix (Fin n3) (Fin n3) ℂ → (Fin n1 → Fin n2 → Fin n3 → ℂ) → Fin n3 → Matrix (Fin n1) (Fin n2) ℂ"
+}

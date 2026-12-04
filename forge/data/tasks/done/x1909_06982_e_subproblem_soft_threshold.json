@@ -1,0 +1,19 @@
+{
+  "name": "x1909_06982_e_subproblem_soft_threshold",
+  "statement": "(n1 n2 n3 : ℕ) (lam β : ℝ) (hlam : 0 ≤ lam) (hβ : 0 < β) (O L Λ2 : Fin n1 → Fin n2 → Fin n3 → ℝ) : ∀ E : Fin n1 → Fin n2 → Fin n3 → ℝ, lam * (∑ i, ∑ j, ∑ k, |(fun i j k => Real.sign ((O - L + (1 / β) • Λ2) i j k) * max (|(O - L + (1 / β) • Λ2) i j k| - lam / β) 0 : Fin n1 → Fin n2 → Fin n3 → ℝ) i j k|) + β / 2 * (∑ i, ∑ j, ∑ k, (O - L - (fun i j k => Real.sign ((O - L + (1 / β) • Λ2) i j k) * max (|(O - L + (1 / β) • Λ2) i j k| - lam / β) 0 : Fin n1 → Fin n2 → Fin n3 → ℝ) + (1 / β) • Λ2) i j k ^ 2) ≤ lam * (∑ i, ∑ j, ∑ k, |E i j k|) + β / 2 * (∑ i, ∑ j, ∑ k, (O - L - E + (1 / β) • Λ2) i j k ^ 2)",
+  "closed": "∀ (n1 n2 n3 : ℕ) (lam β : ℝ) (hlam : 0 ≤ lam) (hβ : 0 < β) (O L Λ2 : Fin n1 → Fin n2 → Fin n3 → ℝ), ∀ E : Fin n1 → Fin n2 → Fin n3 → ℝ, lam * (∑ i, ∑ j, ∑ k, |(fun i j k => Real.sign ((O - L + (1 / β) • Λ2) i j k) * max (|(O - L + (1 / β) • Λ2) i j k| - lam / β) 0 : Fin n1 → Fin n2 → Fin n3 → ℝ) i j k|) + β / 2 * (∑ i, ∑ j, ∑ k, (O - L - (fun i j k => Real.sign ((O - L + (1 / β) • Λ2) i j k) * max (|(O - L + (1 / β) • Λ2) i j k| - lam / β) 0 : Fin n1 → Fin n2 → Fin n3 → ℝ) + (1 / β) • Λ2) i j k ^ 2) ≤ lam * (∑ i, ∑ j, ∑ k, |E i j k|) + β / 2 * (∑ i, ∑ j, ∑ k, (O - L - E + (1 / β) • Λ2) i j k ^ 2)",
+  "informal": "Eq. (27) (solution of E-subproblem)",
+  "origin": "paper",
+  "source": "https://arxiv.org/abs/1909.06982",
+  "original": "The $\\mathcal{E}$ subproblem can be solved by $\\mathcal{E}^{t+1}={\\tt Soft}_{\\frac{\\lambda}{\\beta}}\\left(\\mathcal{O}-\\mathcal{L}^{t+1}+\\frac{\\Lambda^{t}_{2}}{\\beta}\\right),$ where ${\\tt Soft}_{\\tau}(\\cdot)$ is the tensor soft-thresholding operator, and ${\\tt Soft}_{\\tau}(\\cdot)={\\tt{sign}}(\\cdot)\\max(|\\cdot|-\\tau,0)$ .",
+  "proposed_by": "framelet-audit-opus-med",
+  "hash": "3428205661",
+  "type": "∀ (n1 n2 n3 : ℕ) (lam β : ℝ), 0 ≤ lam → 0 < β → ∀ (O L Λ2 E : Fin n1 → Fin n2 → Fin n3 → ℝ), lam * ∑ i, ∑ j, ∑ k, |(fun i j k => ((O - L + (1 / β) • Λ2) i j k).sign * max (|(O - L + (1 / β) • Λ2) i j k| - lam / β) 0) i j k| + β / 2 * ∑ i, ∑ j, ∑ k, ((O - L - fun i j k => ((O - L + (1 / β) • Λ2) i j k).sign * max (|(O - L + (1 / β) • Λ2) i j k| - lam / β) 0) + (1 / β) • Λ2) i j k ^ 2 ≤ lam * ∑ i, ∑ j, ∑ k, |E i j k| + β / 2 * ∑ i, ∑ j, ∑ k, (O - L - E + (1 / β) • Λ2) i j k ^ 2",
+  "attempts": [],
+  "created_at": "2026-11-26T11:52:12+0800",
+  "status": "proved",
+  "claimed_by": "framelet-prove1-opus-med-w0",
+  "claimed_at": "2026-11-26T12:00:09+0800",
+  "closed_by": "framelet-prove1-opus-med-w0",
+  "finished_at": "2026-11-26T12:02:53+0800"
+}

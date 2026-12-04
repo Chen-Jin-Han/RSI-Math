@@ -1,0 +1,19 @@
+{
+  "name": "x1909_06982_thm2_1_tsvd_s1h2",
+  "statement": ": ∀ (n3 : ℕ) {a b : ℕ} (X : Fin b → Fin a → Fin n3 → ℝ) (k : Fin n3), ((Matrix.of : (Fin a → Fin b → ℂ) → Matrix (Fin a) (Fin b) ℂ) fun (i : Fin a) (j : Fin b) => x1909_06982_fourierTensor (x1909_06982_tconj X) i j k) = ((Matrix.of : (Fin b → Fin a → ℂ) → Matrix (Fin b) (Fin a) ℂ) fun (i : Fin b) (j : Fin a) => x1909_06982_fourierTensor X i j k).conjTranspose",
+  "closed": "∀ (n3 : ℕ) {a b : ℕ} (X : Fin b → Fin a → Fin n3 → ℝ) (k : Fin n3), ((Matrix.of : (Fin a → Fin b → ℂ) → Matrix (Fin a) (Fin b) ℂ) fun (i : Fin a) (j : Fin b) => x1909_06982_fourierTensor (x1909_06982_tconj X) i j k) = ((Matrix.of : (Fin b → Fin a → ℂ) → Matrix (Fin b) (Fin a) ℂ) fun (i : Fin b) (j : Fin a) => x1909_06982_fourierTensor X i j k).conjTranspose",
+  "informal": "x1909_06982_thm2_1_tsvd 的证明骨架中第 2 个空洞",
+  "origin": "decomposition",
+  "source": "x1909_06982_thm2_1_tsvd",
+  "original": "",
+  "proposed_by": "framelet-prove1-opus-med-w1",
+  "hash": "1688497716",
+  "type": "∀ (n3 : ℕ) {a b : ℕ} (X : Fin b → Fin a → Fin n3 → ℝ) (k : Fin n3), (Matrix.of fun i j => Mathlib2.x1909_06982_fourierTensor (Mathlib2.x1909_06982_tconj X) i j k) = (Matrix.of fun i j => Mathlib2.x1909_06982_fourierTensor X i j k).conjTranspose",
+  "attempts": [],
+  "created_at": "2026-11-26T11:59:08+0800",
+  "status": "proved",
+  "claimed_by": "framelet-prove1-opus-med-w2",
+  "claimed_at": "2026-11-26T12:06:34+0800",
+  "closed_by": "framelet-prove1-opus-med-w2",
+  "finished_at": "2026-11-26T12:11:14+0800"
+}

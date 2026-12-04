@@ -1,0 +1,16 @@
+{
+  "name": "x1909_06982_tconj",
+  "statement": "/-- Tensor conjugate transpose (Def. II.3): for `A ∈ R^{n2×n1×n3}`, `Aᴴ ∈ R^{n1×n2×n3}` with\n`(Aᴴ)^{(1)} = (A^{(1)})ᴴ` and `(Aᴴ)^{(i)} = (A^{(n3+2-i)})ᴴ`; 0-indexed: slice `k` is the conjugate\ntranspose of slice `(n3 - k) mod n3`. -/\ndef x1909_06982_tconj {R : Type*} [Star R] {n1 n2 n3 : ℕ} (A : Fin n2 → Fin n1 → Fin n3 → R) :\n    Fin n1 → Fin n2 → Fin n3 → R :=\n  fun i j k => star (A j i ⟨(n3 - (k : ℕ)) % n3, Nat.mod_lt _ (Nat.lt_of_le_of_lt (Nat.zero_le _) k.isLt)⟩)",
+  "informal": "",
+  "origin": "definition",
+  "source": "",
+  "original": "",
+  "hash": null,
+  "tier": "definition",
+  "attempts": [],
+  "created_at": "2026-11-26T11:43:39+0800",
+  "status": "defined",
+  "closed_by": "framelet-audit-opus-med-w1",
+  "finished_at": "2026-11-26T11:43:46+0800",
+  "type": "{R : Type u_1} → [Star R] → {n1 n2 n3 : ℕ} → (Fin n2 → Fin n1 → Fin n3 → R) → Fin n1 → Fin n2 → Fin n3 → R"
+}

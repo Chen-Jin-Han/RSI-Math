@@ -1,0 +1,19 @@
+{
+  "name": "x1909_06982_uep_reconstruction",
+  "statement": "(n1 n2 n3 w : ℕ) (W : Matrix (Fin (w * n3)) (Fin n3) ℝ) (hW : W.transpose * W = 1) (X : Fin n1 → Fin n2 → Fin n3 → ℝ) : X = x1909_06982_fold3 (W.transpose * x1909_06982_unfold3 (x1909_06982_fold3 (W * x1909_06982_unfold3 X) : Fin n1 → Fin n2 → Fin (w * n3) → ℝ))",
+  "closed": "∀ (n1 n2 n3 w : ℕ) (W : Matrix (Fin (w * n3)) (Fin n3) ℝ) (hW : W.transpose * W = 1) (X : Fin n1 → Fin n2 → Fin n3 → ℝ), X = x1909_06982_fold3 (W.transpose * x1909_06982_unfold3 (x1909_06982_fold3 (W * x1909_06982_unfold3 X) : Fin n1 → Fin n2 → Fin (w * n3) → ℝ))",
+  "informal": "Sec. III-A (UEP reconstruction)",
+  "origin": "paper",
+  "source": "https://arxiv.org/abs/1909.06982",
+  "original": "Considering the UEP property of the framelet transform, we have $\\mathcal{X}={\\tt fold}_{3}(\\mathbf{W}^{\\top}{[\\mathbf{X}_{\\mathbf{W}}]}_{(3)})$ , where ${[\\mathbf{X}_{\\mathbf{W}}]}_{(3)}={\\tt unfold}_{3}\\left(\\mathcal{X}_{\\mathbf{W}}\\right).$",
+  "proposed_by": "framelet-audit-opus-med",
+  "hash": "2113155904",
+  "type": "∀ (n1 n2 n3 w : ℕ) (W : Matrix (Fin (w * n3)) (Fin n3) ℝ), W.transpose * W = 1 → ∀ (X : Fin n1 → Fin n2 → Fin n3 → ℝ), X = Mathlib2.x1909_06982_fold3 (W.transpose * Mathlib2.x1909_06982_unfold3 (Mathlib2.x1909_06982_fold3 (W * Mathlib2.x1909_06982_unfold3 X)))",
+  "attempts": [],
+  "created_at": "2026-11-26T11:50:12+0800",
+  "status": "proved",
+  "claimed_by": "framelet-prove1-opus-med-w2",
+  "claimed_at": "2026-11-26T11:59:37+0800",
+  "closed_by": "framelet-prove1-opus-med-w2",
+  "finished_at": "2026-11-26T12:02:45+0800"
+}

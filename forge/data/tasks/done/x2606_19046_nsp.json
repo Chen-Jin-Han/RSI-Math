@@ -1,0 +1,16 @@
+{
+  "name": "x2606_19046_nsp",
+  "statement": "def x2606_19046_nsp {n1 n2 n3 : ℕ} {V : Type*} [AddCommGroup V] [Module ℝ V]\n    (L : Matrix (Fin n3) (Fin n3) ℂ) (ℓ : ℝ)\n    (F : (Fin n1 → Fin n2 → Fin n3 → ℝ) →ₗ[ℝ] V) (r : ℕ) (s : ℝ) : Prop :=\n  ∀ W ∈ LinearMap.ker F, W ≠ 0 →\n    ∑ j ∈ Finset.range r, x2606_19046_tsv L ℓ (x2606_19046_toC W) j ≤\n      s * ∑ j ∈ Finset.Ico r (min n1 n2), x2606_19046_tsv L ℓ (x2606_19046_toC W) j",
+  "informal": "",
+  "origin": "definition",
+  "source": "",
+  "original": "",
+  "hash": null,
+  "tier": "definition",
+  "attempts": [],
+  "created_at": "2026-11-26T09:41:45+0800",
+  "status": "defined",
+  "closed_by": "zhao-pilot-opus-med-w1",
+  "finished_at": "2026-11-26T09:41:53+0800",
+  "type": "{n1 n2 n3 : ℕ} → {V : Type u_1} → [inst : AddCommGroup V] → [inst_1 : Module ℝ V] → Matrix (Fin n3) (Fin n3) ℂ → ℝ → ((Fin n1 → Fin n2 → Fin n3 → ℝ) →ₗ[ℝ] V) → ℕ → ℝ → Prop"
+}

@@ -1,0 +1,84 @@
+{
+  "name": "x1909_06982_thm2_1_tsvd",
+  "statement": "(n1 n2 n3 : ℕ) (A : Fin n1 → Fin n2 → Fin n3 → ℝ) : ∃ (U : Fin n1 → Fin n1 → Fin n3 → ℝ) (S : Fin n1 → Fin n2 → Fin n3 → ℝ) (V : Fin n2 → Fin n2 → Fin n3 → ℝ), x1909_06982_IsOrthogonalTensor U ∧ x1909_06982_IsOrthogonalTensor V ∧ x1909_06982_IsFDiagonal S ∧ A = x1909_06982_tprod (x1909_06982_tprod U S) (x1909_06982_tconj V)",
+  "closed": "∀ (n1 n2 n3 : ℕ) (A : Fin n1 → Fin n2 → Fin n3 → ℝ), ∃ (U : Fin n1 → Fin n1 → Fin n3 → ℝ) (S : Fin n1 → Fin n2 → Fin n3 → ℝ) (V : Fin n2 → Fin n2 → Fin n3 → ℝ), x1909_06982_IsOrthogonalTensor U ∧ x1909_06982_IsOrthogonalTensor V ∧ x1909_06982_IsFDiagonal S ∧ A = x1909_06982_tprod (x1909_06982_tprod U S) (x1909_06982_tconj V)",
+  "informal": "Theorem II.1",
+  "origin": "paper",
+  "source": "https://arxiv.org/abs/1909.06982",
+  "original": "(t-SVD [24, 23]) For $\\mathbf{\\mathcal{A}}\\in\\mathbb{R}^{n_{1}\\times n_{2}\\times n_{3}}$ , the t-SVD of $\\mathbf{\\mathcal{A}}$ is given by $\\mathbf{\\mathcal{A}}=\\mathbf{\\mathcal{U}}*\\mathbf{\\mathcal{S}}*\\mathbf{\\mathcal{V}}^{\\text{\\rm H}}$ (4) where $\\mathbf{\\mathcal{U}}\\in\\mathbb{R}^{n_{1}\\times n_{1}\\times n_{3}}$ and $\\mathbf{\\mathcal{V}}\\in\\mathbb{R}^{n_{2}\\times n_{2}\\times n_{3}}$ are orthogonal tensors, and $\\mathbf{\\mathcal{S}}\\in\\mathbb{R}^{n_{1}\\times n_{2}\\times n_{3}}$ is an f-diagonal tensor.",
+  "proposed_by": "framelet-audit-opus-med",
+  "hash": "1305590516",
+  "type": "∀ (n1 n2 n3 : ℕ) (A : Fin n1 → Fin n2 → Fin n3 → ℝ), ∃ U S V, Mathlib2.x1909_06982_IsOrthogonalTensor U ∧ Mathlib2.x1909_06982_IsOrthogonalTensor V ∧ Mathlib2.x1909_06982_IsFDiagonal S ∧ A = Mathlib2.x1909_06982_tprod (Mathlib2.x1909_06982_tprod U S) (Mathlib2.x1909_06982_tconj V)",
+  "attempts": [],
+  "created_at": "2026-11-26T11:48:06+0800",
+  "status": "open",
+  "claimed_by": "framelet-prove1-opus-med-w1",
+  "claimed_at": "2026-11-26T11:56:06+0800",
+  "sketches": [
+    {
+      "agent": "framelet-prove1-opus-med-w1",
+      "body": "theorem x1909_06982_thm2_1_tsvd (n1 n2 n3 : ℕ) (A : Fin n1 → Fin n2 → Fin n3 → ℝ) : ∃ (U : Fin n1 → Fin n1 → Fin n3 → ℝ) (S : Fin n1 → Fin n2 → Fin n3 → ℝ) (V : Fin n2 → Fin n2 → Fin n3 → ℝ), x1909_06982_IsOrthogonalTensor U ∧ x1909_06982_IsOrthogonalTensor V ∧ x1909_06982_IsFDiagonal S ∧ A = x1909_06982_tprod (x1909_06982_tprod U S) (x1909_06982_tconj V) := by\n  have hconv : ∀ {a b c : ℕ} (X : Fin a → Fin b → Fin n3 → ℝ) (Y : Fin b → Fin c → Fin n3 → ℝ)\n      (k : Fin n3),\n      (Matrix.of fun i j => x1909_06982_fourierTensor (x1909_06982_tprod X Y) i j k)\n        = (Matrix.of fun i j => x1909_06982_fourierTensor X i j k)\n          * (Matrix.of fun i j => x1909_06982_fourierTensor Y i j k) := by\n    clear A n1 n2\n    sorry\n  have hconj : ∀ {a b : ℕ} (X : Fin b → Fin a → Fin n3 → ℝ) (k : Fin n3),\n      (Matrix.of fun i j => x1909_06982_fourierTensor (x1909_06982_tconj X) i j k)\n        = (Matrix.conjTranspose (Matrix.of fun i j => x1909_06982_fourierTensor X i j k)) := by\n    clear A hconv n1 n2\n    sorry\n  have hid : ∀ (a : ℕ) (k : Fin n3),\n      (Matrix.of fun i j => x1909_06982_fourierTensor\n        (x1909_06982_identityTensor a n3 : Fin a → Fin a → Fin n3 → ℝ) i j k)\n        = 1 := by\n    clear A hconv hconj n1 n2\n    sorry\n  have hinj : ∀ {a b : ℕ} (X Y : Fin a → Fin b → Fin n3 → ℝ),\n      (∀ i j k, x1909_06982_fourierTensor X i j k = x1909_06982_fourierTensor Y i j k) → X = Y := by\n    clear A hconv hconj hid n1 n2\n    sorry\n  have hsvd : ∃ (U : Fin n1 → Fin n1 → Fin n3 → ℝ) (S : Fin n1 → Fin n2 → Fin n3 → ℝ)\n      (V : Fin n2 → Fin n2 → Fin n3 → ℝ), x1909_06982_IsFDiagonal S ∧ ∀ k : Fin n3,\n      (Matrix.conjTranspose (Matrix.of fun i j => x1909_06982_fourierTensor U i j k))\n          * (Matrix.of fun i j => x1909_06982_fourierTensor U i j k) = 1 ∧\n      (Matrix.of fun i j => x1909_06982_fourierTensor U i j k)\n          * (Matrix.conjTranspose (Matrix.of fun i j => x1909_06982_fourierTensor U i j k)) = 1 ∧\n      (Matrix.conjTranspose (Matrix.of fun i j => x1909_06982_fourierTensor V i j k))\n          * (Matrix.of fun i j => x1909_06982_fourierTensor V i j k) = 1 ∧\n      (Matrix.of fun i j => x1909_06982_fourierTensor V i j k)\n          * (Matrix.conjTranspose (Matrix.of fun i j => x1909_06982_fourierTensor V i j k)) = 1 ∧\n      (Matrix.of fun i j => x1909_06982_fourierTensor A i j k)\n        = (Matrix.of fun i j => x1909_06982_fourierTensor U i j k)\n          * (Matrix.of fun i j => x1909_06982_fourierTensor S i j k)\n          * (Matrix.conjTranspose (Matrix.of fun i j => x1909_06982_fourierTensor V i j k)) := by\n    clear hconv hconj hid hinj\n    sorry\n  obtain ⟨U, S, V, hS, hk⟩ := hsvd\n  refine ⟨U, S, V, ⟨?_, ?_⟩, ⟨?_, ?_⟩, hS, ?_⟩\n  · apply hinj\n    intro i j k\n    have h : (Matrix.of fun i j => x1909_06982_fourierTensor (x1909_06982_tprod (x1909_06982_tconj U) U) i j k) =\n        (Matrix.of fun i j => x1909_06982_fourierTensor\n          (x1909_06982_identityTensor n1 n3 : Fin n1 → Fin n1 → Fin n3 → ℝ) i j k) := by\n      rw [hconv (x1909_06982_tconj U) U k, hconj U k, hid n1 k]\n      exact (hk k).1\n    exact congrFun (congrFun h i) j\n  · apply hinj\n    intro i j k\n    have h : (Matrix.of fun i j => x1909_06982_fourierTensor (x1909_06982_tprod U (x1909_06982_tconj U)) i j k) =\n        (Matrix.of fun i j => x1909_06982_fourierTensor\n          (x1909_06982_identityTensor n1 n3 : Fin n1 → Fin n1 → Fin n3 → ℝ) i j k) := by\n      rw [hconv U (x1909_06982_tconj U) k, hconj U k, hid n1 k]\n      exact (hk k).2.1\n    exact congrFun (congrFun h i) j\n  · apply hinj\n    intro i j k\n    have h : (Matrix.of fun i j => x1909_06982_fourierTensor (x1909_06982_tprod (x1909_06982_tconj V) V) i j k) =\n        (Matrix.of fun i j => x1909_06982_fourierTensor\n          (x1909_06982_identityTensor n2 n3 : Fin n2 → Fin n2 → Fin n3 → ℝ) i j k) := by\n      rw [hconv (x1909_06982_tconj V) V k, hconj V k, hid n2 k]\n      exact (hk k).2.2.1\n    exact congrFun (congrFun h i) j\n  · apply hinj\n    intro i j k\n    have h : (Matrix.of fun i j => x1909_06982_fourierTensor (x1909_06982_tprod V (x1909_06982_tconj V)) i j k) =\n        (Matrix.of fun i j => x1909_06982_fourierTensor\n          (x1909_06982_identityTensor n2 n3 : Fin n2 → Fin n2 → Fin n3 → ℝ) i j k) := by\n      rw [hconv V (x1909_06982_tconj V) k, hconj V k, hid n2 k]\n      exact (hk k).2.2.2.1\n    exact congrFun (congrFun h i) j\n  · apply hinj\n    intro i j k\n    have h : (Matrix.of fun i j => x1909_06982_fourierTensor A i j k) =\n        (Matrix.of fun i j => x1909_06982_fourierTensor\n          (x1909_06982_tprod (x1909_06982_tprod U S) (x1909_06982_tconj V)) i j k) := by\n      rw [hconv, hconv, hconj]\n      exact (hk k).2.2.2.2\n    exact congrFun (congrFun h i) j\n",
+      "children": [
+        {
+          "hole": 1,
+          "task": "x1909_06982_thm2_1_tsvd_s1h1",
+          "status": "open",
+          "statement": "∀ (n3 : ℕ) {a b c : ℕ} (X : Fin a → Fin b → Fin n3 → ℝ) (Y : Fin b → Fin c → Fin n3 → ℝ) (k : Fin n3), ((Matrix.of : (Fin a → Fin c → ℂ) → Matrix (Fin a) (Fin c) ℂ) fun (i : Fin a) (j : Fin c) => x1909_06982_fourierTensor (x1909_06982_tprod X Y) i j k) = ((Matrix.of : (Fin a → Fin b → ℂ) → Matrix (Fin a) (Fin b) ℂ) fun (i : Fin a) (j : Fin b) => x1909_06982_fourierTensor X i j k) * (Matrix.of : (Fin b → Fin c → ℂ) → Matrix (Fin b) (Fin c) ℂ) fun (i : Fin b) (j : Fin c) => x1909_06982_fourierTensor Y i j k",
+          "args": [
+            "n3"
+          ],
+          "known_as": "",
+          "counterexample": ""
+        },
+        {
+          "hole": 2,
+          "task": "x1909_06982_thm2_1_tsvd_s1h2",
+          "status": "open",
+          "statement": "∀ (n3 : ℕ) {a b : ℕ} (X : Fin b → Fin a → Fin n3 → ℝ) (k : Fin n3), ((Matrix.of : (Fin a → Fin b → ℂ) → Matrix (Fin a) (Fin b) ℂ) fun (i : Fin a) (j : Fin b) => x1909_06982_fourierTensor (x1909_06982_tconj X) i j k) = ((Matrix.of : (Fin b → Fin a → ℂ) → Matrix (Fin b) (Fin a) ℂ) fun (i : Fin b) (j : Fin a) => x1909_06982_fourierTensor X i j k).conjTranspose",
+          "args": [
+            "n3"
+          ],
+          "known_as": "",
+          "counterexample": ""
+        },
+        {
+          "hole": 3,
+          "task": "x1909_06982_thm2_1_tsvd_s1h3",
+          "status": "open",
+          "statement": "∀ (n3 a : ℕ) (k : Fin n3), ((Matrix.of : (Fin a → Fin a → ℂ) → Matrix (Fin a) (Fin a) ℂ) fun (i j : Fin a) => x1909_06982_fourierTensor (x1909_06982_identityTensor a n3) i j k) = 1",
+          "args": [
+            "n3"
+          ],
+          "known_as": "",
+          "counterexample": ""
+        },
+        {
+          "hole": 4,
+          "task": "x1909_06982_thm2_1_tsvd_s1h4",
+          "status": "open",
+          "statement": "∀ (n3 : ℕ) {a b : ℕ} (X Y : Fin a → Fin b → Fin n3 → ℝ), (∀ (i : Fin a) (j : Fin b) (k : Fin n3), x1909_06982_fourierTensor X i j k = x1909_06982_fourierTensor Y i j k) → X = Y",
+          "args": [
+            "n3"
+          ],
+          "known_as": "",
+          "counterexample": ""
+        },
+        {
+          "hole": 5,
+          "task": "x1909_06982_thm2_1_tsvd_s1h5",
+          "status": "open",
+          "statement": "∀ (n1 n2 n3 : ℕ) (A : Fin n1 → Fin n2 → Fin n3 → ℝ), ∃ (U : Fin n1 → Fin n1 → Fin n3 → ℝ) (S : Fin n1 → Fin n2 → Fin n3 → ℝ) (V : Fin n2 → Fin n2 → Fin n3 → ℝ), x1909_06982_IsFDiagonal S ∧ ∀ (k : Fin n3), (((Matrix.of : (Fin n1 → Fin n1 → ℂ) → Matrix (Fin n1) (Fin n1) ℂ) fun (i j : Fin n1) => x1909_06982_fourierTensor U i j k).conjTranspose * (Matrix.of : (Fin n1 → Fin n1 → ℂ) → Matrix (Fin n1) (Fin n1) ℂ) fun (i j : Fin n1) => x1909_06982_fourierTensor U i j k) = 1 ∧ ((Matrix.of : (Fin n1 → Fin n1 → ℂ) → Matrix (Fin n1) (Fin n1) ℂ) fun (i j : Fin n1) => x1909_06982_fourierTensor U i j k) * ((Matrix.of : (Fin n1 → Fin n1 → ℂ) → Matrix (Fin n1) (Fin n1) ℂ) fun (i j : Fin n1) => x1909_06982_fourierTensor U i j k).conjTranspose = 1 ∧ (((Matrix.of : (Fin n2 → Fin n2 → ℂ) → Matrix (Fin n2) (Fin n2) ℂ) fun (i j : Fin n2) => x1909_06982_fourierTensor V i j k).conjTranspose * (Matrix.of : (Fin n2 → Fin n2 → ℂ) → Matrix (Fin n2) (Fin n2) ℂ) fun (i j : Fin n2) => x1909_06982_fourierTensor V i j k) = 1 ∧ ((Matrix.of : (Fin n2 → Fin n2 → ℂ) → Matrix (Fin n2) (Fin n2) ℂ) fun (i j : Fin n2) => x1909_06982_fourierTensor V i j k) * ((Matrix.of : (Fin n2 → Fin n2 → ℂ) → Matrix (Fin n2) (Fin n2) ℂ) fun (i j : Fin n2) => x1909_06982_fourierTensor V i j k).conjTranspose = 1 ∧ ((Matrix.of : (Fin n1 → Fin n2 → ℂ) → Matrix (Fin n1) (Fin n2) ℂ) fun (i : Fin n1) (j : Fin n2) => x1909_06982_fourierTensor A i j k) = (((Matrix.of : (Fin n1 → Fin n1 → ℂ) → Matrix (Fin n1) (Fin n1) ℂ) fun (i j : Fin n1) => x1909_06982_fourierTensor U i j k) * (Matrix.of : (Fin n1 → Fin n2 → ℂ) → Matrix (Fin n1) (Fin n2) ℂ) fun (i : Fin n1) (j : Fin n2) => x1909_06982_fourierTensor S i j k) * ((Matrix.of : (Fin n2 → Fin n2 → ℂ) → Matrix (Fin n2) (Fin n2) ℂ) fun (i j : Fin n2) => x1909_06982_fourierTensor V i j k).conjTranspose",
+          "args": [
+            "n1",
+            "n2",
+            "n3",
+            "A"
+          ],
+          "known_as": "",
+          "counterexample": ""
+        }
+      ],
+      "at": "2026-11-26T11:59:41+0800"
+    }
+  ]
+}

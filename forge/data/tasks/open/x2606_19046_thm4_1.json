@@ -1,0 +1,98 @@
+{
+  "name": "x2606_19046_thm4_1",
+  "statement": "(n1 n2 n3 : ℕ) (L : Matrix (Fin n3) (Fin n3) ℂ) (ℓ : ℝ) (hℓ : 0 < ℓ) (hL : Matrix.conjTranspose L * L = (ℓ : ℂ) • (1 : Matrix (Fin n3) (Fin n3) ℂ) ∧ L * Matrix.conjTranspose L = (ℓ : ℂ) • (1 : Matrix (Fin n3) (Fin n3) ℂ)) {V : Type*} [AddCommGroup V] [Module ℝ V] (F : (Fin n1 → Fin n2 → Fin n3 → ℝ) →ₗ[ℝ] V) (Tm : V) (hT : Tm ≠ 0) (X : (Fin n1 → Fin n2 → Fin n3 → ℝ)) (hX : X ≠ 0) (r k : ℕ) (hr : x2606_19046_tubalRank L ℓ (x2606_19046_toC X) = r) (hk1 : 1 ≤ k) (hkr : k ≤ r) (hFX : F X = Tm) (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) (hs : s < x2606_19046_kyFan L ℓ k (x2606_19046_toC X) / (x2606_19046_tnn L ℓ (x2606_19046_toC X) + x2606_19046_kyFan L ℓ k (x2606_19046_toC X))) (hN : x2606_19046_nsp L ℓ F r s) : (∃ ε > 0, ∀ Z : (Fin n1 → Fin n2 → Fin n3 → ℝ), F Z = Tm → x2606_19046_frob (x2606_19046_toC (Z - X)) ≤ ε → x2606_19046_tnk L ℓ k (x2606_19046_toC X) ≤ x2606_19046_tnk L ℓ k (x2606_19046_toC Z)) ∧ (∃ t > 0, ∀ H ∈ LinearMap.ker F, H ≠ 0 → x2606_19046_frob (x2606_19046_toC X) ≤ t → x2606_19046_tnk L ℓ k (x2606_19046_toC (X + H)) ≥ x2606_19046_tnk L ℓ k (x2606_19046_toC X))",
+  "closed": "∀ (n1 n2 n3 : ℕ) (L : Matrix (Fin n3) (Fin n3) ℂ) (ℓ : ℝ) (hℓ : 0 < ℓ) (hL : Matrix.conjTranspose L * L = (ℓ : ℂ) • (1 : Matrix (Fin n3) (Fin n3) ℂ) ∧ L * Matrix.conjTranspose L = (ℓ : ℂ) • (1 : Matrix (Fin n3) (Fin n3) ℂ)) {V : Type*} [AddCommGroup V] [Module ℝ V] (F : (Fin n1 → Fin n2 → Fin n3 → ℝ) →ₗ[ℝ] V) (Tm : V) (hT : Tm ≠ 0) (X : (Fin n1 → Fin n2 → Fin n3 → ℝ)) (hX : X ≠ 0) (r k : ℕ) (hr : x2606_19046_tubalRank L ℓ (x2606_19046_toC X) = r) (hk1 : 1 ≤ k) (hkr : k ≤ r) (hFX : F X = Tm) (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) (hs : s < x2606_19046_kyFan L ℓ k (x2606_19046_toC X) / (x2606_19046_tnn L ℓ (x2606_19046_toC X) + x2606_19046_kyFan L ℓ k (x2606_19046_toC X))) (hN : x2606_19046_nsp L ℓ F r s), (∃ ε > 0, ∀ Z : (Fin n1 → Fin n2 → Fin n3 → ℝ), F Z = Tm → x2606_19046_frob (x2606_19046_toC (Z - X)) ≤ ε → x2606_19046_tnk L ℓ k (x2606_19046_toC X) ≤ x2606_19046_tnk L ℓ k (x2606_19046_toC Z)) ∧ (∃ t > 0, ∀ H ∈ LinearMap.ker F, H ≠ 0 → x2606_19046_frob (x2606_19046_toC X) ≤ t → x2606_19046_tnk L ℓ k (x2606_19046_toC (X + H)) ≥ x2606_19046_tnk L ℓ k (x2606_19046_toC X))",
+  "informal": "Theorem IV.1",
+  "origin": "paper",
+  "source": "https://arxiv.org/abs/2606.19046",
+  "original": "Let $\\mathcal{X}\\in\\mathbb{R}^{n_{1}\\times n_{2}\\times n_{3}}\\setminus{\\left\\{\\mathcal{O}\\right\\}}$ be a tensor with $\\mathrm{rank}_{t}(\\mathcal{X})=r,1\\leq k\\leq r,$ and satisfying $F(\\mathcal{X})=\\mathcal{T}$ . Suppose that the linear operator $F$ satisfies an NSP-type condition of order $r$ with constant $s<\\frac{||\\mathcal{X}||_{(k)}}{||\\mathcal{X}||_{\\ast}+||\\mathcal{X}||_{(k)}}$ (see Definition IV.1). Then $\\mathcal{X}$ is a local minimizer of problem (4). More precisely, there exists a constant $t_{*}>0$ such that $||\\mathcal{X}+\\mathcal{H}||_{\\mathrm{TNK}}\\geq||\\mathcal{X}||_{\\mathrm{TNK}}$ holds for every $\\mathcal{H}\\in\\mathcal{N}(F)\\setminus{\\left\\{\\mathcal{O}\\right\\}}$ satisfying $||\\mathcal{X}||_{F}\\leq t_{\\ast}$ .",
+  "proposed_by": "zhao-pilot-opus-med",
+  "hash": "2984397507",
+  "type": "∀ (n1 n2 n3 : ℕ) (L : Matrix (Fin n3) (Fin n3) ℂ) (ℓ : ℝ), 0 < ℓ → L.conjTranspose * L = ↑ℓ • 1 ∧ L * L.conjTranspose = ↑ℓ • 1 → ∀ {V : Type u_1} [inst : AddCommGroup V] [inst_1 : Module ℝ V] (F : (Fin n1 → Fin n2 → Fin n3 → ℝ) →ₗ[ℝ] V) (Tm : V), Tm ≠ 0 → ∀ (X : Fin n1 → Fin n2 → Fin n3 → ℝ), X ≠ 0 → ∀ (r k : ℕ), Mathlib2.x2606_19046_tubalRank L ℓ (Mathlib2.x2606_19046_toC X) = r → 1 ≤ k → k ≤ r → F X = Tm → ∀ (s : ℝ), 0 < s → s < 1 → s < Mathlib2.x2606_19046_kyFan L ℓ k (Mathlib2.x2606_19046_toC X) / (Mathlib2.x2606_19046_tnn L ℓ (Mathlib2.x2606_19046_toC X) + Mathlib2.x2606_19046_kyFan L ℓ k (Mathlib2.x2606_19046_toC X)) → Mathlib2.x2606_19046_nsp L ℓ F r s → (∃ ε > 0, ∀ (Z : Fin n1 → Fin n2 → Fin n3 → ℝ), F Z = Tm → Mathlib2.x2606_19046_frob (Mathlib2.x2606_19046_toC (Z - X)) ≤ ε → Mathlib2.x2606_19046_tnk L ℓ k (Mathlib2.x2606_19046_toC X) ≤ Mathlib2.x2606_19046_tnk L ℓ k (Mathlib2.x2606_19046_toC Z)) ∧ ∃ t > 0, ∀ H ∈ F.ker, H ≠ 0 → Mathlib2.x2606_19046_frob (Mathlib2.x2606_19046_toC X) ≤ t → Mathlib2.x2606_19046_tnk L ℓ k (Mathlib2.x2606_19046_toC (X + H)) ≥ Mathlib2.x2606_19046_tnk L ℓ k (Mathlib2.x2606_19046_toC X)",
+  "attempts": [
+    {
+      "agent": "zhao-pilot-prove-opus-med-w2",
+      "note": "调度器代为归还（agent 未完成）：API Error: Can't reach the API server — check your internet or DNS (ENOTFOUND)\n\ntokens used\n421390\nAGENT_ERROR success",
+      "at": "2026-11-26T10:15:31+0800"
+    }
+  ],
+  "created_at": "2026-11-26T09:52:47+0800",
+  "status": "open",
+  "claimed_by": "zhao-pilot-prove2-opus-med-w2",
+  "claimed_at": "2026-11-26T10:41:57+0800",
+  "sketches": [
+    {
+      "agent": "zhao-pilot-prove2-opus-med-w2",
+      "body": "theorem x2606_19046_thm4_1 (n1 n2 n3 : ℕ) (L : Matrix (Fin n3) (Fin n3) ℂ) (ℓ : ℝ) (hℓ : 0 < ℓ) (hL : Matrix.conjTranspose L * L = (ℓ : ℂ) • (1 : Matrix (Fin n3) (Fin n3) ℂ) ∧ L * Matrix.conjTranspose L = (ℓ : ℂ) • (1 : Matrix (Fin n3) (Fin n3) ℂ)) {V : Type*} [AddCommGroup V] [Module ℝ V] (F : (Fin n1 → Fin n2 → Fin n3 → ℝ) →ₗ[ℝ] V) (Tm : V) (hT : Tm ≠ 0) (X : (Fin n1 → Fin n2 → Fin n3 → ℝ)) (hX : X ≠ 0) (r k : ℕ) (hr : x2606_19046_tubalRank L ℓ (x2606_19046_toC X) = r) (hk1 : 1 ≤ k) (hkr : k ≤ r) (hFX : F X = Tm) (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) (hs : s < x2606_19046_kyFan L ℓ k (x2606_19046_toC X) / (x2606_19046_tnn L ℓ (x2606_19046_toC X) + x2606_19046_kyFan L ℓ k (x2606_19046_toC X))) (hN : x2606_19046_nsp L ℓ F r s) : (∃ ε > 0, ∀ Z : (Fin n1 → Fin n2 → Fin n3 → ℝ), F Z = Tm → x2606_19046_frob (x2606_19046_toC (Z - X)) ≤ ε → x2606_19046_tnk L ℓ k (x2606_19046_toC X) ≤ x2606_19046_tnk L ℓ k (x2606_19046_toC Z)) ∧ (∃ t > 0, ∀ H ∈ LinearMap.ker F, H ≠ 0 → x2606_19046_frob (x2606_19046_toC X) ≤ t → x2606_19046_tnk L ℓ k (x2606_19046_toC (X + H)) ≥ x2606_19046_tnk L ℓ k (x2606_19046_toC X)) := by\n  -- Ky Fan positivity for nonzero real tensors\n  have HP : ∀ Y : Fin n1 → Fin n2 → Fin n3 → ℝ, Y ≠ 0 → 0 < x2606_19046_kyFan L ℓ k (x2606_19046_toC Y) := by\n    clear hT hX hr hkr hFX hs0 hs1 hs hN Tm F X r s\n    sorry\n  -- Ky Fan triangle inequality\n  have HT : ∀ A B : Fin n1 → Fin n2 → Fin n3 → ℝ, x2606_19046_kyFan L ℓ k (x2606_19046_toC (A + B)) ≤ x2606_19046_kyFan L ℓ k (x2606_19046_toC A) + x2606_19046_kyFan L ℓ k (x2606_19046_toC B) := by\n    clear HP hT hX hr hkr hFX hs0 hs1 hs hN Tm F X r s hk1\n    sorry\n  -- Mirsky-type lower bound for the tubal nuclear norm\n  have HM : ∀ H : Fin n1 → Fin n2 → Fin n3 → ℝ, x2606_19046_tnn L ℓ (x2606_19046_toC X) - ∑ j ∈ Finset.range r, x2606_19046_tsv L ℓ (x2606_19046_toC H) j + ∑ j ∈ Finset.Ico r (min n1 n2), x2606_19046_tsv L ℓ (x2606_19046_toC H) j ≤ x2606_19046_tnn L ℓ (x2606_19046_toC (X + H)) := by\n    clear HP HT hT hX hkr hFX hs0 hs1 hs hN Tm F s hk1 k\n    sorry\n  have hfrobpos : ∀ Y : Fin n1 → Fin n2 → Fin n3 → ℝ, Y ≠ 0 → 0 < x2606_19046_frob (x2606_19046_toC Y) := by\n    intro Y hY\n    unfold x2606_19046_frob\n    apply Real.sqrt_pos.mpr\n    obtain ⟨a, ha⟩ := Function.ne_iff.mp hY\n    obtain ⟨b, hb⟩ := Function.ne_iff.mp ha\n    obtain ⟨c, hc⟩ := Function.ne_iff.mp hb\n    have hpos : 0 < ‖x2606_19046_toC Y a b c‖ ^ 2 := by\n      have : x2606_19046_toC Y a b c ≠ 0 := by\n        simp only [x2606_19046_toC]; exact_mod_cast hc\n      positivity\n    calc (0:ℝ) < ‖x2606_19046_toC Y a b c‖ ^ 2 := hpos\n      _ ≤ ∑ c', ‖x2606_19046_toC Y a b c'‖ ^ 2 :=\n          Finset.single_le_sum (f := fun c' => ‖x2606_19046_toC Y a b c'‖ ^ 2) (fun _ _ => by positivity) (Finset.mem_univ c)\n      _ ≤ ∑ b', ∑ c', ‖x2606_19046_toC Y a b' c'‖ ^ 2 :=\n          Finset.single_le_sum (f := fun b' => ∑ c', ‖x2606_19046_toC Y a b' c'‖ ^ 2) (fun _ _ => Finset.sum_nonneg (fun _ _ => by positivity)) (Finset.mem_univ b)\n      _ ≤ ∑ a', ∑ b', ∑ c', ‖x2606_19046_toC Y a' b' c'‖ ^ 2 :=\n          Finset.single_le_sum (f := fun a' => ∑ b', ∑ c', ‖x2606_19046_toC Y a' b' c'‖ ^ 2) (fun _ _ => Finset.sum_nonneg (fun _ _ => Finset.sum_nonneg (fun _ _ => by positivity))) (Finset.mem_univ a)\n  have hfrobneg : ∀ Y : Fin n1 → Fin n2 → Fin n3 → ℝ, x2606_19046_frob (x2606_19046_toC (-Y)) = x2606_19046_frob (x2606_19046_toC Y) := by\n    intro Y\n    unfold x2606_19046_frob x2606_19046_toC\n    simp\n  have hFX0 := hfrobpos X hX\n  refine ⟨⟨x2606_19046_frob (x2606_19046_toC X) / 2, by positivity, ?_⟩,\n    ⟨x2606_19046_frob (x2606_19046_toC X) / 2, by positivity, fun H _ _ h => by linarith⟩⟩\n  intro Z hZ hZe\n  set H := Z - X with hHdef\n  have hZX : Z = X + H := by rw [hHdef]; abel\n  have hHker : H ∈ LinearMap.ker F := by\n    rw [LinearMap.mem_ker, hHdef, map_sub, hZ, hFX, sub_self]\n  by_cases hH0 : H = 0\n  · rw [hZX, hH0, add_zero]\n  have hZ0 : X + H ≠ 0 := by\n    intro h0\n    have : H = -X := by rw [← sub_eq_zero, sub_neg_eq_add, add_comm]; exact h0\n    rw [this, hfrobneg] at hZe\n    linarith\n  have hr0 : 0 < r := by omega\n  obtain ⟨hk, hTs, -⟩ := x2606_19046_lem4_1 n1 n2 n3 L ℓ hℓ hL F r hr0 s hs0 hs1 hN H hHker hH0 k hkr\n  have hKX := HP X hX\n  have hKZ := HP (X + H) hZ0\n  have hTri := HT X H\n  have hMir := HM H\n  have hnn : 0 ≤ x2606_19046_tnn L ℓ (x2606_19046_toC X) := by\n    unfold x2606_19046_tnn\n    exact Finset.sum_nonneg (fun j _ => x2606_19046_lem4_1_aux1 L ℓ hℓ _ j)\n  have hR : 0 ≤ ∑ j ∈ Finset.Ico r (min n1 n2), x2606_19046_tsv L ℓ (x2606_19046_toC H) j :=\n    Finset.sum_nonneg (fun j _ => x2606_19046_lem4_1_aux1 L ℓ hℓ _ j)\n  rw [hZX]\n  unfold x2606_19046_tnk\n  set N := x2606_19046_tnn L ℓ (x2606_19046_toC X)\n  set K := x2606_19046_kyFan L ℓ k (x2606_19046_toC X)\n  set N' := x2606_19046_tnn L ℓ (x2606_19046_toC (X + H))\n  set K' := x2606_19046_kyFan L ℓ k (x2606_19046_toC (X + H))\n  set R := ∑ j ∈ Finset.Ico r (min n1 n2), x2606_19046_tsv L ℓ (x2606_19046_toC H) j\n  set T := ∑ j ∈ Finset.range r, x2606_19046_tsv L ℓ (x2606_19046_toC H) j\n  have hsK : s * (N + K) < K := by\n    have hpos : 0 < N + K := by linarith\n    rwa [lt_div_iff₀ hpos] at hs\n  rw [div_le_div_iff₀ hKX hKZ]\n  have h1 : N * K' ≤ N * (K + s * R) := by\n    apply mul_le_mul_of_nonneg_left _ hnn; linarith\n  have h2 : (N + (1 - s) * R) * K ≤ N' * K := by\n    apply mul_le_mul_of_nonneg_right _ hKX.le; nlinarith\n  nlinarith [mul_nonneg hR (sub_nonneg.mpr hsK.le)]\n",
+      "children": [
+        {
+          "hole": 1,
+          "task": "x2606_19046_thm4_1_s1h1",
+          "status": "open",
+          "statement": "∀ (n1 n2 n3 : ℕ) (L : Matrix (Fin n3) (Fin n3) ℂ) (ℓ : ℝ), 0 < ℓ → L.conjTranspose * L = (↑ℓ : ℂ) • 1 ∧ L * L.conjTranspose = (↑ℓ : ℂ) • 1 → ∀ {V : Type*} [inst : AddCommGroup V] [Module ℝ V] (k : ℕ), 1 ≤ k → ∀ (Y : Fin n1 → Fin n2 → Fin n3 → ℝ), Y ≠ 0 → 0 < x2606_19046_kyFan L ℓ k (x2606_19046_toC Y)",
+          "args": [
+            "n1",
+            "n2",
+            "n3",
+            "L",
+            "ℓ",
+            "hℓ",
+            "hL",
+            "V",
+            "_",
+            "_",
+            "k",
+            "hk1"
+          ],
+          "known_as": "",
+          "counterexample": ""
+        },
+        {
+          "hole": 2,
+          "task": "x2606_19046_thm4_1_s1h2",
+          "status": "open",
+          "statement": "∀ (n1 n2 n3 : ℕ) (L : Matrix (Fin n3) (Fin n3) ℂ) (ℓ : ℝ), 0 < ℓ → L.conjTranspose * L = (↑ℓ : ℂ) • 1 ∧ L * L.conjTranspose = (↑ℓ : ℂ) • 1 → ∀ {V : Type*} [inst : AddCommGroup V] [Module ℝ V] (k : ℕ) (A B : Fin n1 → Fin n2 → Fin n3 → ℝ), x2606_19046_kyFan L ℓ k (x2606_19046_toC (A + B)) ≤ x2606_19046_kyFan L ℓ k (x2606_19046_toC A) + x2606_19046_kyFan L ℓ k (x2606_19046_toC B)",
+          "args": [
+            "n1",
+            "n2",
+            "n3",
+            "L",
+            "ℓ",
+            "hℓ",
+            "hL",
+            "V",
+            "_",
+            "_",
+            "k"
+          ],
+          "known_as": "",
+          "counterexample": ""
+        },
+        {
+          "hole": 3,
+          "task": "x2606_19046_thm4_1_s1h3",
+          "status": "open",
+          "statement": "∀ (n1 n2 n3 : ℕ) (L : Matrix (Fin n3) (Fin n3) ℂ) (ℓ : ℝ), 0 < ℓ → L.conjTranspose * L = (↑ℓ : ℂ) • 1 ∧ L * L.conjTranspose = (↑ℓ : ℂ) • 1 → ∀ {V : Type*} [inst : AddCommGroup V] [Module ℝ V] (X : Fin n1 → Fin n2 → Fin n3 → ℝ) (r : ℕ), x2606_19046_tubalRank L ℓ (x2606_19046_toC X) = r → ∀ (H : Fin n1 → Fin n2 → Fin n3 → ℝ), x2606_19046_tnn L ℓ (x2606_19046_toC X) - ∑ j ∈ Finset.range r, x2606_19046_tsv L ℓ (x2606_19046_toC H) j + ∑ j ∈ Finset.Ico r (min n1 n2), x2606_19046_tsv L ℓ (x2606_19046_toC H) j ≤ x2606_19046_tnn L ℓ (x2606_19046_toC (X + H))",
+          "args": [
+            "n1",
+            "n2",
+            "n3",
+            "L",
+            "ℓ",
+            "hℓ",
+            "hL",
+            "V",
+            "_",
+            "_",
+            "X",
+            "r",
+            "hr"
+          ],
+          "known_as": "",
+          "counterexample": ""
+        }
+      ],
+      "at": "2026-11-26T10:46:16+0800"
+    }
+  ]
+}

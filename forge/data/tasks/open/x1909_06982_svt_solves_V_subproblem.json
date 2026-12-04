@@ -1,0 +1,44 @@
+{
+  "name": "x1909_06982_svt_solves_V_subproblem",
+  "statement": "(n1 n2 r : ℕ) (β : ℝ) (hβ : 0 < β) (Y : Matrix (Fin n1) (Fin n2) ℝ) (U : Matrix (Fin n1) (Fin r) ℝ) (V : Matrix (Fin n2) (Fin r) ℝ) (σ : Fin r → ℝ) (hU : U.transpose * U = 1) (hV : V.transpose * V = 1) (hσ : ∀ i, 0 ≤ σ i) (hY : Y = U * Matrix.diagonal σ * V.transpose) : ∀ Z : Matrix (Fin n1) (Fin n2) ℝ, x1909_06982_nuclearNorm ((U * Matrix.diagonal (fun i => max (σ i - 1 / β) 0) * V.transpose).map (fun x : ℝ => (x : ℂ))) + β / 2 * ∑ i, ∑ j, ((U * Matrix.diagonal (fun i => max (σ i - 1 / β) 0) * V.transpose) - Y) i j ^ 2 ≤ x1909_06982_nuclearNorm (Z.map (fun x : ℝ => (x : ℂ))) + β / 2 * ∑ i, ∑ j, (Z - Y) i j ^ 2",
+  "closed": "∀ (n1 n2 r : ℕ) (β : ℝ) (hβ : 0 < β) (Y : Matrix (Fin n1) (Fin n2) ℝ) (U : Matrix (Fin n1) (Fin r) ℝ) (V : Matrix (Fin n2) (Fin r) ℝ) (σ : Fin r → ℝ) (hU : U.transpose * U = 1) (hV : V.transpose * V = 1) (hσ : ∀ i, 0 ≤ σ i) (hY : Y = U * Matrix.diagonal σ * V.transpose), ∀ Z : Matrix (Fin n1) (Fin n2) ℝ, x1909_06982_nuclearNorm ((U * Matrix.diagonal (fun i => max (σ i - 1 / β) 0) * V.transpose).map (fun x : ℝ => (x : ℂ))) + β / 2 * ∑ i, ∑ j, ((U * Matrix.diagonal (fun i => max (σ i - 1 / β) 0) * V.transpose) - Y) i j ^ 2 ≤ x1909_06982_nuclearNorm (Z.map (fun x : ℝ => (x : ℂ))) + β / 2 * ∑ i, ∑ j, (Z - Y) i j ^ 2",
+  "informal": "Eq. (16) (SVT solves (15))",
+  "origin": "paper",
+  "source": "https://arxiv.org/abs/1909.06982",
+  "original": "Then, (15) can be decomposed into $wn_{3}$ subproblems and it is easy to obtain the closed form solution of these sub-problems with the singular value thresholding (SVT) operator [43]. Hence, we update $\\mathcal{V}$ as $\\mathcal{V}^{t+1}(:,:,k)={\\tt SVT}_{\\frac{1}{\\beta}}\\left(\\mathcal{X}^{t}_{\\mathbf{W}}(:,:,k)+\\frac{\\Lambda^{t}(:,:,k)}{\\beta}\\right),$",
+  "proposed_by": "framelet-audit-opus-med",
+  "hash": "4020797301",
+  "type": "∀ (n1 n2 r : ℕ) (β : ℝ), 0 < β → ∀ (Y : Matrix (Fin n1) (Fin n2) ℝ) (U : Matrix (Fin n1) (Fin r) ℝ) (V : Matrix (Fin n2) (Fin r) ℝ) (σ : Fin r → ℝ), U.transpose * U = 1 → V.transpose * V = 1 → (∀ (i : Fin r), 0 ≤ σ i) → Y = U * Matrix.diagonal σ * V.transpose → ∀ (Z : Matrix (Fin n1) (Fin n2) ℝ), Mathlib2.x1909_06982_nuclearNorm (((U * Matrix.diagonal fun i => max (σ i - 1 / β) 0) * V.transpose).map fun x => ↑x) + β / 2 * ∑ i, ∑ j, ((U * Matrix.diagonal fun i => max (σ i - 1 / β) 0) * V.transpose - Y) i j ^ 2 ≤ Mathlib2.x1909_06982_nuclearNorm (Z.map fun x => ↑x) + β / 2 * ∑ i, ∑ j, (Z - Y) i j ^ 2",
+  "attempts": [],
+  "created_at": "2026-11-26T11:53:49+0800",
+  "status": "open",
+  "claimed_by": "framelet-prove1-opus-med-w1",
+  "claimed_at": "2026-11-26T12:00:34+0800",
+  "sketches": [
+    {
+      "agent": "framelet-prove1-opus-med-w1",
+      "body": "\ntheorem x1909_06982_svt_solves_V_subproblem (n1 n2 r : ℕ) (β : ℝ) (hβ : 0 < β) (Y : Matrix (Fin n1) (Fin n2) ℝ) (U : Matrix (Fin n1) (Fin r) ℝ) (V : Matrix (Fin n2) (Fin r) ℝ) (σ : Fin r → ℝ) (hU : U.transpose * U = 1) (hV : V.transpose * V = 1) (hσ : ∀ i, 0 ≤ σ i) (hY : Y = U * Matrix.diagonal σ * V.transpose) : ∀ Z : Matrix (Fin n1) (Fin n2) ℝ, x1909_06982_nuclearNorm ((U * Matrix.diagonal (fun i => max (σ i - 1 / β) 0) * V.transpose).map (fun x : ℝ => (x : ℂ))) + β / 2 * ∑ i, ∑ j, ((U * Matrix.diagonal (fun i => max (σ i - 1 / β) 0) * V.transpose) - Y) i j ^ 2 ≤ x1909_06982_nuclearNorm (Z.map (fun x : ℝ => (x : ℂ))) + β / 2 * ∑ i, ∑ j, (Z - Y) i j ^ 2 := by\n  have H : (∀ (m n k : ℕ) (U : Matrix (Fin m) (Fin k) ℝ) (V : Matrix (Fin n) (Fin k) ℝ) (w : Fin k → ℝ), U.transpose * U = 1 → V.transpose * V = 1 → (∀ i, |w i| ≤ 1) → ∀ Z : Matrix (Fin m) (Fin n) ℝ, ∑ i, ∑ j, (U * Matrix.diagonal w * V.transpose) i j * Z i j ≤ x1909_06982_nuclearNorm (Z.map (fun x : ℝ => (x : ℂ)))) ∧\n      (∀ (m n k : ℕ) (U : Matrix (Fin m) (Fin k) ℝ) (V : Matrix (Fin n) (Fin k) ℝ) (d : Fin k → ℝ), U.transpose * U = 1 → V.transpose * V = 1 → (∀ i, 0 ≤ d i) → x1909_06982_nuclearNorm ((U * Matrix.diagonal d * V.transpose).map (fun x : ℝ => (x : ℂ))) ≤ ∑ i, d i) ∧\n      (∀ (m n k : ℕ) (U : Matrix (Fin m) (Fin k) ℝ) (V : Matrix (Fin n) (Fin k) ℝ) (a b : Fin k → ℝ), U.transpose * U = 1 → V.transpose * V = 1 → ∑ i, ∑ j, (U * Matrix.diagonal a * V.transpose) i j * (U * Matrix.diagonal b * V.transpose) i j = ∑ i, a i * b i) := by\n    clear hY hσ hV hU σ V U Y hβ β n1 n2 r\n    refine ⟨?_, ?_, ?_⟩\n    · sorry\n    · sorry\n    · intro m n k U V a b hU hV\n      have e : ∀ A B : Matrix (Fin m) (Fin n) ℝ, ∑ i, ∑ j, A i j * B i j = Matrix.trace (A.transpose * B) := by\n        intro A B\n        simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply]\n        rw [Finset.sum_comm]\n      rw [e]\n      have : (U * Matrix.diagonal a * V.transpose).transpose * (U * Matrix.diagonal b * V.transpose) = V * (Matrix.diagonal a * (U.transpose * U) * Matrix.diagonal b) * V.transpose := by\n        simp only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.diagonal_transpose, Matrix.mul_assoc]\n      rw [this, hU, Matrix.mul_one, Matrix.trace_mul_comm, ← Matrix.mul_assoc, hV, Matrix.one_mul, Matrix.diagonal_mul_diagonal, Matrix.trace_diagonal]\n  obtain ⟨H1, H2, H3⟩ := H\n  intro Z\n  set d : Fin r → ℝ := fun i => max (σ i - 1 / β) 0 with hd\n  set X := U * Matrix.diagonal d * V.transpose with hX\n  set w : Fin r → ℝ := fun i => β * (σ i - d i) with hw\n  have hW : β • (Y - X) = U * Matrix.diagonal w * V.transpose := by\n    rw [hY, hX, ← Matrix.sub_mul, ← Matrix.mul_sub, ← Matrix.smul_mul, ← Matrix.mul_smul,\n      Matrix.diagonal_sub, ← Matrix.diagonal_smul]\n    rfl\n  have hw1 : ∀ i, |w i| ≤ 1 := by\n    intro i\n    simp only [hw, hd]\n    rcases le_total (σ i - 1 / β) 0 with h | h\n    · rw [max_eq_right h, sub_zero, abs_le]\n      have h2 : β * σ i ≤ β * (1 / β) := mul_le_mul_of_nonneg_left (by linarith) hβ.le\n      rw [mul_one_div_cancel hβ.ne'] at h2\n      constructor <;> nlinarith [hσ i]\n    · rw [max_eq_left h, sub_sub_cancel, mul_one_div_cancel hβ.ne', abs_one]\n  have hwd : ∀ i, w i * d i = d i := by\n    intro i\n    simp only [hw, hd]\n    rcases le_total (σ i - 1 / β) 0 with h | h\n    · rw [max_eq_right h]; ring\n    · rw [max_eq_left h, sub_sub_cancel, mul_one_div_cancel hβ.ne', one_mul]\n  have key1 := H1 n1 n2 r U V w hU hV hw1 Z\n  have key2 := H2 n1 n2 r U V d hU hV (fun i => le_max_right _ _)\n  have key3 := H3 n1 n2 r U V w d hU hV\n  simp only [hwd] at key3\n  have hWij : ∀ i j, (U * Matrix.diagonal w * V.transpose) i j = β * (Y i j - X i j) := by\n    intro i j\n    rw [← hW]; simp\n  have hent : ∀ i j, β / 2 * (X - Y) i j ^ 2 ≤ β / 2 * (Z - Y) i j ^ 2 + (Z i j * (U * Matrix.diagonal w * V.transpose) i j - (U * Matrix.diagonal w * V.transpose) i j * X i j) := by\n    intro i j\n    rw [hWij]\n    simp only [Matrix.sub_apply]\n    nlinarith [sq_nonneg (Z i j - X i j), hβ]\n  have hsum : β / 2 * ∑ i, ∑ j, (X - Y) i j ^ 2 ≤ β / 2 * ∑ i, ∑ j, (Z - Y) i j ^ 2 + (∑ i, ∑ j, (U * Matrix.diagonal w * V.transpose) i j * Z i j - ∑ i, ∑ j, (U * Matrix.diagonal w * V.transpose) i j * X i j) := by\n    simp only [Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]\n    refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_\n    have := hent i j\n    linarith [mul_comm (Z i j) ((U * Matrix.diagonal w * V.transpose) i j)]\n  rw [key3] at hsum\n  linarith\n",
+      "children": [
+        {
+          "hole": 1,
+          "task": "x1909_06982_svt_solves_V_subproblem_s1h1",
+          "status": "open",
+          "statement": "∀ (m n k : ℕ) (U : Matrix (Fin m) (Fin k) ℝ) (V : Matrix (Fin n) (Fin k) ℝ) (w : Fin k → ℝ), U.transpose * U = 1 → V.transpose * V = 1 → (∀ (i : Fin k), |w i| ≤ 1) → ∀ (Z : Matrix (Fin m) (Fin n) ℝ), ∑ i : Fin m, ∑ j : Fin n, (U * Matrix.diagonal w * V.transpose) i j * Z i j ≤ x1909_06982_nuclearNorm (Z.map fun (x : ℝ) => (↑x : ℂ))",
+          "args": [],
+          "known_as": "",
+          "counterexample": ""
+        },
+        {
+          "hole": 2,
+          "task": "x1909_06982_svt_solves_V_subproblem_s1h2",
+          "status": "open",
+          "statement": "∀ (m n k : ℕ) (U : Matrix (Fin m) (Fin k) ℝ) (V : Matrix (Fin n) (Fin k) ℝ) (d : Fin k → ℝ), U.transpose * U = 1 → V.transpose * V = 1 → (∀ (i : Fin k), 0 ≤ d i) → x1909_06982_nuclearNorm ((U * Matrix.diagonal d * V.transpose).map fun (x : ℝ) => (↑x : ℂ)) ≤ ∑ i : Fin k, d i",
+          "args": [],
+          "known_as": "",
+          "counterexample": ""
+        }
+      ],
+      "at": "2026-11-26T12:06:20+0800"
+    }
+  ]
+}

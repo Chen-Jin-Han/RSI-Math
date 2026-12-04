@@ -1,0 +1,15 @@
+{
+  "name": "x2611_14198_thm1_3_case1_fields_s1h1",
+  "statement": ": ∀ (p : ℕ) [inst : Fact (Nat.Prime p)], p % 8 = 5 → ∀ (b : ℕ), 1 ≤ b → (↑(x2611_14198_point_count 4 p (2 * b)) : ℤ) = (↑p : ℤ) ^ (2 * b) + 1 - 2 * (-(↑p : ℤ)) ^ b",
+  "closed": "∀ (p : ℕ) [inst : Fact (Nat.Prime p)], p % 8 = 5 → ∀ (b : ℕ), 1 ≤ b → (↑(x2611_14198_point_count 4 p (2 * b)) : ℤ) = (↑p : ℤ) ^ (2 * b) + 1 - 2 * (-(↑p : ℤ)) ^ b",
+  "informal": "x2611_14198_thm1_3_case1_fields 的证明骨架中第 1 个空洞",
+  "origin": "decomposition",
+  "source": "x2611_14198_thm1_3_case1_fields",
+  "original": "",
+  "proposed_by": "paper-b1-opus-w2",
+  "hash": "1894637811",
+  "type": "∀ (p : ℕ) [inst : Fact (Nat.Prime p)], p % 8 = 5 → ∀ (b : ℕ), 1 ≤ b → ↑(Mathlib2.x2611_14198_point_count 4 p (2 * b)) = ↑p ^ (2 * b) + 1 - 2 * (-↑p) ^ b",
+  "attempts": [],
+  "created_at": "2026-11-25T15:51:02+0800",
+  "status": "open"
+}

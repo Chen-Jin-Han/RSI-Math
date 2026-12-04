@@ -1,0 +1,19 @@
+{
+  "name": "x2606_19046_lemB_9",
+  "statement": "(n1 n2 n3 : ℕ) (L : Matrix (Fin n3) (Fin n3) ℂ) (ℓ : ℝ) (hℓ : 0 < ℓ) (hL : Matrix.conjTranspose L * L = (ℓ : ℂ) • (1 : Matrix (Fin n3) (Fin n3) ℂ) ∧ L * Matrix.conjTranspose L = (ℓ : ℂ) • (1 : Matrix (Fin n3) (Fin n3) ℂ)) (X : (Fin n1 → Fin n2 → Fin n3 → ℝ)) (r k : ℕ) (hr : x2606_19046_tubalRank L ℓ (x2606_19046_toC X) = r) (hk1 : 1 ≤ k) (hk2 : k ≤ min n1 n2) : x2606_19046_frob (x2606_19046_toC X) ≥ 1 / Real.sqrt k * x2606_19046_kyFan L ℓ k (x2606_19046_toC X) ∧ x2606_19046_frob (x2606_19046_toC X) ≤ Real.sqrt r * x2606_19046_tspec L (x2606_19046_toC X)",
+  "closed": "∀ (n1 n2 n3 : ℕ) (L : Matrix (Fin n3) (Fin n3) ℂ) (ℓ : ℝ) (hℓ : 0 < ℓ) (hL : Matrix.conjTranspose L * L = (ℓ : ℂ) • (1 : Matrix (Fin n3) (Fin n3) ℂ) ∧ L * Matrix.conjTranspose L = (ℓ : ℂ) • (1 : Matrix (Fin n3) (Fin n3) ℂ)) (X : (Fin n1 → Fin n2 → Fin n3 → ℝ)) (r k : ℕ) (hr : x2606_19046_tubalRank L ℓ (x2606_19046_toC X) = r) (hk1 : 1 ≤ k) (hk2 : k ≤ min n1 n2), x2606_19046_frob (x2606_19046_toC X) ≥ 1 / Real.sqrt k * x2606_19046_kyFan L ℓ k (x2606_19046_toC X) ∧ x2606_19046_frob (x2606_19046_toC X) ≤ Real.sqrt r * x2606_19046_tspec L (x2606_19046_toC X)",
+  "informal": "Lemma B.9",
+  "origin": "paper",
+  "source": "https://arxiv.org/abs/2606.19046",
+  "original": "Given a tensor $\\mathcal{X}\\in\\mathbb{R}^{n_{1}\\times n_{2}\\times n_{3}}$ with tubal rank $r$ , then $\\left\\|\\mathcal{X}\\right\\|_{F}\\geq\\frac{1}{\\sqrt{k}}\\left\\|\\mathcal{X}\\right\\|_{(k)},$ $\\left\\|\\mathcal{X}\\right\\|_{F}\\leq\\sqrt{r}\\left\\|\\mathcal{X}\\right\\|.$",
+  "proposed_by": "zhao-pilot-opus-med",
+  "hash": "4148429168",
+  "type": "∀ (n1 n2 n3 : ℕ) (L : Matrix (Fin n3) (Fin n3) ℂ) (ℓ : ℝ), 0 < ℓ → L.conjTranspose * L = ↑ℓ • 1 ∧ L * L.conjTranspose = ↑ℓ • 1 → ∀ (X : Fin n1 → Fin n2 → Fin n3 → ℝ) (r k : ℕ), Mathlib2.x2606_19046_tubalRank L ℓ (Mathlib2.x2606_19046_toC X) = r → 1 ≤ k → k ≤ min n1 n2 → Mathlib2.x2606_19046_frob (Mathlib2.x2606_19046_toC X) ≥ 1 / √↑k * Mathlib2.x2606_19046_kyFan L ℓ k (Mathlib2.x2606_19046_toC X) ∧ Mathlib2.x2606_19046_frob (Mathlib2.x2606_19046_toC X) ≤ √↑r * Mathlib2.x2606_19046_tspec L (Mathlib2.x2606_19046_toC X)",
+  "attempts": [],
+  "created_at": "2026-11-26T09:50:50+0800",
+  "status": "disproved",
+  "claimed_by": "zhao-pilot-prove-opus-med-w0",
+  "claimed_at": "2026-11-26T10:01:26+0800",
+  "closed_by": "zhao-pilot-prove-opus-med-w0",
+  "finished_at": "2026-11-26T10:03:25+0800"
+}

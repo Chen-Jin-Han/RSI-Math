@@ -1,0 +1,1 @@
+{"problem": "L_goldbach_exception_main_deficit", "run": "gbp-P", "agent": "scheduler", "blind": true, "solved": true, "reason": "通过：命题匹配，公理合规", "refuted": false, "at": "2026-11-29T18:45:52+0800", "copied": false, "copy_overlap": 0.279, "copy_source": "/Users/zaixi/.rsi-math/goldbach-proofs/lean/Conjectures/Goldbach/ExceptionMainDeficit.lean"}

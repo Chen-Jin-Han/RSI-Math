@@ -1,0 +1,16 @@
+{
+  "name": "x1909_06982_tprod",
+  "statement": "/-- t-prod (Def. II.4): `C(i,j,:) = ∑_k A(i,k,:) ⋆ B(k,j,:)` with `⋆` the circular convolution of\ntubes of length `n3`: `(a ⋆ b)_t = ∑_s a_s b_{(t - s) mod n3}`. -/\ndef x1909_06982_tprod {R : Type*} [CommSemiring R] {n1 n2 n4 n3 : ℕ}\n    (A : Fin n1 → Fin n2 → Fin n3 → R) (B : Fin n2 → Fin n4 → Fin n3 → R) :\n    Fin n1 → Fin n4 → Fin n3 → R :=\n  fun i j t => ∑ k, ∑ s : Fin n3,\n    A i k s * B k j ⟨((t : ℕ) + n3 - (s : ℕ)) % n3, Nat.mod_lt _ (Nat.lt_of_le_of_lt (Nat.zero_le _) t.isLt)⟩",
+  "informal": "",
+  "origin": "definition",
+  "source": "",
+  "original": "",
+  "hash": null,
+  "tier": "definition",
+  "attempts": [],
+  "created_at": "2026-11-26T11:43:49+0800",
+  "status": "defined",
+  "closed_by": "framelet-audit-opus-med-w1",
+  "finished_at": "2026-11-26T11:43:55+0800",
+  "type": "{R : Type u_1} → [CommSemiring R] → {n1 n2 n4 n3 : ℕ} → (Fin n1 → Fin n2 → Fin n3 → R) → (Fin n2 → Fin n4 → Fin n3 → R) → Fin n1 → Fin n4 → Fin n3 → R"
+}

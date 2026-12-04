@@ -1,0 +1,19 @@
+{
+  "name": "x1909_06982_tprod_iff_blockdiag_mul",
+  "statement": "(n1 n2 n3 n4 : ℕ) (A : Fin n1 → Fin n2 → Fin n3 → ℝ) (B : Fin n2 → Fin n4 → Fin n3 → ℝ) (C : Fin n1 → Fin n4 → Fin n3 → ℝ) : x1909_06982_tprod A B = C ↔ (Matrix.blockDiagonal (fun k : Fin n3 => (fun i j => x1909_06982_fourierTensor A i j k : Matrix (Fin n1) (Fin n2) ℂ))) * (Matrix.blockDiagonal (fun k : Fin n3 => (fun i j => x1909_06982_fourierTensor B i j k : Matrix (Fin n2) (Fin n4) ℂ))) = Matrix.blockDiagonal (fun k : Fin n3 => (fun i j => x1909_06982_fourierTensor C i j k : Matrix (Fin n1) (Fin n4) ℂ))",
+  "closed": "∀ (n1 n2 n3 n4 : ℕ) (A : Fin n1 → Fin n2 → Fin n3 → ℝ) (B : Fin n2 → Fin n4 → Fin n3 → ℝ) (C : Fin n1 → Fin n4 → Fin n3 → ℝ), x1909_06982_tprod A B = C ↔ (Matrix.blockDiagonal (fun k : Fin n3 => (fun i j => x1909_06982_fourierTensor A i j k : Matrix (Fin n1) (Fin n2) ℂ))) * (Matrix.blockDiagonal (fun k : Fin n3 => (fun i j => x1909_06982_fourierTensor B i j k : Matrix (Fin n2) (Fin n4) ℂ))) = Matrix.blockDiagonal (fun k : Fin n3 => (fun i j => x1909_06982_fourierTensor C i j k : Matrix (Fin n1) (Fin n4) ℂ))",
+  "informal": "Def. II.9 remark (t-prod)",
+  "origin": "paper",
+  "source": "https://arxiv.org/abs/1909.06982",
+  "original": "Further more, for any tensor $\\mathbf{\\mathcal{A}}\\in\\mathbb{R}^{n_{1}\\times n_{2}\\times n_{3}}$ and $\\mathbf{\\mathcal{B}}\\in\\mathbb{R}^{n_{2}\\times n_{4}\\times n_{3}}$ , we have $\\mathbf{\\mathcal{A}}*\\mathbf{\\mathcal{B}}=\\mathbf{\\mathcal{C}}\\Leftrightarrow\\overline{\\mathcal{A}}\\cdot\\overline{\\mathcal{B}}=\\overline{\\mathcal{{C}}},$ where $\\cdot$ is the matrix product.",
+  "proposed_by": "framelet-audit-opus-med",
+  "hash": "18742438",
+  "type": "∀ (n1 n2 n3 n4 : ℕ) (A : Fin n1 → Fin n2 → Fin n3 → ℝ) (B : Fin n2 → Fin n4 → Fin n3 → ℝ) (C : Fin n1 → Fin n4 → Fin n3 → ℝ), Mathlib2.x1909_06982_tprod A B = C ↔ ((Matrix.blockDiagonal fun k i j => Mathlib2.x1909_06982_fourierTensor A i j k) * Matrix.blockDiagonal fun k i j => Mathlib2.x1909_06982_fourierTensor B i j k) = Matrix.blockDiagonal fun k i j => Mathlib2.x1909_06982_fourierTensor C i j k",
+  "attempts": [],
+  "created_at": "2026-11-26T11:48:09+0800",
+  "status": "proved",
+  "claimed_by": "framelet-prove1-opus-med-w2",
+  "claimed_at": "2026-11-26T11:56:06+0800",
+  "closed_by": "framelet-prove1-opus-med-w2",
+  "finished_at": "2026-11-26T11:59:31+0800"
+}

@@ -1,0 +1,16 @@
+{
+  "name": "x1909_06982_fold3",
+  "statement": "/-- Mode-3 folding (Def. II.1): inverse of the mode-3 unfolding, `fold3 M (i,j,k) = M(k, j*n1+i)`. -/\ndef x1909_06982_fold3 {R : Type*} {n1 n2 n3 : ℕ} (M : Matrix (Fin n3) (Fin (n2 * n1)) R) :\n    Fin n1 → Fin n2 → Fin n3 → R :=\n  fun i j k => M k (finProdFinEquiv (j, i))",
+  "informal": "",
+  "origin": "definition",
+  "source": "",
+  "original": "",
+  "hash": null,
+  "tier": "definition",
+  "attempts": [],
+  "created_at": "2026-11-26T11:43:02+0800",
+  "status": "defined",
+  "closed_by": "framelet-audit-opus-med-w1",
+  "finished_at": "2026-11-26T11:43:12+0800",
+  "type": "{R : Type u_1} → {n1 n2 n3 : ℕ} → Matrix (Fin n3) (Fin (n2 * n1)) R → Fin n1 → Fin n2 → Fin n3 → R"
+}

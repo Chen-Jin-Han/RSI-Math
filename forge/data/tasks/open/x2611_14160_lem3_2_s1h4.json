@@ -1,0 +1,15 @@
+{
+  "name": "x2611_14160_lem3_2_s1h4",
+  "statement": ": ∀ (Γ : Type) [AddCommGroup Γ] [Fintype Γ] (G : Type) [inst : AddCommGroup G] (n : ℕ), 1 ≤ n → ∀ (y : Fin n → G), (∀ (S : Finset (Fin n)), S.Nonempty → ∑ i ∈ S, y i ≠ 0) → ∃ (w : Sym2 (Fin (2 * n)) → G), ∀ (A : Finset (Fin (2 * n))), A.card = n → x2611_14160_cutWeight ⊤ w A ≠ 0",
+  "closed": "∀ (Γ : Type) [AddCommGroup Γ] [Fintype Γ] (G : Type) [inst : AddCommGroup G] (n : ℕ), 1 ≤ n → ∀ (y : Fin n → G), (∀ (S : Finset (Fin n)), S.Nonempty → ∑ i ∈ S, y i ≠ 0) → ∃ (w : Sym2 (Fin (2 * n)) → G), ∀ (A : Finset (Fin (2 * n))), A.card = n → x2611_14160_cutWeight ⊤ w A ≠ 0",
+  "informal": "x2611_14160_lem3_2 的证明骨架中第 4 个空洞",
+  "origin": "decomposition",
+  "source": "x2611_14160_lem3_2",
+  "original": "",
+  "proposed_by": "paper-b1-opus-w4",
+  "hash": "1668159439",
+  "type": "∀ (Γ : Type) [AddCommGroup Γ] [Fintype Γ] (G : Type) [inst : AddCommGroup G] (n : ℕ), 1 ≤ n → ∀ (y : Fin n → G), (∀ (S : Finset (Fin n)), S.Nonempty → ∑ i ∈ S, y i ≠ 0) → ∃ w, ∀ (A : Finset (Fin (2 * n))), A.card = n → Mathlib2.x2611_14160_cutWeight ⊤ w A ≠ 0",
+  "attempts": [],
+  "created_at": "2026-11-25T15:53:16+0800",
+  "status": "open"
+}

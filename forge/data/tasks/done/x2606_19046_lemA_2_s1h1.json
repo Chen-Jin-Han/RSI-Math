@@ -1,0 +1,70 @@
+{
+  "name": "x2606_19046_lemA_2_s1h1",
+  "statement": ": ∀ (n1 n2 n3 : ℕ) (ℓ : ℝ) (r k m n k : ℕ) (A B : Matrix (Fin m) (Fin n) ℂ), ∑ j ∈ Finset.range k, x2606_19046_matSV (A + B) j ≤ ∑ j ∈ Finset.range k, x2606_19046_matSV A j + ∑ j ∈ Finset.range k, x2606_19046_matSV B j",
+  "closed": "∀ (n1 n2 n3 : ℕ) (ℓ : ℝ) (r k m n k : ℕ) (A B : Matrix (Fin m) (Fin n) ℂ), ∑ j ∈ Finset.range k, x2606_19046_matSV (A + B) j ≤ ∑ j ∈ Finset.range k, x2606_19046_matSV A j + ∑ j ∈ Finset.range k, x2606_19046_matSV B j",
+  "informal": "x2606_19046_lemA_2 的证明骨架中第 1 个空洞",
+  "origin": "decomposition",
+  "source": "x2606_19046_lemA_2",
+  "original": "",
+  "proposed_by": "zhao-pilot-prove-opus-med-w2",
+  "hash": "279879259",
+  "type": "∀ (n1 n2 n3 : ℕ) (ℓ : ℝ) (r k m n k : ℕ) (A B : Matrix (Fin m) (Fin n) ℂ), ∑ j ∈ Finset.range k, Mathlib2.x2606_19046_matSV (A + B) j ≤ ∑ j ∈ Finset.range k, Mathlib2.x2606_19046_matSV A j + ∑ j ∈ Finset.range k, Mathlib2.x2606_19046_matSV B j",
+  "attempts": [],
+  "created_at": "2026-11-26T10:03:23+0800",
+  "status": "proved",
+  "claimed_by": "zhao-pilot-prove2-opus-med-w1",
+  "claimed_at": "2026-11-26T10:40:31+0800",
+  "sketches": [
+    {
+      "agent": "zhao-pilot-prove2-opus-med-w1",
+      "body": "theorem x2606_19046_lemA_2_s1h1 : ∀ (n1 n2 n3 : ℕ) (ℓ : ℝ) (r k m n k : ℕ) (A B : Matrix (Fin m) (Fin n) ℂ), ∑ j ∈ Finset.range k, x2606_19046_matSV (A + B) j ≤ ∑ j ∈ Finset.range k, x2606_19046_matSV A j + ∑ j ∈ Finset.range k, x2606_19046_matSV B j := by\n  intro _ _ _ _ _ _ m n k A B\n  have H : (∀ (m n k : ℕ) (M : Matrix (Fin m) (Fin n) ℂ) (u : Fin k → EuclideanSpace ℂ (Fin m))\n      (v : Fin k → EuclideanSpace ℂ (Fin n)),\n      (∀ i j, i ≠ j → inner ℂ (u i) (u j) = 0) → (∀ i, ‖u i‖ ≤ 1) →\n      (∀ i j, i ≠ j → inner ℂ (v i) (v j) = 0) → (∀ i, ‖v i‖ ≤ 1) →\n      ∑ i, RCLike.re (inner ℂ (u i) (Matrix.toEuclideanLin M (v i))) ≤\n        ∑ j ∈ Finset.range k, x2606_19046_matSV M j) ∧\n    (∀ (m n k : ℕ) (M : Matrix (Fin m) (Fin n) ℂ), ∃ (u : Fin k → EuclideanSpace ℂ (Fin m))\n      (v : Fin k → EuclideanSpace ℂ (Fin n)),\n      (∀ i j, i ≠ j → inner ℂ (u i) (u j) = 0) ∧ (∀ i, ‖u i‖ ≤ 1) ∧\n      (∀ i j, i ≠ j → inner ℂ (v i) (v j) = 0) ∧ (∀ i, ‖v i‖ ≤ 1) ∧\n      ∑ j ∈ Finset.range k, x2606_19046_matSV M j =\n        ∑ i, RCLike.re (inner ℂ (u i) (Matrix.toEuclideanLin M (v i)))) := by\n    refine ⟨?_, ?_⟩ <;> sorry\n  obtain ⟨hup, hatt⟩ := H\n  obtain ⟨u, v, hu1, hu2, hv1, hv2, heq⟩ := hatt m n k (A + B)\n  rw [heq]\n  have hsplit : ∀ i, RCLike.re (inner ℂ (u i) (Matrix.toEuclideanLin (A + B) (v i))) =\n      RCLike.re (inner ℂ (u i) (Matrix.toEuclideanLin A (v i))) +\n      RCLike.re (inner ℂ (u i) (Matrix.toEuclideanLin B (v i))) := by\n    intro i\n    rw [map_add, LinearMap.add_apply, inner_add_right, map_add]\n  simp only [hsplit, Finset.sum_add_distrib]\n  exact add_le_add (hup m n k A u v hu1 hu2 hv1 hv2) (hup m n k B u v hu1 hu2 hv1 hv2)\n",
+      "children": [
+        {
+          "hole": 1,
+          "task": "x2606_19046_lemA_2_s1h1_s1h1",
+          "status": "open",
+          "statement": "∀ (n1 n2 n3 : ℕ) (ℓ : ℝ) (r k m n k : ℕ) (A B : Matrix (Fin m) (Fin n) ℂ) (m n k : ℕ) (M : Matrix (Fin m) (Fin n) ℂ) (u : Fin k → EuclideanSpace ℂ (Fin m)) (v : Fin k → EuclideanSpace ℂ (Fin n)), (∀ (i j : Fin k), i ≠ j → inner ℂ (u i) (u j) = 0) → (∀ (i : Fin k), ‖u i‖ ≤ 1) → (∀ (i j : Fin k), i ≠ j → inner ℂ (v i) (v j) = 0) → (∀ (i : Fin k), ‖v i‖ ≤ 1) → ∑ i : Fin k, (RCLike.re : ℂ → ℝ) (inner ℂ (u i) (((Matrix.toEuclideanLin : Matrix (Fin m) (Fin n) ℂ → EuclideanSpace ℂ (Fin n) →ₗ[ℂ] EuclideanSpace ℂ (Fin m)) M : EuclideanSpace ℂ (Fin n) → EuclideanSpace ℂ (Fin m)) (v i))) ≤ ∑ j ∈ Finset.range k, x2606_19046_matSV M j",
+          "args": [
+            "_",
+            "_",
+            "_",
+            "_",
+            "_",
+            "_",
+            "m",
+            "n",
+            "k",
+            "A",
+            "B"
+          ],
+          "known_as": "",
+          "counterexample": ""
+        },
+        {
+          "hole": 2,
+          "task": "x2606_19046_lemA_2_s1h1_s1h2",
+          "status": "open",
+          "statement": "∀ (n1 n2 n3 : ℕ) (ℓ : ℝ) (r k m n k : ℕ) (A B : Matrix (Fin m) (Fin n) ℂ) (m n k : ℕ) (M : Matrix (Fin m) (Fin n) ℂ), ∃ (u : Fin k → EuclideanSpace ℂ (Fin m)) (v : Fin k → EuclideanSpace ℂ (Fin n)), (∀ (i j : Fin k), i ≠ j → inner ℂ (u i) (u j) = 0) ∧ (∀ (i : Fin k), ‖u i‖ ≤ 1) ∧ (∀ (i j : Fin k), i ≠ j → inner ℂ (v i) (v j) = 0) ∧ (∀ (i : Fin k), ‖v i‖ ≤ 1) ∧ ∑ j ∈ Finset.range k, x2606_19046_matSV M j = ∑ i : Fin k, (RCLike.re : ℂ → ℝ) (inner ℂ (u i) (((Matrix.toEuclideanLin : Matrix (Fin m) (Fin n) ℂ → EuclideanSpace ℂ (Fin n) →ₗ[ℂ] EuclideanSpace ℂ (Fin m)) M : EuclideanSpace ℂ (Fin n) → EuclideanSpace ℂ (Fin m)) (v i)))",
+          "args": [
+            "_",
+            "_",
+            "_",
+            "_",
+            "_",
+            "_",
+            "m",
+            "n",
+            "k",
+            "A",
+            "B"
+          ],
+          "known_as": "",
+          "counterexample": ""
+        }
+      ],
+      "at": "2026-11-26T10:44:08+0800"
+    }
+  ],
+  "closed_by": "zhao-pilot",
+  "finished_at": "2026-11-26T10:50:08+0800"
+}

@@ -1,0 +1,19 @@
+{
+  "name": "x2606_19046_eq13_cubic",
+  "statement": "(lam sF : ℝ) (hlam : 0 < lam) (hsF : 0 ≤ sF) : (∃! F : ℝ, 0 < F ∧ F ^ 3 - sF * F ^ 2 - lam = 0) ∧ (∀ F : ℝ, F = x2606_19046_cbrt (lam / 2 + Real.sqrt ((lam / 2) ^ 2 - sF ^ 6 / 27)) + x2606_19046_cbrt (lam / 2 - Real.sqrt ((lam / 2) ^ 2 - sF ^ 6 / 27)) → F ^ 3 - sF * F ^ 2 - lam = 0)",
+  "closed": "∀ (lam sF : ℝ) (hlam : 0 < lam) (hsF : 0 ≤ sF), (∃! F : ℝ, 0 < F ∧ F ^ 3 - sF * F ^ 2 - lam = 0) ∧ (∀ F : ℝ, F = x2606_19046_cbrt (lam / 2 + Real.sqrt ((lam / 2) ^ 2 - sF ^ 6 / 27)) + x2606_19046_cbrt (lam / 2 - Real.sqrt ((lam / 2) ^ 2 - sF ^ 6 / 27)) → F ^ 3 - sF * F ^ 2 - lam = 0)",
+  "informal": "Section V-A, case (III), Eq. (13)",
+  "origin": "paper",
+  "source": "https://arxiv.org/abs/2606.19046",
+  "original": "Rearranging gives a cubic equation in $F$ : $F^{3}-\\sigma_{F}F^{2}-\\lambda=0.$ This equation admits a unique positive real root, which can be obtained via Cardano’s formula: $F=\\sqrt[3]{\\frac{\\lambda}{2}+\\sqrt{\\left(\\frac{\\lambda}{2}\\right)^{2}-\\frac{\\sigma_{F}^{6}}{27}}}+\\sqrt[3]{\\frac{\\lambda}{2}-\\sqrt{\\left(\\frac{\\lambda}{2}\\right)^{2}-\\frac{\\sigma_{F}^{6}}{27}}}.$",
+  "proposed_by": "zhao-pilot-opus-med",
+  "hash": "1351428264",
+  "type": "∀ (lam sF : ℝ), 0 < lam → 0 ≤ sF → (∃! F, 0 < F ∧ F ^ 3 - sF * F ^ 2 - lam = 0) ∧ ∀ (F : ℝ), F = Mathlib2.x2606_19046_cbrt (lam / 2 + √((lam / 2) ^ 2 - sF ^ 6 / 27)) + Mathlib2.x2606_19046_cbrt (lam / 2 - √((lam / 2) ^ 2 - sF ^ 6 / 27)) → F ^ 3 - sF * F ^ 2 - lam = 0",
+  "attempts": [],
+  "created_at": "2026-11-26T09:54:01+0800",
+  "status": "disproved",
+  "claimed_by": "zhao-pilot-prove2-opus-med-w0",
+  "claimed_at": "2026-11-26T10:39:05+0800",
+  "closed_by": "zhao-pilot-prove2-opus-med-w0",
+  "finished_at": "2026-11-26T10:39:58+0800"
+}

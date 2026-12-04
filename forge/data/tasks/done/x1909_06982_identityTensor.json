@@ -1,0 +1,16 @@
+{
+  "name": "x1909_06982_identityTensor",
+  "statement": "/-- Identity tensor (Def. II.5): first frontal slice is the `n1 × n1` identity, other slices zero. -/\ndef x1909_06982_identityTensor {R : Type*} [Zero R] [One R] (n1 n3 : ℕ) :\n    Fin n1 → Fin n1 → Fin n3 → R :=\n  fun i j k => if (k : ℕ) = 0 ∧ i = j then 1 else 0",
+  "informal": "",
+  "origin": "definition",
+  "source": "",
+  "original": "",
+  "hash": null,
+  "tier": "definition",
+  "attempts": [],
+  "created_at": "2026-11-26T11:43:59+0800",
+  "status": "defined",
+  "closed_by": "framelet-audit-opus-med-w1",
+  "finished_at": "2026-11-26T11:44:06+0800",
+  "type": "{R : Type u_1} → [Zero R] → [One R] → (n1 n3 : ℕ) → Fin n1 → Fin n1 → Fin n3 → R"
+}

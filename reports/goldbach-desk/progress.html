@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>哥德巴赫研究台进展</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a status report for project teammates, graphics-desk standard
+   IDEA a lemma ledger: every task is a row of holes, inked as they get proved
+   PICTURE 12 rows of hole cells, teal = proved, claret = the one hole nobody can close
+   COLOUR pale pink ground, ink, teal for proved, claret for blocked
+   TYPE Libre Franklin 800 display + Libre Franklin text, CJK system fallback
+   LAYOUT finding + figures on top, ledger full width, then rounds, walls, lessons */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--panel:light-dark(#fff1ec,#261d19);--ink:light-dark(#1a1817,#f3e9e4);--mute:light-dark(#5b524e,#b8aaa3);--rule:light-dark(#e8c2b6,#3d302a);--teal:light-dark(#0d7680,#3fb3bd);--claret:light-dark(#990f3d,#ff6f93);--empty:light-dark(#f6d3c8,#33261f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Libre Franklin","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(30px,4.4vw,48px);line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font-weight:800;font-size:clamp(22px,2.6vw,30px);line-height:1.15;letter-spacing:-.01em;margin:0 0 14px;text-wrap:balance}
+p{margin:0 0 12px;max-width:70ch}
+.lede{font-size:17px;max-width:72ch}
+.meta{color:var(--mute);font-size:14px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:0;border-top:2px solid var(--ink);margin-top:22px}
+.figs div{padding:12px 16px 10px 0;border-bottom:1px solid var(--rule)}
+.figs b{display:block;font-weight:800;font-size:clamp(26px,3.2vw,38px);line-height:1.1;white-space:nowrap}
+.figs span{font-size:14px;color:var(--mute)}
+.ledger{margin-top:26px;border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) minmax(0,15em);gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule)}
+.id{font-weight:600;font-variant-numeric:tabular-nums}
+.id small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.cells{display:flex;flex-wrap:wrap;gap:5px}
+.c{width:30px;height:30px;border-radius:3px;background:var(--empty);border:1px solid var(--rule)}
+.c.p{background:var(--teal);border-color:var(--teal)}
+.c.x{background:var(--claret);border-color:var(--claret)}
+.c.o{background:transparent;border:2px dashed var(--claret)}
+.why{font-size:14px;color:var(--mute);line-height:1.4}
+.why b{color:var(--ink);font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--mute);margin-top:12px}
+.key i{display:inline-block;width:14px;height:14px;border-radius:2px;vertical-align:-2px;margin-right:6px}
+.alt{background:var(--panel)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink);padding:8px 10px 8px 0;white-space:nowrap}
+td{border-bottom:1px solid var(--rule);padding:9px 10px 9px 0;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.hit{color:var(--teal);font-weight:600}
+.walls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18em),1fr));gap:18px;margin-top:8px}
+.wall{border-top:3px solid var(--claret);padding-top:10px}
+.wall h3{margin:0 0 6px;font-size:18px;font-weight:800}
+.wall p{font-size:15px;margin:0 0 8px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:3px;background:var(--claret);color:var(--bg)}
+.tag.g{background:var(--teal)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:28px}
+ul{margin:0;padding-left:1.2em}
+li{margin:0 0 9px;max-width:70ch}
+code{font-size:14px;overflow-wrap:anywhere;background:var(--empty);padding:1px 5px;border-radius:3px}
+a{color:var(--teal)}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr);gap:6px}.c{width:24px;height:24px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}}
+@media(prefers-reduced-motion:no-preference){.c.x{animation:pulse 2.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.55}}}
+</style>
+</head>
+<body>
+<section class="band">
+<div class="wrap">
+<h1>12 道开放题，两组都没证出：每道题最后都卡在一个公开数学难题上</h1>
+<p class="lede">2026-11-29 到 12-04，我们在哥德巴赫研究台（goldbach.tech）上对比了两种做法：<b>D</b> 是 Codex 直接证，<b>P</b> 是 RSI Math 的引理 DAG（先拆成子引理再分别证）。两组用同一个模型，每题 token 上限相同。拆题证出了上百个子引理，但没有一道完整的开放题被证出。查文献后确认：剩下的卡点都是数学界没解决的问题，所以多花算力也没用。</p>
+<p class="meta">数据截至 2026-12-04。研究台状态在 12-04 重新核对过：这 12 道题仍然全部是「未证明」。</p>
+<div class="figs">
+<div><b>0 / 12</b><span>开放题被证出（两组都是）</span></div>
+<div><b>176</b><span>P 组证出的子引理</span></div>
+<div><b>132 亿</b><span>D 组 token（共 9 轮）</span></div>
+<div><b>83 亿</b><span>P 组 token</span></div>
+<div><b>5 个</b><span>只差最后一个子引理的题</span></div>
+</div>
+
+<div class="ledger" id="ledger"></div>
+<div class="key">
+<span><i style="background:var(--teal)"></i>已证出的子引理</span>
+<span><i style="background:var(--claret)"></i>没人能证的最后一个</span>
+<span><i style="border:2px dashed var(--claret)"></i>最后一步被审核判定「和原题一样难」</span>
+<span><i style="background:var(--empty);border:1px solid var(--rule)"></i>还没证的</span>
+</div>
+<p class="meta" style="margin-top:8px">每行是一道题目前最好的拆法（在没被审核否决的方案里取剩余洞最少的那个）。数据来自 gby-P、gby-P2 和 gbyf-* 三组运行的状态文件。</p>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap">
+<h2>九轮实验，只有已解题和一道早就被别人反证的题有结果</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>轮次</th><th>日期</th><th>题目</th><th class="n">D token</th><th class="n">P token</th><th>结果</th></tr></thead>
+<tbody id="rounds"></tbody>
+</table>
+</div>
+<p class="meta" style="margin-top:10px">token 数含缓存输入。前八轮用 gpt-6.2-sol xhigh，最后一轮用 Fable 5.2。「P 子引理」只数状态为 proved 的子引理。</p>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>五个「只差一步」的卡点，都对应公开问题</h2>
+<p>我们先让 Fable 5.2 分析，再用三个搜索 agent 分别查了文献。结论一致：剩下的卡点要么是公认未解决的问题，要么比已发表的最好结果还强。</p>
+<div class="walls" id="walls"></div>
+<p class="meta" style="margin-top:14px">2026-11-20 Alpöge 发布了黎曼猜想和 Dirichlet GRH 的 Lean 证明，研究台已收录为 <code>ResearchSupport.GRH</code>。但 GRH 只对 62b1 有用；而且 62b1 的允许导入清单是空的，研究台生产环境也暂停了 GRH 核验。</p>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap two">
+<div>
+<h2>学到的东西</h2>
+<ul>
+<li><b>抽卡有门槛。</b>试 k 次至少成功一次的概率是 1−(1−p)^k。题目需要的想法超出模型能力时，单次成功率 p≈0，试多少次都没用。D 组在这 12 道题上试了 900 多次，全部失败。</li>
+<li><b>拆题能把难点挪走，但消不掉。</b>容易的部分很快就被拆出去证掉了；最难的那部分总会落进最后一个子引理。审核器判出了 6 个「和原题一样难」的最后一步，避免了白花算力。</li>
+<li><b>研究台上已证出的题对直接证来说都太容易。</b>100 道里 89 道一次证出，剩下的不是数学上的失败，所以凑不出用来回测的难题集。</li>
+<li><b>公平要从基础设施上保证。</b>Codex 的速度档是全局设置，两组共用。Claude 无头 agent 默认会写自动记忆，会把信息漏给另一组，现在已经关掉。</li>
+<li><b>速度档很贵。</b>普通档每 1% 额度约 1.28 亿 token，fast 约 0.76 亿；ultrafast 每小时用掉约 24% 额度，是普通档的 9 倍左右。</li>
+</ul>
+</div>
+<div>
+<h2>交接</h2>
+<ul>
+<li><b>代码：</b>RSI-Math PR #28（Goldbach 基准、两组共用的 token 记账、盲测模式、研究台提交规则，以及 hole 回读修复 3178542）。</li>
+<li><b>运行数据：</b><code>forge/data/runs/gb*.jsonl</code>，共 46 组运行，约 20 MB。按流程走数据 PR 进库。</li>
+<li><b>卡点分析：</b><code>.tools/exp/fable_verdicts/</code> 里有五份笔记，写明了每个卡点等价于什么问题、排除反例的数值证据，以及 1b6c 那个不能用的循环捷径。</li>
+<li><b>还能做的：</b>研究台恢复 GRH 核验后，可以专门攻 62b1。另外，「拆题前提等价于公开难题」的审计结果对研究台有用，但反馈出去会公开，需要负责人决定。</li>
+<li><b>建议：</b>这批开放题不再投入算力。</li>
+</ul>
+</div>
+</div>
+</section>
+
+<script>
+{
+const T=[
+{id:'264b3049',n:2,p:1,last:'x',why:'<b>三次多项式值上的例外集</b>，比 arXiv 2611.09386 还强'},
+{id:'1b6c6edf',n:4,p:3,last:'x',why:'<b>四次方的六阶矩</b>：Hua 的 N^3.5 之后没有进展'},
+{id:'89adcbc1',n:3,p:2,last:'x',why:'<b>两个半素数之和</b>，需要突破奇偶障碍'},
+{id:'396efec2',n:3,p:2,last:'x',why:'需要 <b>Hardy–Littlewood 精度</b>的上界'},
+{id:'62b1e403',n:5,p:4,last:'x',why:'需要 <b>GRH 级</b>的素数指数和估计'},
+{id:'148636ca',n:4,p:3,last:'o',why:'最后一步被审核判定和原题等价'},
+{id:'f02ec564',n:4,p:2,why:'两个方案的最后一步都被审核否决了'},
+{id:'35bcf367',n:3,p:1,why:'还差 2 个子引理'},
+{id:'30afb4b4',n:5,p:3,why:'还差 2 个子引理'},
+{id:'35dd9b9d',n:4,p:2,why:'还差 2 个子引理'},
+{id:'836feedc',n:7,p:0,why:'差 1 步的两个方案都被审核否决了'},
+{id:'c92e3bd9',n:6,p:0,why:'拆出 6 个，一个都没证出'}];
+document.getElementById('ledger').innerHTML=T.map(t=>{
+ const cells=Array.from({length:t.n},(_,i)=>{
+  if(i<t.p)return '<span class="c p"></span>';
+  if(t.last&&i===t.n-1)return '<span class="c '+t.last+'"></span>';
+  return '<span class="c"></span>';}).join('');
+ return '<div class="row"><div class="id">'+t.id+'<small>证出 '+t.p+' / '+t.n+'</small></div><div class="cells">'+cells+'</div><div class="why">'+t.why+'</div></div>';
+}).join('');
+
+const R=[
+['试点','11-29','研究台已发布的 3 题','0.01 亿','0.01 亿','D 证出 2 题，P 证出 3 个子引理',1],
+['A 集筛选','11-29','100 道已证题（盲测）','—','—','89 道一次证出，凑不出难题集',1],
+['B 集','11-30','37 道开放拆题前提','3.5 亿','1.5 亿','0 / 37 对 0 / 37；15 道被归约到公开难题',0],
+['低垂果实','11-30','30 道筛出的较易题','8.0 亿','4.7 亿','D 反证 1 道（研究台上已被别人反证），P 0',0],
+['未认领扫荡','11-30 → 12-01','两批未认领开放题','34.5 亿','12.1 亿','两组都是 0',0],
+['差一步','12-01 → 12-02','12–13 道接近完成的题','28.6 亿','21.1 亿','0；P 证出 53 个子引理',0],
+['gby','12-02 → 12-03','12 道开放题，后段加专攻','57.6 亿','43.2 亿','0；P 证出 100 个子引理',0],
+['Fable 试验','12-04','5 道只差一步的题','—','—','0；15 分钟用掉 5 小时额度的 53%，已停',0]];
+document.getElementById('rounds').innerHTML=R.map(r=>'<tr><td data-l="轮次"><b>'+r[0]+'</b></td><td data-l="日期" style="white-space:nowrap">'+r[1]+'</td><td data-l="题目">'+r[2]+'</td><td class="n" data-l="D token">'+r[3]+'</td><td class="n" data-l="P token">'+r[4]+'</td><td data-l="结果"'+(r[6]?' class="hit"':'')+'>'+r[5]+'</td></tr>').join('');
+
+const W=[
+['264b','三次值上的近等哥德巴赫','|p−q| 很小这个限制下，每个值都要单独的一段素数，论文里的平均化技巧用不上。GRH 也只能给出「几乎所有」的结果。','公开','≈0'],
+['1b6c','四次及以上多项式的六阶矩','连 x⁴、A 取整个区间这个特例，N^(3+ε) 都还没人证出。要对任意子集 A 成立，就更难了。研究台的父题里有一个依赖 sorry 的循环捷径，不能用。','公开','≈0'],
+['89ad','两个半素数之和的逐点上界','要求每个 n 的误差都在 21% 以内。筛法因为奇偶障碍至少差 2 倍，实际差 4–6 倍；圆法只能管「几乎所有 n」。','公开','<1%'],
+['396e','p₁q₁ + p₂q₂ = n 的计数上界','次弧部分本身就是一个精度约 10% 的 Hardy–Littlewood 上界。','公开','<1%'],
+['62b1','素数指数和的「深尖峰」','需要掌控 q 一直到约 n^0.48 的指数和。这在 GRH 下可以做；GRH 刚有了 Lean 证明，但研究台暂时还不能用它。','GRH 后可能','等研究台']];
+document.getElementById('walls').innerHTML=W.map(w=>'<div class="wall"><h3>'+w[0]+'：'+w[1]+'</h3><p>'+w[2]+'</p><span class="tag'+(w[3]==='公开'?'':' g')+'">'+w[3]+'</span> <span class="meta">希望 '+w[4]+'</span></div>').join('');
+}
+</script>
+</body>
+</html>

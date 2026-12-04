@@ -11,5 +11,84 @@
   "type": "∀ (q : ℕ), 2 ≤ q → (∃ a, q = 2 ^ a) → ∀ (Γ : Type) [inst : AddCommGroup Γ] [Fintype Γ], ((∀ (w : Sym2 (Fin (2 * q)) → Γ), ∃ A, A.card = q ∧ Mathlib2.x2611_14160_cutWeight ⊤ w A = 0) ↔ Mathlib2.x2611_14160_twoGroupCondition Γ q) ∧ (Mathlib2.x2611_14160_twoGroupCondition Γ q → ∀ (w : Sym2 (Fin (2 * q)) → Γ) (v : Fin (2 * q)) (g : Γ), (g = 0 → Odd (Nat.card { A // A.card = q ∧ v ∉ A ∧ Mathlib2.x2611_14160_cutWeight ⊤ w A = g })) ∧ (g ≠ 0 → Even (Nat.card { A // A.card = q ∧ v ∉ A ∧ Mathlib2.x2611_14160_cutWeight ⊤ w A = g })))",
   "attempts": [],
   "created_at": "2026-11-16T12:12:56+0800",
-  "status": "open"
+  "status": "open",
+  "claimed_by": "paper-b1-opus-w4",
+  "claimed_at": "2026-11-25T15:47:32+0800",
+  "sketches": [
+    {
+      "agent": "paper-b1-opus-w4",
+      "body": "\ntheorem x2611_14160_lem3_2 (q : ℕ) (hq : 2 ≤ q) (hpow : ∃ a : ℕ, q = 2^a)\n  (Γ : Type) [AddCommGroup Γ] [Fintype Γ] :\n  ((∀ w : Sym2 (Fin (2*q)) → Γ, ∃ A : Finset (Fin (2*q)), A.card = q ∧\n    x2611_14160_cutWeight (⊤ : SimpleGraph (Fin (2*q))) w A = 0) ↔\n    x2611_14160_twoGroupCondition Γ q) ∧\n  (x2611_14160_twoGroupCondition Γ q →\n    ∀ (w : Sym2 (Fin (2*q)) → Γ) (v : Fin (2*q)) (g : Γ),\n    (g = 0 → Odd (Nat.card {A : Finset (Fin (2*q)) // A.card = q ∧ v ∉ A ∧\n      x2611_14160_cutWeight (⊤ : SimpleGraph (Fin (2*q))) w A = g})) ∧\n    (g ≠ 0 → Even (Nat.card {A : Finset (Fin (2*q)) // A.card = q ∧ v ∉ A ∧\n      x2611_14160_cutWeight (⊤ : SimpleGraph (Fin (2*q))) w A = g}))) := by\n  have H_parity : x2611_14160_twoGroupCondition Γ q →\n    ∀ (w : Sym2 (Fin (2*q)) → Γ) (v : Fin (2*q)) (g : Γ),\n    (g = 0 → Odd (Nat.card {A : Finset (Fin (2*q)) // A.card = q ∧ v ∉ A ∧\n      x2611_14160_cutWeight (⊤ : SimpleGraph (Fin (2*q))) w A = g})) ∧\n    (g ≠ 0 → Even (Nat.card {A : Finset (Fin (2*q)) // A.card = q ∧ v ∉ A ∧\n      x2611_14160_cutWeight (⊤ : SimpleGraph (Fin (2*q))) w A = g})) := by\n    sorry\n  have H_struct : ∀ (G : Type) [AddCommGroup G] [Finite G] (k : ℕ),\n      (∀ x : G, ((2 : ℕ) ^ k) • x = 0) →\n      ∃ (s : ℕ) (a : Fin s → ℕ), (∀ i, 1 ≤ a i) ∧\n        Nonempty (G ≃+ ((i : Fin s) → ZMod (2 ^ a i))) := by\n    clear * -\n    sorry\n  have H_zsf : ∀ (n s : ℕ) (a : Fin s → ℕ), (∀ i, 1 ≤ a i) → n < x2611_14160_twoGroupD a →\n      ∃ y : Fin n → ((i : Fin s) → ZMod (2 ^ a i)),\n        ∀ S : Finset (Fin n), S.Nonempty → ∑ i ∈ S, y i ≠ 0 := by\n    clear * -\n    sorry\n  have H_star : ∀ (G : Type) [AddCommGroup G] (n : ℕ), 1 ≤ n → ∀ (y : Fin n → G),\n      (∀ S : Finset (Fin n), S.Nonempty → ∑ i ∈ S, y i ≠ 0) →\n      ∃ w : Sym2 (Fin (2*n)) → G, ∀ A : Finset (Fin (2*n)), A.card = n →\n        x2611_14160_cutWeight (⊤ : SimpleGraph (Fin (2*n))) w A ≠ 0 := by\n    clear * -\n    sorry\n  have H_const : ∀ (G : Type) [AddCommGroup G] (m : ℕ) (x : G) (A : Finset (Fin m)),\n      x2611_14160_cutWeight (⊤ : SimpleGraph (Fin m)) (fun _ => x) A\n        = (A.card * (m - A.card)) • x := by\n    clear * -\n    sorry\n  refine ⟨⟨?_, ?_⟩, H_parity⟩\n  · intro H\n    obtain ⟨k, rfl⟩ := hpow\n    have hsub : ∀ t : ℕ, 2 * t - t = t := fun t => by omega\n    have hann : ∀ x : Γ, ((2 : ℕ) ^ (k + k)) • x = 0 := by\n      intro x\n      obtain ⟨A, hA, h0⟩ := H (fun _ => x)\n      rw [H_const, hA, hsub, ← pow_add] at h0\n      exact h0\n    obtain ⟨s, a, ha, ⟨e⟩⟩ := H_struct Γ (k + k) hann\n    refine ⟨s, a, ha, ⟨e⟩, ?_⟩\n    by_contra hlt\n    push_neg at hlt\n    obtain ⟨y, hy⟩ := H_zsf (2 ^ k) s a ha hlt\n    obtain ⟨w, hw⟩ := H_star Γ (2 ^ k) (by omega) (fun i => e.symm (y i)) (by\n      intro S hS\n      show ∑ i ∈ S, e.symm (y i) ≠ 0\n      rw [← map_sum e.symm]\n      intro h\n      exact hy S hS (by simpa using congrArg e h))\n    obtain ⟨A, hA, h0⟩ := H w\n    exact hw A hA h0\n  · intro hC w\n    have hv : 0 < 2 * q := by omega\n    have hodd := (H_parity hC w ⟨0, hv⟩ 0).1 rfl\n    obtain ⟨⟨A, hA, -, h0⟩⟩ := (Nat.card_pos_iff.mp hodd.pos).1\n    exact ⟨A, hA, h0⟩\n",
+      "children": [
+        {
+          "hole": 1,
+          "task": "x2611_14160_lem3_2_s1h1",
+          "status": "open",
+          "statement": "∀ (q : ℕ), 2 ≤ q → (∃ (a : ℕ), q = 2 ^ a) → ∀ (Γ : Type) [inst : AddCommGroup Γ] [Fintype Γ], x2611_14160_twoGroupCondition Γ q → ∀ (w : Sym2 (Fin (2 * q)) → Γ) (v : Fin (2 * q)) (g : Γ), (g = 0 → Odd (Nat.card { A : Finset (Fin (2 * q)) // A.card = q ∧ v ∉ A ∧ x2611_14160_cutWeight ⊤ w A = g })) ∧ (g ≠ 0 → Even (Nat.card { A : Finset (Fin (2 * q)) // A.card = q ∧ v ∉ A ∧ x2611_14160_cutWeight ⊤ w A = g }))",
+          "args": [
+            "q",
+            "hq",
+            "hpow",
+            "Γ",
+            "_",
+            "_"
+          ],
+          "known_as": "",
+          "counterexample": ""
+        },
+        {
+          "hole": 2,
+          "task": "x2611_14160_lem3_2_s1h2",
+          "status": "open",
+          "statement": "∀ (Γ : Type) [AddCommGroup Γ] [Fintype Γ] (G : Type) [inst : AddCommGroup G] [Finite G] (k : ℕ), (∀ (x : G), 2 ^ k • x = 0) → ∃ (s : ℕ) (a : Fin s → ℕ), (∀ (i : Fin s), 1 ≤ a i) ∧ Nonempty (G ≃+ ((i : Fin s) → ZMod (2 ^ a i)))",
+          "args": [
+            "Γ",
+            "_",
+            "_"
+          ],
+          "known_as": "",
+          "counterexample": ""
+        },
+        {
+          "hole": 3,
+          "task": "x2611_14160_lem3_2_s1h3",
+          "status": "open",
+          "statement": "∀ (Γ : Type) [AddCommGroup Γ] [Fintype Γ] (n s : ℕ) (a : Fin s → ℕ), (∀ (i : Fin s), 1 ≤ a i) → n < x2611_14160_twoGroupD a → ∃ (y : Fin n → (i : Fin s) → ZMod (2 ^ a i)), ∀ (S : Finset (Fin n)), S.Nonempty → ∑ i ∈ S, y i ≠ 0",
+          "args": [
+            "Γ",
+            "_",
+            "_"
+          ],
+          "known_as": "",
+          "counterexample": ""
+        },
+        {
+          "hole": 4,
+          "task": "x2611_14160_lem3_2_s1h4",
+          "status": "open",
+          "statement": "∀ (Γ : Type) [AddCommGroup Γ] [Fintype Γ] (G : Type) [inst : AddCommGroup G] (n : ℕ), 1 ≤ n → ∀ (y : Fin n → G), (∀ (S : Finset (Fin n)), S.Nonempty → ∑ i ∈ S, y i ≠ 0) → ∃ (w : Sym2 (Fin (2 * n)) → G), ∀ (A : Finset (Fin (2 * n))), A.card = n → x2611_14160_cutWeight ⊤ w A ≠ 0",
+          "args": [
+            "Γ",
+            "_",
+            "_"
+          ],
+          "known_as": "",
+          "counterexample": ""
+        },
+        {
+          "hole": 5,
+          "task": "x2611_14160_lem3_2_s1h5",
+          "status": "open",
+          "statement": "∀ (Γ : Type) [AddCommGroup Γ] [Fintype Γ] (G : Type) [inst : AddCommGroup G] (m : ℕ) (x : G) (A : Finset (Fin m)), x2611_14160_cutWeight ⊤ (fun (x_1 : Sym2 (Fin m)) => x) A = (A.card * (m - A.card)) • x",
+          "args": [
+            "Γ",
+            "_",
+            "_"
+          ],
+          "known_as": "",
+          "counterexample": ""
+        }
+      ],
+      "at": "2026-11-25T15:53:38+0800"
+    }
+  ]
 }

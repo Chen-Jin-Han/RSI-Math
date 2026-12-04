@@ -1,0 +1,16 @@
+{
+  "name": "x2606_19046_isFDiag",
+  "statement": "def x2606_19046_isFDiag {n1 n2 n3 : ℕ} (L : Matrix (Fin n3) (Fin n3) ℂ)\n    (S : Fin n1 → Fin n2 → Fin n3 → ℂ) : Prop :=\n  ∀ (i : Fin n3) (a : Fin n1) (b : Fin n2), a.val ≠ b.val → x2606_19046_transSlice L S i a b = 0",
+  "informal": "",
+  "origin": "definition",
+  "source": "",
+  "original": "",
+  "hash": null,
+  "tier": "definition",
+  "attempts": [],
+  "created_at": "2026-11-26T09:41:33+0800",
+  "status": "defined",
+  "closed_by": "zhao-pilot-opus-med-w1",
+  "finished_at": "2026-11-26T09:41:42+0800",
+  "type": "{n1 n2 n3 : ℕ} → Matrix (Fin n3) (Fin n3) ℂ → (Fin n1 → Fin n2 → Fin n3 → ℂ) → Prop"
+}

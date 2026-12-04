@@ -1,0 +1,2 @@
+{"problem": "L_goldbach_cut_df4e796daa96bd89ccf0be38", "run": "gbn-D", "agent": "scheduler", "blind": false, "solved": false, "reason": "提交格式不合规：the proof file exceeds 2097152 bytes (2 MiB).", "refuted": false, "at": "2026-12-01T13:55:16+0800"}
+{"problem": "L_goldbach_cut_df4e796daa96bd89ccf0be38", "run": "gbn-D", "agent": "scheduler", "blind": false, "solved": false, "reason": "提交格式不合规：the proof file exceeds 2097152 bytes (2 MiB).", "refuted": false, "at": "2026-12-01T15:55:18+0800"}

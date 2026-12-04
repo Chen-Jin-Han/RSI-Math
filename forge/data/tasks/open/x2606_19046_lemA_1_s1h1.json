@@ -1,0 +1,35 @@
+{
+  "name": "x2606_19046_lemA_1_s1h1",
+  "statement": ": ∀ (n1 n2 n3 : ℕ) (L : Matrix (Fin n3) (Fin n3) ℂ) (ℓ : ℝ) (X : Fin n1 → Fin n2 → Fin n3 → ℝ) (r k m n r : ℕ) (A B : Matrix (Fin m) (Fin n) ℂ), r ≤ min m n → (∀ (j : ℕ), r ≤ j → x2606_19046_matSV A j = 0) → ∑ j ∈ Finset.range (min m n), x2606_19046_matSV A j + ∑ j ∈ Finset.Ico r (min m n), x2606_19046_matSV B j - ∑ j ∈ Finset.range r, x2606_19046_matSV B j ≤ ∑ j ∈ Finset.range (min m n), x2606_19046_matSV (A + B) j",
+  "closed": "∀ (n1 n2 n3 : ℕ) (L : Matrix (Fin n3) (Fin n3) ℂ) (ℓ : ℝ) (X : Fin n1 → Fin n2 → Fin n3 → ℝ) (r k m n r : ℕ) (A B : Matrix (Fin m) (Fin n) ℂ), r ≤ min m n → (∀ (j : ℕ), r ≤ j → x2606_19046_matSV A j = 0) → ∑ j ∈ Finset.range (min m n), x2606_19046_matSV A j + ∑ j ∈ Finset.Ico r (min m n), x2606_19046_matSV B j - ∑ j ∈ Finset.range r, x2606_19046_matSV B j ≤ ∑ j ∈ Finset.range (min m n), x2606_19046_matSV (A + B) j",
+  "informal": "x2606_19046_lemA_1 的证明骨架中第 1 个空洞",
+  "origin": "decomposition",
+  "source": "x2606_19046_lemA_1",
+  "original": "",
+  "proposed_by": "zhao-pilot-prove-opus-med-w2",
+  "hash": "419612986",
+  "type": "∀ (n1 n2 n3 : ℕ) (L : Matrix (Fin n3) (Fin n3) ℂ) (ℓ : ℝ) (X : Fin n1 → Fin n2 → Fin n3 → ℝ) (r k m n r : ℕ) (A B : Matrix (Fin m) (Fin n) ℂ), r ≤ min m n → (∀ (j : ℕ), r ≤ j → Mathlib2.x2606_19046_matSV A j = 0) → ∑ j ∈ Finset.range (min m n), Mathlib2.x2606_19046_matSV A j + ∑ j ∈ Finset.Ico r (min m n), Mathlib2.x2606_19046_matSV B j - ∑ j ∈ Finset.range r, Mathlib2.x2606_19046_matSV B j ≤ ∑ j ∈ Finset.range (min m n), Mathlib2.x2606_19046_matSV (A + B) j",
+  "attempts": [],
+  "created_at": "2026-11-26T10:00:38+0800",
+  "status": "open",
+  "claimed_by": "zhao-pilot-prove2-opus-med-w1",
+  "claimed_at": "2026-11-26T10:39:05+0800",
+  "sketches": [
+    {
+      "agent": "zhao-pilot-prove2-opus-med-w1",
+      "body": "theorem x2606_19046_lemA_1_s1h1 : ∀ (n1 n2 n3 : ℕ) (L : Matrix (Fin n3) (Fin n3) ℂ) (ℓ : ℝ) (X : Fin n1 → Fin n2 → Fin n3 → ℝ) (r k m n r : ℕ) (A B : Matrix (Fin m) (Fin n) ℂ), r ≤ min m n → (∀ (j : ℕ), r ≤ j → x2606_19046_matSV A j = 0) → ∑ j ∈ Finset.range (min m n), x2606_19046_matSV A j + ∑ j ∈ Finset.Ico r (min m n), x2606_19046_matSV B j - ∑ j ∈ Finset.range r, x2606_19046_matSV B j ≤ ∑ j ∈ Finset.range (min m n), x2606_19046_matSV (A + B) j := by\n  have key : ∀ (p q : ℕ) (P Q : Matrix (Fin p) (Fin q) ℂ),\n      ∑ j ∈ Finset.range (min p q), |x2606_19046_matSV P j - x2606_19046_matSV Q j|\n        ≤ ∑ j ∈ Finset.range (min p q), x2606_19046_matSV (P + Q) j := by\n    sorry\n  intro n1 n2 n3 L ℓ X r' k m n r A B hr hA\n  refine le_trans ?_ (key m n A B)\n  rw [← Finset.sum_range_add_sum_Ico _ hr, ← Finset.sum_range_add_sum_Ico _ hr]\n  have h1 : ∑ j ∈ Finset.range r, (x2606_19046_matSV A j - x2606_19046_matSV B j)\n      ≤ ∑ j ∈ Finset.range r, |x2606_19046_matSV A j - x2606_19046_matSV B j| :=\n    Finset.sum_le_sum fun j _ => le_abs_self _\n  have h2 : ∑ j ∈ Finset.Ico r (min m n), (x2606_19046_matSV A j + x2606_19046_matSV B j)\n      ≤ ∑ j ∈ Finset.Ico r (min m n), |x2606_19046_matSV A j - x2606_19046_matSV B j| := by\n    refine Finset.sum_le_sum fun j hj => ?_\n    have := hA j (Finset.mem_Ico.mp hj).1\n    rw [this]; simpa using le_abs_self (x2606_19046_matSV B j)\n  rw [Finset.sum_sub_distrib] at h1\n  rw [Finset.sum_add_distrib] at h2\n  linarith\n",
+      "children": [
+        {
+          "hole": 1,
+          "task": "x2606_19046_lemA_1_s1h1_s1h1",
+          "status": "open",
+          "statement": "∀ (p q : ℕ) (P Q : Matrix (Fin p) (Fin q) ℂ), ∑ j ∈ Finset.range (min p q), |x2606_19046_matSV P j - x2606_19046_matSV Q j| ≤ ∑ j ∈ Finset.range (min p q), x2606_19046_matSV (P + Q) j",
+          "args": [],
+          "known_as": "",
+          "counterexample": ""
+        }
+      ],
+      "at": "2026-11-26T10:40:25+0800"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "x1909_06982_TNN",
+  "statement": "/-- Tensor nuclear norm (Def. II.10, eq. (7)): `‖A‖_TNN = ‖Ā‖_*` where\n`Ā = blockdiag(Â)` is the block-diagonal matrix of the Fourier-domain frontal slices (Def. II.9). -/\nnoncomputable def x1909_06982_TNN {n1 n2 n3 : ℕ} (A : Fin n1 → Fin n2 → Fin n3 → ℝ) : ℝ :=\n  x1909_06982_nuclearNorm\n    (Matrix.blockDiagonal (fun k : Fin n3 => (fun i j => x1909_06982_fourierTensor A i j k :\n      Matrix (Fin n1) (Fin n2) ℂ)))",
+  "informal": "",
+  "origin": "definition",
+  "source": "",
+  "original": "",
+  "hash": null,
+  "tier": "definition",
+  "attempts": [],
+  "created_at": "2026-11-26T11:44:24+0800",
+  "status": "defined",
+  "closed_by": "framelet-audit-opus-med-w1",
+  "finished_at": "2026-11-26T11:44:31+0800",
+  "type": "{n1 n2 n3 : ℕ} → (Fin n1 → Fin n2 → Fin n3 → ℝ) → ℝ"
+}

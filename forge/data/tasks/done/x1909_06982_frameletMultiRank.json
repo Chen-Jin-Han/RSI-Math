@@ -1,0 +1,16 @@
+{
+  "name": "x1909_06982_frameletMultiRank",
+  "statement": "/-- Framelet based multi-rank (Def. III.1): `r_w(k) = rank(X_W(:,:,k))`, `X_W = X ×₃ W`. -/\nnoncomputable def x1909_06982_frameletMultiRank {n1 n2 n3 N : ℕ} (W : Matrix (Fin N) (Fin n3) ℝ)\n    (X : Fin n1 → Fin n2 → Fin n3 → ℝ) : Fin N → ℕ :=\n  fun k => Matrix.rank (fun i j => x1909_06982_mode3Prod X W i j k : Matrix (Fin n1) (Fin n2) ℝ)",
+  "informal": "",
+  "origin": "definition",
+  "source": "",
+  "original": "",
+  "hash": null,
+  "tier": "definition",
+  "attempts": [],
+  "created_at": "2026-11-26T11:44:44+0800",
+  "status": "defined",
+  "closed_by": "framelet-audit-opus-med-w1",
+  "finished_at": "2026-11-26T11:44:51+0800",
+  "type": "{n1 n2 n3 N : ℕ} → Matrix (Fin N) (Fin n3) ℝ → (Fin n1 → Fin n2 → Fin n3 → ℝ) → Fin N → ℕ"
+}

@@ -1,0 +1,19 @@
+{
+  "name": "x1909_06982_ftnn_convex_envelope",
+  "statement": "(n1 n2 n3 w : ℕ) (W : Matrix (Fin (w * n3)) (Fin n3) ℝ) (hW : W.transpose * W = 1) : ConvexOn ℝ Set.univ (fun X : Fin n1 → Fin n2 → Fin n3 → ℝ => x1909_06982_FTNN W X) ∧ (∀ X : Fin n1 → Fin n2 → Fin n3 → ℝ, x1909_06982_FTNN W X ≤ ∑ k, (x1909_06982_frameletMultiRank W X k : ℝ)) ∧ ∀ g : (Fin n1 → Fin n2 → Fin n3 → ℝ) → ℝ, ConvexOn ℝ Set.univ g → (∀ X, g X ≤ ∑ k, (x1909_06982_frameletMultiRank W X k : ℝ)) → ∀ X, g X ≤ x1909_06982_FTNN W X",
+  "closed": "∀ (n1 n2 n3 w : ℕ) (W : Matrix (Fin (w * n3)) (Fin n3) ℝ) (hW : W.transpose * W = 1), ConvexOn ℝ Set.univ (fun X : Fin n1 → Fin n2 → Fin n3 → ℝ => x1909_06982_FTNN W X) ∧ (∀ X : Fin n1 → Fin n2 → Fin n3 → ℝ, x1909_06982_FTNN W X ≤ ∑ k, (x1909_06982_frameletMultiRank W X k : ℝ)) ∧ ∀ g : (Fin n1 → Fin n2 → Fin n3 → ℝ) → ℝ, ConvexOn ℝ Set.univ g → (∀ X, g X ≤ ∑ k, (x1909_06982_frameletMultiRank W X k : ℝ)) → ∀ X, g X ≤ x1909_06982_FTNN W X",
+  "informal": "Sec. III-B claim (convex envelope)",
+  "origin": "paper",
+  "source": "https://arxiv.org/abs/1909.06982",
+  "original": "It is not difficult to obtain that the F-TNN is a convex envelope of the $\\ell_{1}$ norm of the framelet based multi-rank.",
+  "proposed_by": "framelet-audit-opus-med",
+  "hash": "797679934",
+  "type": "∀ (n1 n2 n3 w : ℕ) (W : Matrix (Fin (w * n3)) (Fin n3) ℝ), W.transpose * W = 1 → (ConvexOn ℝ Set.univ fun X => Mathlib2.x1909_06982_FTNN W X) ∧ (∀ (X : Fin n1 → Fin n2 → Fin n3 → ℝ), Mathlib2.x1909_06982_FTNN W X ≤ ∑ k, ↑(Mathlib2.x1909_06982_frameletMultiRank W X k)) ∧ ∀ (g : (Fin n1 → Fin n2 → Fin n3 → ℝ) → ℝ), ConvexOn ℝ Set.univ g → (∀ (X : Fin n1 → Fin n2 → Fin n3 → ℝ), g X ≤ ∑ k, ↑(Mathlib2.x1909_06982_frameletMultiRank W X k)) → ∀ (X : Fin n1 → Fin n2 → Fin n3 → ℝ), g X ≤ Mathlib2.x1909_06982_FTNN W X",
+  "attempts": [],
+  "created_at": "2026-11-26T11:56:01+0800",
+  "status": "disproved",
+  "claimed_by": "framelet-prove1-opus-med-w0",
+  "claimed_at": "2026-11-26T12:05:50+0800",
+  "closed_by": "framelet-prove1-opus-med-w0",
+  "finished_at": "2026-11-26T12:08:01+0800"
+}

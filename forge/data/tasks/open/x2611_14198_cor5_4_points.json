@@ -9,7 +9,15 @@
   "proposed_by": "audit-b1-resume",
   "hash": "2927668944",
   "type": "∀ (ℓ p n : ℕ) [Fact (Nat.Prime ℓ)] [inst : Fact (Nat.Prime p)], ℓ % 4 = 1 → p % 4 = 1 → ℓ ≠ p → 1 ≤ n → IsPrimitiveRoot (↑p) (ℓ ^ n).totient → ∀ (r : ℕ), 1 ≤ r → ↑(Mathlib2.x2611_14198_point_count (ℓ ^ n) p r) = ↑p ^ r + 1 - ∑ j ∈ Finset.Icc 1 n with ℓ ^ (j - 1) * (ℓ - 1) ∣ r, ↑(ℓ ^ (j - 1) * (ℓ - 1)) * (-1) ^ (r / (ℓ ^ (j - 1) * (ℓ - 1))) * ↑p ^ (r / 2)",
-  "attempts": [],
+  "attempts": [
+    {
+      "agent": "paper-b1-opus-w0",
+      "note": "run stopped by operator to save tokens",
+      "at": "2026-11-25T15:54:53+0800"
+    }
+  ],
   "created_at": "2026-11-16T12:19:16+0800",
-  "status": "open"
+  "status": "open",
+  "claimed_by": "paper-b1-opus-w0",
+  "claimed_at": "2026-11-25T15:52:37+0800"
 }

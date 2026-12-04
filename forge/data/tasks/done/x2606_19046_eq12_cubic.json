@@ -1,0 +1,19 @@
+{
+  "name": "x2606_19046_eq12_cubic",
+  "statement": "(k : ℕ) (hk : 1 ≤ k) (lam Sig : ℝ) (hlam : 0 < lam) (hSig : 0 ≤ Sig) : (∃! S : ℝ, 0 < S ∧ S ^ 3 - Sig * S ^ 2 - k * lam = 0) ∧ (∀ q Δ S : ℝ, q = -(k * lam) - 2 * Sig ^ 3 / 27 → Δ = (k : ℝ) ^ 2 * lam ^ 2 / 4 + k * lam * Sig ^ 3 / 27 → S = Sig / 3 + x2606_19046_cbrt (-q / 2 + Real.sqrt Δ) + x2606_19046_cbrt (-q / 2 - Real.sqrt Δ) → 0 < S ∧ S ^ 3 - Sig * S ^ 2 - k * lam = 0)",
+  "closed": "∀ (k : ℕ) (hk : 1 ≤ k) (lam Sig : ℝ) (hlam : 0 < lam) (hSig : 0 ≤ Sig), (∃! S : ℝ, 0 < S ∧ S ^ 3 - Sig * S ^ 2 - k * lam = 0) ∧ (∀ q Δ S : ℝ, q = -(k * lam) - 2 * Sig ^ 3 / 27 → Δ = (k : ℝ) ^ 2 * lam ^ 2 / 4 + k * lam * Sig ^ 3 / 27 → S = Sig / 3 + x2606_19046_cbrt (-q / 2 + Real.sqrt Δ) + x2606_19046_cbrt (-q / 2 - Real.sqrt Δ) → 0 < S ∧ S ^ 3 - Sig * S ^ 2 - k * lam = 0)",
+  "informal": "Section V-A, case (I), Eq. (12)",
+  "origin": "paper",
+  "source": "https://arxiv.org/abs/2606.19046",
+  "original": "Then $S_{k}$ satisfies the cubic equation: $S_{k}^{3}-\\Sigma_{k}S_{k}^{2}-k\\lambda=0,$ This equation admits a unique positive real root, which can be obtained using Cardano’s formula: $S_{k}=\\frac{\\Sigma_{k}}{3}+\\sqrt[3]{-\\frac{q}{2}+\\sqrt{\\Delta}}+\\sqrt[3]{-\\frac{q}{2}-\\sqrt{\\Delta}},$ where $q=-k\\lambda-\\frac{2\\Sigma_{k}^{3}}{27},\\quad\\Delta=\\frac{k^{2}\\lambda^{2}}{4}+\\frac{k\\lambda\\Sigma_{k}^{3}}{27}.$",
+  "proposed_by": "zhao-pilot-opus-med",
+  "hash": "1631376308",
+  "type": "∀ (k : ℕ), 1 ≤ k → ∀ (lam Sig : ℝ), 0 < lam → 0 ≤ Sig → (∃! S, 0 < S ∧ S ^ 3 - Sig * S ^ 2 - ↑k * lam = 0) ∧ ∀ (q Δ S : ℝ), q = -(↑k * lam) - 2 * Sig ^ 3 / 27 → Δ = ↑k ^ 2 * lam ^ 2 / 4 + ↑k * lam * Sig ^ 3 / 27 → S = Sig / 3 + Mathlib2.x2606_19046_cbrt (-q / 2 + √Δ) + Mathlib2.x2606_19046_cbrt (-q / 2 - √Δ) → 0 < S ∧ S ^ 3 - Sig * S ^ 2 - ↑k * lam = 0",
+  "attempts": [],
+  "created_at": "2026-11-26T09:53:55+0800",
+  "status": "proved",
+  "claimed_by": "zhao-pilot-prove2-opus-med-w2",
+  "claimed_at": "2026-11-26T10:39:05+0800",
+  "closed_by": "zhao-pilot-prove2-opus-med-w2",
+  "finished_at": "2026-11-26T10:41:17+0800"
+}

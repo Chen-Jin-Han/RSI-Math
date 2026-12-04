@@ -1,0 +1,15 @@
+{
+  "name": "x1909_06982_thm2_1_tsvd_s1h5_s1h2",
+  "statement": ": ∀ (n1 n2 n3 : ℕ) (A : Fin n1 → Fin n2 → Fin n3 → ℝ), ∃ (Uf : Fin n3 → Matrix (Fin n1) (Fin n1) ℂ) (Sf : Fin n3 → Matrix (Fin n1) (Fin n2) ℂ) (Vf : Fin n3 → Matrix (Fin n2) (Fin n2) ℂ), (∀ (k k' : Fin n3), ((↑k : ℕ) + (↑k' : ℕ)) % n3 = 0 → Uf k' = (Uf k).map (⇑(starRingEnd ℂ) : ℂ → ℂ)) ∧ (∀ (k k' : Fin n3), ((↑k : ℕ) + (↑k' : ℕ)) % n3 = 0 → Sf k' = (Sf k).map (⇑(starRingEnd ℂ) : ℂ → ℂ)) ∧ (∀ (k k' : Fin n3), ((↑k : ℕ) + (↑k' : ℕ)) % n3 = 0 → Vf k' = (Vf k).map (⇑(starRingEnd ℂ) : ℂ → ℂ)) ∧ (∀ (k : Fin n3) (i : Fin n1) (j : Fin n2), (↑i : ℕ) ≠ (↑j : ℕ) → Sf k i j = 0) ∧ ∀ (k : Fin n3), (Uf k).conjTranspose * Uf k = 1 ∧ Uf k * (Uf k).conjTranspose = 1 ∧ (Vf k).conjTranspose * Vf k = 1 ∧ Vf k * (Vf k).conjTranspose = 1 ∧ ((Matrix.of : (Fin n1 → Fin n2 → ℂ) → Matrix (Fin n1) (Fin n2) ℂ) fun (i : Fin n1) (j : Fin n2) => x1909_06982_fourierTensor A i j k) = Uf k * Sf k * (Vf k).conjTranspose",
+  "closed": "∀ (n1 n2 n3 : ℕ) (A : Fin n1 → Fin n2 → Fin n3 → ℝ), ∃ (Uf : Fin n3 → Matrix (Fin n1) (Fin n1) ℂ) (Sf : Fin n3 → Matrix (Fin n1) (Fin n2) ℂ) (Vf : Fin n3 → Matrix (Fin n2) (Fin n2) ℂ), (∀ (k k' : Fin n3), ((↑k : ℕ) + (↑k' : ℕ)) % n3 = 0 → Uf k' = (Uf k).map (⇑(starRingEnd ℂ) : ℂ → ℂ)) ∧ (∀ (k k' : Fin n3), ((↑k : ℕ) + (↑k' : ℕ)) % n3 = 0 → Sf k' = (Sf k).map (⇑(starRingEnd ℂ) : ℂ → ℂ)) ∧ (∀ (k k' : Fin n3), ((↑k : ℕ) + (↑k' : ℕ)) % n3 = 0 → Vf k' = (Vf k).map (⇑(starRingEnd ℂ) : ℂ → ℂ)) ∧ (∀ (k : Fin n3) (i : Fin n1) (j : Fin n2), (↑i : ℕ) ≠ (↑j : ℕ) → Sf k i j = 0) ∧ ∀ (k : Fin n3), (Uf k).conjTranspose * Uf k = 1 ∧ Uf k * (Uf k).conjTranspose = 1 ∧ (Vf k).conjTranspose * Vf k = 1 ∧ Vf k * (Vf k).conjTranspose = 1 ∧ ((Matrix.of : (Fin n1 → Fin n2 → ℂ) → Matrix (Fin n1) (Fin n2) ℂ) fun (i : Fin n1) (j : Fin n2) => x1909_06982_fourierTensor A i j k) = Uf k * Sf k * (Vf k).conjTranspose",
+  "informal": "x1909_06982_thm2_1_tsvd_s1h5 的证明骨架中第 2 个空洞",
+  "origin": "decomposition",
+  "source": "x1909_06982_thm2_1_tsvd_s1h5",
+  "original": "",
+  "proposed_by": "framelet-prove2-opus-med-w2",
+  "hash": "3579134363",
+  "type": "∀ (n1 n2 n3 : ℕ) (A : Fin n1 → Fin n2 → Fin n3 → ℝ), ∃ Uf Sf Vf, (∀ (k k' : Fin n3), (↑k + ↑k') % n3 = 0 → Uf k' = (Uf k).map ⇑(starRingEnd ℂ)) ∧ (∀ (k k' : Fin n3), (↑k + ↑k') % n3 = 0 → Sf k' = (Sf k).map ⇑(starRingEnd ℂ)) ∧ (∀ (k k' : Fin n3), (↑k + ↑k') % n3 = 0 → Vf k' = (Vf k).map ⇑(starRingEnd ℂ)) ∧ (∀ (k : Fin n3) (i : Fin n1) (j : Fin n2), ↑i ≠ ↑j → Sf k i j = 0) ∧ ∀ (k : Fin n3), (Uf k).conjTranspose * Uf k = 1 ∧ Uf k * (Uf k).conjTranspose = 1 ∧ (Vf k).conjTranspose * Vf k = 1 ∧ Vf k * (Vf k).conjTranspose = 1 ∧ (Matrix.of fun i j => Mathlib2.x1909_06982_fourierTensor A i j k) = Uf k * Sf k * (Vf k).conjTranspose",
+  "attempts": [],
+  "created_at": "2026-11-26T12:17:26+0800",
+  "status": "open"
+}

@@ -1,0 +1,16 @@
+{
+  "name": "x2606_19046_toC",
+  "statement": "def x2606_19046_toC {n1 n2 n3 : ℕ} (A : Fin n1 → Fin n2 → Fin n3 → ℝ) :\n    Fin n1 → Fin n2 → Fin n3 → ℂ :=\n  fun a b c => (A a b c : ℂ)",
+  "informal": "",
+  "origin": "definition",
+  "source": "",
+  "original": "",
+  "hash": null,
+  "tier": "definition",
+  "attempts": [],
+  "created_at": "2026-11-26T09:39:32+0800",
+  "status": "defined",
+  "closed_by": "zhao-pilot-opus-med-w1",
+  "finished_at": "2026-11-26T09:39:39+0800",
+  "type": "{n1 n2 n3 : ℕ} → (Fin n1 → Fin n2 → Fin n3 → ℝ) → Fin n1 → Fin n2 → Fin n3 → ℂ"
+}

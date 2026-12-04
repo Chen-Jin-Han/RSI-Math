@@ -1,0 +1,15 @@
+{
+  "name": "x2611_14160_lem2_1_i_s1h1",
+  "statement": ": ∀ (V : Type) [inst : Fintype V] (G : SimpleGraph V) (A B : Set V), G.IsBipartiteWith A B → ∃ (N : ℕ), x2611_14160_zeroSumForces G (Nat.card (↑G.edgeSet : Type)) N",
+  "closed": "∀ (V : Type) [inst : Fintype V] (G : SimpleGraph V) (A B : Set V), G.IsBipartiteWith A B → ∃ (N : ℕ), x2611_14160_zeroSumForces G (Nat.card (↑G.edgeSet : Type)) N",
+  "informal": "x2611_14160_lem2_1_i 的证明骨架中第 1 个空洞",
+  "origin": "decomposition",
+  "source": "x2611_14160_lem2_1_i",
+  "original": "",
+  "proposed_by": "paper-b1-opus-w0",
+  "hash": "3067374102",
+  "type": "∀ (V : Type) [inst : Fintype V] (G : SimpleGraph V) (A B : Set V), G.IsBipartiteWith A B → ∃ N, Mathlib2.x2611_14160_zeroSumForces G (Nat.card ↑G.edgeSet) N",
+  "attempts": [],
+  "created_at": "2026-11-25T15:50:40+0800",
+  "status": "open"
+}

@@ -1,0 +1,15 @@
+{
+  "name": "x1909_06982_thm2_1_tsvd_s1h5_s1h1",
+  "statement": ": ∀ (n3 : ℕ) {a b : ℕ} (F : Fin n3 → Matrix (Fin a) (Fin b) ℂ), (∀ (k k' : Fin n3), ((↑k : ℕ) + (↑k' : ℕ)) % n3 = 0 → F k' = (F k).map (⇑(starRingEnd ℂ) : ℂ → ℂ)) → ∃ (X : Fin a → Fin b → Fin n3 → ℝ), ∀ (i : Fin a) (j : Fin b) (k : Fin n3), x1909_06982_fourierTensor X i j k = F k i j",
+  "closed": "∀ (n3 : ℕ) {a b : ℕ} (F : Fin n3 → Matrix (Fin a) (Fin b) ℂ), (∀ (k k' : Fin n3), ((↑k : ℕ) + (↑k' : ℕ)) % n3 = 0 → F k' = (F k).map (⇑(starRingEnd ℂ) : ℂ → ℂ)) → ∃ (X : Fin a → Fin b → Fin n3 → ℝ), ∀ (i : Fin a) (j : Fin b) (k : Fin n3), x1909_06982_fourierTensor X i j k = F k i j",
+  "informal": "x1909_06982_thm2_1_tsvd_s1h5 的证明骨架中第 1 个空洞",
+  "origin": "decomposition",
+  "source": "x1909_06982_thm2_1_tsvd_s1h5",
+  "original": "",
+  "proposed_by": "framelet-prove2-opus-med-w2",
+  "hash": "484401100",
+  "type": "∀ (n3 : ℕ) {a b : ℕ} (F : Fin n3 → Matrix (Fin a) (Fin b) ℂ), (∀ (k k' : Fin n3), (↑k + ↑k') % n3 = 0 → F k' = (F k).map ⇑(starRingEnd ℂ)) → ∃ X, ∀ (i : Fin a) (j : Fin b) (k : Fin n3), Mathlib2.x1909_06982_fourierTensor X i j k = F k i j",
+  "attempts": [],
+  "created_at": "2026-11-26T12:17:10+0800",
+  "status": "open"
+}

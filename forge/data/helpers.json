@@ -4228,5 +4228,280 @@
   "owner": "x2611_16899_thm1_eq2_s1h1_s1h2",
   "type": "∀ {R : Type u_1} [inst : CommRing R] (x y t : R) (N : ℕ), (y - t * x) * ∑ k ∈ Finset.range (N + 1), t ^ k * x ^ k * y ^ (N - k) = y ^ (N + 1) - t ^ (N + 1) * x ^ (N + 1)",
   "hash": "478484904"
+ },
+ "x2611_16899_thm1_eq2_s1h1_aux1": {
+  "owner": "x2611_16899_thm1_eq2_s1h1",
+  "type": "∀ (n : ℕ) (b : Fin n → ℕ) (i j : Fin n), i < j → b i < b j → ∑ k, ↑k * (b ∘ ⇑(Equiv.swap i j)) k < ∑ k, ↑k * b k",
+  "hash": "3605621173"
+ },
+ "x2611_16899_thm1_eq2_s1h1_aux2": {
+  "owner": "x2611_16899_thm1_eq2_s1h1",
+  "type": "∀ (n : ℕ) (Q : (Fin n → ℕ) → Prop), (∀ (b : Fin n → ℕ), Antitone b → Q b) → (∀ (b : Fin n → ℕ) (i j : Fin n), ↑j = ↑i + 1 → b i < b j → Q (b ∘ ⇑(Equiv.swap i j)) → Q b) → ∀ (b : Fin n → ℕ), Q b",
+  "hash": "2342171892"
+ },
+ "x2611_16899_thm1_eq2_s1h1_aux3": {
+  "owner": "x2611_16899_thm1_eq2_s1h1",
+  "type": "∀ {σ : Type u_1} {R : Type u_2} [inst : DecidableEq σ] [inst_1 : CommRing R] [IsDomain R] (τ : R) (i j : σ), i ≠ j → ∀ (f g : MvPolynomial σ R), (MvPolynomial.X i - MvPolynomial.X j) * g = MvPolynomial.C (1 - τ) * MvPolynomial.X j * (f - (MvPolynomial.rename ⇑(Equiv.swap i j)) f) + MvPolynomial.C τ * (MvPolynomial.X i - MvPolynomial.X j) * (MvPolynomial.rename ⇑(Equiv.swap i j)) f → g.totalDegree ≤ f.totalDegree",
+  "hash": "1799546439"
+ },
+ "x2611_16899_thm1_eq2_s1h1_aux4": {
+  "owner": "x2611_16899_thm1_eq2_s1h1",
+  "type": "∀ (n : ℕ) (τ : RatFunc ℚ) (A : (Fin n → ℕ) → MvPolynomial (Fin n) (RatFunc ℚ)), Mathlib2.x2611_16899_atom_family n τ A → ∀ (b : Fin n → ℕ), (A b).totalDegree ≤ ∑ i, b i",
+  "hash": "3972076163"
+ },
+ "x2611_16899_thm1_eq2_s1h1_aux5": {
+  "owner": "x2611_16899_thm1_eq2_s1h1",
+  "type": "∀ (n : ℕ) (b : Fin (n + 1) → ℕ), Antitone b → ∑ i, b i = n + 1 → (b ≠ fun x => 1) → 1 < b 0",
+  "hash": "1732680028"
+ },
+ "x2611_16899_thm1_eq2_s1h1_aux6": {
+  "owner": "x2611_16899_thm1_eq2_s1h1",
+  "type": "∀ {σ : Type u_1} {R : Type u_2} [inst : Fintype σ] [inst_1 : CommSemiring R] (b : σ → ℕ) (m : σ →₀ ℕ) (P : MvPolynomial σ R), ¬Finsupp.equivFunOnFinite.symm b ≤ m → MvPolynomial.coeff m ((∏ i, MvPolynomial.X i ^ b i) * P) = 0",
+  "hash": "3834458623"
+ },
+ "x2606_19046_prop4_2_aux1": {
+  "owner": "x2606_19046_prop4_2",
+  "type": "∀ {n1 n2 n3 : ℕ} (L : Matrix (Fin n3) (Fin n3) ℂ), L * L⁻¹ = 1 → ∀ (f : Fin n3 → Matrix (Fin n1) (Fin n2) ℂ) (i : Fin n3), Mathlib2.x2606_19046_transSlice L (fun a b c => ∑ i', L⁻¹ c i' * f i' a b) i = f i",
+  "hash": "486911331"
+ },
+ "x2606_19046_prop4_2_aux2": {
+  "owner": "x2606_19046_prop4_2",
+  "type": "∀ {m n m' : ℕ} (M : Matrix (Fin m) (Fin n) ℂ) (N : Matrix (Fin m') (Fin n) ℂ), (M.conjTranspose * M).charpoly = (N.conjTranspose * N).charpoly → ∀ (j : ℕ), Mathlib2.x2606_19046_matSV M j = Mathlib2.x2606_19046_matSV N j",
+  "hash": "3697547655"
+ },
+ "x2606_19046_prop4_2_aux3": {
+  "owner": "x2606_19046_prop4_2",
+  "type": "∀ {m n : ℕ} (U : Matrix (Fin m) (Fin m) ℂ) (M : Matrix (Fin m) (Fin n) ℂ), U.conjTranspose * U = 1 → ∀ (j : ℕ), Mathlib2.x2606_19046_matSV (U * M) j = Mathlib2.x2606_19046_matSV M j",
+  "hash": "2680356974"
+ },
+ "x2606_19046_prop4_2_aux4": {
+  "owner": "x2606_19046_prop4_2",
+  "type": "∀ {m n : ℕ} (V : Matrix (Fin n) (Fin n) ℂ) (M : Matrix (Fin m) (Fin n) ℂ), V.conjTranspose * V = 1 → ∀ (j : ℕ), Mathlib2.x2606_19046_matSV (M * V.conjTranspose) j = Mathlib2.x2606_19046_matSV M j",
+  "hash": "1581922461"
+ },
+ "x2606_19046_prop4_2_aux5": {
+  "owner": "x2606_19046_prop4_2",
+  "type": "∀ {n1 n2 n1' n2' n3 : ℕ} (L : Matrix (Fin n3) (Fin n3) ℂ) (ℓ p : ℝ) (k : ℕ) (A : Fin n1 → Fin n2 → Fin n3 → ℂ) (B : Fin n1' → Fin n2' → Fin n3 → ℂ), min n1 n2 = min n1' n2' → (∀ (i : Fin n3) (j : ℕ), Mathlib2.x2606_19046_matSV (Mathlib2.x2606_19046_transSlice L A i) j = Mathlib2.x2606_19046_matSV (Mathlib2.x2606_19046_transSlice L B i) j) → Mathlib2.x2606_19046_tnpk L ℓ p k A = Mathlib2.x2606_19046_tnpk L ℓ p k B",
+  "hash": "2809719178"
+ },
+ "x2606_19046_property4_1_iii_aux1": {
+  "owner": "x2606_19046_property4_1_iii_disproof",
+  "type": "∀ (M : Matrix (Fin 1) (Fin 1) ℂ) (hM : M.IsHermitian) (h : 0 < Fintype.card (Fin 1)), ↑(hM.eigenvalues₀ ⟨0, h⟩) = M 0 0",
+  "hash": "196632072"
+ },
+ "x2606_19046_lem4_1_aux1": {
+  "owner": "x2606_19046_lem4_1",
+  "type": "∀ {n1 n2 n3 : ℕ} (L : Matrix (Fin n3) (Fin n3) ℂ) (ℓ : ℝ), 0 < ℓ → ∀ (A : Fin n1 → Fin n2 → Fin n3 → ℂ) (j : ℕ), 0 ≤ Mathlib2.x2606_19046_tsv L ℓ A j",
+  "hash": "1038839420"
+ },
+ "x2606_19046_prop4_1_aux1": {
+  "owner": "x2606_19046_prop4_1",
+  "type": "∀ {n : ℕ} (f g : Fin n → ℝ), Antitone f → Antitone g → Multiset.map f Finset.univ.val = Multiset.map g Finset.univ.val → f = g",
+  "hash": "1496959684"
+ },
+ "x2606_19046_prop4_1_aux2": {
+  "owner": "x2606_19046_prop4_1",
+  "type": "∀ {𝕜 : Type u_1} [inst : RCLike 𝕜] {m : Type u_2} [inst_1 : Fintype m] [inst_2 : DecidableEq m] (H K : Matrix m m 𝕜) (hH : H.IsHermitian) (hK : K.IsHermitian) (r : ℝ), 0 ≤ r → K = ↑r • H → hK.eigenvalues₀ = fun i => r * hH.eigenvalues₀ i",
+  "hash": "2514746219"
+ },
+ "x2606_19046_prop4_1_aux3": {
+  "owner": "x2606_19046_prop4_1",
+  "type": "∀ {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℂ) (c : ℝ) (j : ℕ), Mathlib2.x2606_19046_matSV (↑c • M) j = |c| * Mathlib2.x2606_19046_matSV M j",
+  "hash": "1157380435"
+ },
+ "x2606_19046_prop4_1_aux4": {
+  "owner": "x2606_19046_prop4_1",
+  "type": "∀ {n1 n2 n3 : ℕ} (L : Matrix (Fin n3) (Fin n3) ℂ) (ℓ : ℝ) (X : Fin n1 → Fin n2 → Fin n3 → ℂ) (c : ℝ) (j : ℕ), Mathlib2.x2606_19046_tsv L ℓ (↑c • X) j = |c| * Mathlib2.x2606_19046_tsv L ℓ X j",
+  "hash": "1153494709"
+ },
+ "x2606_19046_prop4_1_aux5": {
+  "owner": "x2606_19046_prop4_1",
+  "type": "∀ {n1 n2 n3 : ℕ} (L : Matrix (Fin n3) (Fin n3) ℂ) (ℓ : ℝ), 0 < ℓ → ∀ (X : Fin n1 → Fin n2 → Fin n3 → ℂ) (j : ℕ), 0 ≤ Mathlib2.x2606_19046_tsv L ℓ X j",
+  "hash": "1038839420"
+ },
+ "x2606_19046_prop4_1_aux6": {
+  "owner": "x2606_19046_prop4_1",
+  "type": "∀ {n1 n2 n3 : ℕ} (L : Matrix (Fin n3) (Fin n3) ℂ) (ℓ : ℝ), 0 < ℓ → ∀ (p : ℝ), 0 < p → ∀ (k : ℕ) (X : Fin n1 → Fin n2 → Fin n3 → ℂ) (c : ℝ), c ≠ 0 → Mathlib2.x2606_19046_tnpk L ℓ p k (↑c • X) = Mathlib2.x2606_19046_tnpk L ℓ p k X",
+  "hash": "583764191"
+ },
+ "x2606_19046_lemB_10_aux1": {
+  "owner": "x2606_19046_lemB_10_disproof",
+  "type": "∀ (M : Matrix (Fin 1) (Fin 1) ℂ), Mathlib2.x2606_19046_matSV M 0 = ‖M 0 0‖",
+  "hash": "832160506"
+ },
+ "x2606_19046_eq12_cubic_aux1": {
+  "owner": "x2606_19046_eq12_cubic",
+  "type": "∀ (x : ℝ), Mathlib2.x2606_19046_cbrt x ^ 3 = x",
+  "hash": "3708394732"
+ },
+ "x2606_19046_eq12_cubic_aux2": {
+  "owner": "x2606_19046_eq12_cubic",
+  "type": "∀ (x y : ℝ), x ^ 3 = y ^ 3 → x = y",
+  "hash": "2849634231"
+ },
+ "x2606_19046_lemA_1_s1h2_aux1": {
+  "owner": "x2606_19046_lemA_1_s1h2",
+  "type": "∀ {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℂ) (j : ℕ), m ≤ j → Mathlib2.x2606_19046_matSV M j = 0",
+  "hash": "420841053"
+ },
+ "x2606_19046_lemA_1_s1h2_aux2": {
+  "owner": "x2606_19046_lemA_1_s1h2",
+  "type": "∀ {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℂ) (j : ℕ), 0 ≤ Mathlib2.x2606_19046_matSV M j",
+  "hash": "3899838550"
+ },
+ "x2606_19046_lemA_1_s1h2_aux3": {
+  "owner": "x2606_19046_lemA_1_s1h2",
+  "type": "∀ {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℂ) (k j : ℕ), k ≤ j → Mathlib2.x2606_19046_matSV M j ≤ Mathlib2.x2606_19046_matSV M k",
+  "hash": "3060342012"
+ },
+ "x2606_19046_lemA_2_s1h1_s1h2_aux1": {
+  "owner": "x2606_19046_lemA_2_s1h1_s1h2",
+  "type": "∀ {m : Type u_1} {n : Type u_2} [inst : Fintype m] [inst_1 : Fintype n] [inst_2 : DecidableEq n] (M : Matrix m n ℂ) (a b : n), inner ℂ ((Matrix.toEuclideanLin M) (⋯.eigenvectorBasis a)) ((Matrix.toEuclideanLin M) (⋯.eigenvectorBasis b)) = if a = b then ↑(⋯.eigenvalues a) else 0",
+  "hash": "4134745256"
+ },
+ "x2606_19046_lemA_2_s1h1_s1h2_aux2": {
+  "owner": "x2606_19046_lemA_2_s1h1_s1h2",
+  "type": "∀ {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℂ) (j : ℕ) (hj : j < Fintype.card (Fin n)), Mathlib2.x2606_19046_matSV M j = √(⋯.eigenvalues ((Fintype.equivOfCardEq ⋯) ⟨j, hj⟩))",
+  "hash": "4067093207"
+ },
+ "x2606_19046_lemA_2_s1h1_s1h2_aux3": {
+  "owner": "x2606_19046_lemA_2_s1h1_s1h2",
+  "type": "∀ {m : Type u_1} {n : Type u_2} [inst : Fintype m] [inst_1 : Fintype n] [inst_2 : DecidableEq n] (M : Matrix m n ℂ) (a : n), ‖(Matrix.toEuclideanLin M) (⋯.eigenvectorBasis a)‖ = √(⋯.eigenvalues a)",
+  "hash": "2848992905"
+ },
+ "x2606_19046_thm4_1_s1h1_aux1": {
+  "owner": "x2606_19046_thm4_1_s1h1",
+  "type": "∀ {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℂ) (j : ℕ), 0 ≤ Mathlib2.x2606_19046_matSV M j",
+  "hash": "3899838550"
+ },
+ "x2606_19046_thm4_1_s1h1_aux2": {
+  "owner": "x2606_19046_thm4_1_s1h1",
+  "type": "∀ {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℂ), 0 < n → M ≠ 0 → 0 < Mathlib2.x2606_19046_matSV M 0",
+  "hash": "1156069789"
+ },
+ "x2606_19046_lemA_2_s1h1_s1h1_aux1": {
+  "owner": "x2606_19046_lemA_2_s1h1_s1h1",
+  "type": "∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℂ E] {ι : Type u_2} [inst_2 : Fintype ι] (u : ι → E), (∀ (i j : ι), i ≠ j → inner ℂ (u i) (u j) = 0) → (∀ (i : ι), ‖u i‖ ≤ 1) → ∀ (x : E), ∑ i, ‖inner ℂ (u i) x‖ ^ 2 ≤ ‖x‖ ^ 2",
+  "hash": "2332870537"
+ },
+ "x2606_19046_lemA_2_s1h1_s1h1_aux2": {
+  "owner": "x2606_19046_lemA_2_s1h1_s1h1",
+  "type": "∀ (s : ℕ → ℝ), Antitone s → (∀ (j : ℕ), 0 ≤ s j) → ∀ {N : ℕ} (k : ℕ) (c : Fin N → ℝ), (∀ (t : Fin N), 0 ≤ c t) → (∀ (t : Fin N), c t ≤ 1) → ∑ t, c t ≤ ↑k → ∑ t, s ↑t * c t ≤ ∑ j ∈ Finset.range k, s j",
+  "hash": "1745158528"
+ },
+ "x2606_19046_lemA_2_s1h1_s1h1_aux3": {
+  "owner": "x2606_19046_lemA_2_s1h1_s1h1",
+  "type": "∀ {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℂ) (x y : EuclideanSpace ℂ (Fin n)), inner ℂ ((Matrix.toEuclideanLin M) x) ((Matrix.toEuclideanLin M) y) = inner ℂ x ((Matrix.toEuclideanLin (M.conjTranspose * M)) y)",
+  "hash": "1367808079"
+ },
+ "x1909_06982_tnn_eq_sum_slices_aux1": {
+  "owner": "x1909_06982_tnn_eq_sum_slices",
+  "type": "∀ {n : Type u_1} {o : Type u_2} [inst : Fintype n] [inst_1 : DecidableEq n] [inst_2 : Fintype o] [inst_3 : DecidableEq o] {R : Type u_3} [inst_4 : CommRing R] (M : o → Matrix n n R), (Matrix.blockDiagonal M).charpoly = ∏ k, (M k).charpoly",
+  "hash": "4144018191"
+ },
+ "x1909_06982_tnn_eq_sum_slices_aux2": {
+  "owner": "x1909_06982_tnn_eq_sum_slices",
+  "type": "∀ {n : Type u_1} {o : Type u_2} [inst : Fintype n] [inst_1 : DecidableEq n] [inst_2 : Fintype o] [inst_3 : DecidableEq o] (C : o → Matrix n n ℂ) (hC : ∀ (k : o), (C k).IsHermitian) (H : Matrix (n × o) (n × o) ℂ) (hH : H.IsHermitian), H = Matrix.blockDiagonal C → ∀ (f : ℝ → ℝ), ∑ i, f (hH.eigenvalues i) = ∑ k, ∑ j, f (⋯.eigenvalues j)",
+  "hash": "2493580672"
+ },
+ "x1909_06982_tprod_iff_blockdiag_mul_aux1": {
+  "owner": "x1909_06982_tprod_iff_blockdiag_mul",
+  "type": "∀ (n : ℕ) (k s : Fin n), Mathlib2.x1909_06982_dftMatrix n k s = (Complex.exp (2 * ↑Real.pi * Complex.I / ↑n))⁻¹ ^ (↑k * ↑s)",
+  "hash": "4227173464"
+ },
+ "x1909_06982_tprod_iff_blockdiag_mul_aux2": {
+  "owner": "x1909_06982_tprod_iff_blockdiag_mul",
+  "type": "∀ (n1 n2 n4 n3 : ℕ) (A : Fin n1 → Fin n2 → Fin n3 → ℝ) (B : Fin n2 → Fin n4 → Fin n3 → ℝ) (i : Fin n1) (l : Fin n4) (k : Fin n3), Mathlib2.x1909_06982_fourierTensor (Mathlib2.x1909_06982_tprod A B) i l k = ∑ j, Mathlib2.x1909_06982_fourierTensor A i j k * Mathlib2.x1909_06982_fourierTensor B j l k",
+  "hash": "4035356185"
+ },
+ "x1909_06982_tprod_iff_blockdiag_mul_aux3": {
+  "owner": "x1909_06982_tprod_iff_blockdiag_mul",
+  "type": "∀ (n1 n2 n3 : ℕ) (X Y : Fin n1 → Fin n2 → Fin n3 → ℝ), Mathlib2.x1909_06982_fourierTensor X = Mathlib2.x1909_06982_fourierTensor Y → X = Y",
+  "hash": "2783657176"
+ },
+ "x1909_06982_blockdiag_conjTranspose_aux1": {
+  "owner": "x1909_06982_blockdiag_conjTranspose",
+  "type": "∀ (N : ℕ) (k n : Fin N), Mathlib2.x1909_06982_dftMatrix N k ⟨(N - ↑n) % N, ⋯⟩ = star (Mathlib2.x1909_06982_dftMatrix N k n)",
+  "hash": "3356309093"
+ },
+ "x1909_06982_ftnn_eq_sum_slices_aux1": {
+  "owner": "x1909_06982_ftnn_eq_sum_slices",
+  "type": "∀ {n1 n2 n3 N : ℕ} (W : Matrix (Fin N) (Fin n3) ℝ) (X : Fin n1 → Fin n2 → Fin n3 → ℝ) (i : Fin n1) (j : Fin n2) (k : Fin N), Mathlib2.x1909_06982_fold3 (W * Mathlib2.x1909_06982_unfold3 X) i j k = Mathlib2.x1909_06982_mode3Prod X W i j k",
+  "hash": "4109611982"
+ },
+ "x1909_06982_uep_reconstruction_aux1": {
+  "owner": "x1909_06982_uep_reconstruction",
+  "type": "∀ {R : Type u_1} {n1 n2 n3 : ℕ} (M : Matrix (Fin n3) (Fin (n2 * n1)) R), Mathlib2.x1909_06982_unfold3 (Mathlib2.x1909_06982_fold3 M) = M",
+  "hash": "3785279579"
+ },
+ "x1909_06982_uep_reconstruction_aux2": {
+  "owner": "x1909_06982_uep_reconstruction",
+  "type": "∀ {R : Type u_1} {n1 n2 n3 : ℕ} (X : Fin n1 → Fin n2 → Fin n3 → R), Mathlib2.x1909_06982_fold3 (Mathlib2.x1909_06982_unfold3 X) = X",
+  "hash": "1954487368"
+ },
+ "x1909_06982_e_subproblem_soft_threshold_aux1": {
+  "owner": "x1909_06982_e_subproblem_soft_threshold",
+  "type": "∀ (lam β x e : ℝ), 0 ≤ lam → 0 < β → lam * |x.sign * max (|x| - lam / β) 0| + β / 2 * (x - x.sign * max (|x| - lam / β) 0) ^ 2 ≤ lam * |e| + β / 2 * (x - e) ^ 2",
+  "hash": "1862379132"
+ },
+ "x1909_06982_l_subproblem_solution_aux1": {
+  "owner": "x1909_06982_l_subproblem_solution",
+  "type": "∀ {N n : ℕ} (W : Matrix (Fin N) (Fin n) ℝ),\n  W.transpose * W = 1 →\n    ∀ (a : Fin N → ℝ) (b x : Fin n → ℝ),\n      have s := (1 / 2) • W.transpose.mulVec a + (1 / 2) • b;\n      (W.mulVec s - a) ⬝ᵥ (W.mulVec s - a) + (b - s) ⬝ᵥ (b - s) ≤ (W.mulVec x - a) ⬝ᵥ (W.mulVec x - a) + (b - x) ⬝ᵥ (b - x)",
+  "hash": "2613838676"
+ },
+ "x1909_06982_x_subproblem_solution_aux1": {
+  "owner": "x1909_06982_x_subproblem_solution",
+  "type": "∀ {m : Type u_1} {n : Type u_2} {p : Type u_3} [inst : Fintype m] [inst_1 : Fintype n] [Fintype p] [inst_3 : DecidableEq n] (W : Matrix m n ℝ), W.transpose * W = 1 → ∀ (Y : Matrix n p ℝ) (B : Matrix m p ℝ), (W * Y - B).transpose * (W * Y - B) = (Y - W.transpose * B).transpose * (Y - W.transpose * B) + B.transpose * B - (W.transpose * B).transpose * (W.transpose * B)",
+  "hash": "3788870712"
+ },
+ "x1909_06982_x_subproblem_solution_aux2": {
+  "owner": "x1909_06982_x_subproblem_solution",
+  "type": "∀ {m : Type u_1} {p : Type u_2} [inst : Fintype m] [inst_1 : Fintype p] (M : Matrix m p ℝ), ∑ a, ∑ b, M a b ^ 2 = (M.transpose * M).trace",
+  "hash": "1372916807"
+ },
+ "x1909_06982_x_subproblem_solution_aux3": {
+  "owner": "x1909_06982_x_subproblem_solution",
+  "type": "∀ {m : Type u_1} {n : Type u_2} {p : Type u_3} [inst : Fintype m] [inst_1 : Fintype n] [inst_2 : Fintype p] [inst_3 : DecidableEq n] (W : Matrix m n ℝ), W.transpose * W = 1 → ∀ (Y : Matrix n p ℝ) (B : Matrix m p ℝ), ∑ a, ∑ b, (W * Y - B) a b ^ 2 = ∑ a, ∑ b, (Y - W.transpose * B) a b ^ 2 + ((B.transpose * B).trace - ((W.transpose * B).transpose * (W.transpose * B)).trace)",
+  "hash": "3892430880"
+ },
+ "x1909_06982_ftnn_convex_envelope_aux1": {
+  "owner": "x1909_06982_ftnn_convex_envelope_disproof",
+  "type": "∀ {m : Type u_1} {n : Type u_2} [inst : Fintype m] [inst_1 : Fintype n] [inst_2 : DecidableEq n] (A : Matrix m n ℂ) (a : n), (∀ (x : n), x = a) → ∀ (b : m), (∀ (x : m), x = b) → Mathlib2.x1909_06982_nuclearNorm A = ‖A b a‖",
+  "hash": "3112313711"
+ },
+ "x1909_06982_svt_solves_V_subproblem_s1h1_aux1": {
+  "owner": "x1909_06982_svt_solves_V_subproblem_s1h1",
+  "type": "∀ {m : Type u_1} {n : Type u_2} {p : Type u_3} [Fintype m] [inst : Fintype n] [inst_1 : Fintype p] [DecidableEq m] [inst_3 : DecidableEq n] [inst_4 : DecidableEq p] (A : Matrix m n ℂ) (B : Matrix n p ℂ) (x : EuclideanSpace ℂ p), (Matrix.toEuclideanLin A) ((Matrix.toEuclideanLin B) x) = (Matrix.toEuclideanLin (A * B)) x",
+  "hash": "2385264288"
+ },
+ "x1909_06982_svt_solves_V_subproblem_s1h1_aux2": {
+  "owner": "x1909_06982_svt_solves_V_subproblem_s1h1",
+  "type": "∀ {m : Type u_1} {n : Type u_2} [inst : Fintype m] [inst_1 : Fintype n] [DecidableEq m] [inst_3 : DecidableEq n] (M : Matrix m n ℂ), M.conjTranspose * M = 1 → ∀ (x : EuclideanSpace ℂ n), ‖(Matrix.toEuclideanLin M) x‖ = ‖x‖",
+  "hash": "2571106358"
+ },
+ "x1909_06982_svt_solves_V_subproblem_s1h1_aux3": {
+  "owner": "x1909_06982_svt_solves_V_subproblem_s1h1",
+  "type": "∀ {m : Type u_1} {n : Type u_2} [inst : Fintype m] [inst_1 : Fintype n] [inst_2 : DecidableEq m] [inst_3 : DecidableEq n] (M : Matrix m n ℂ), M.conjTranspose * M = 1 → ∀ (x : EuclideanSpace ℂ m), ‖(Matrix.toEuclideanLin M.conjTranspose) x‖ ≤ ‖x‖",
+  "hash": "3035391010"
+ },
+ "x1909_06982_svt_solves_V_subproblem_s1h1_aux4": {
+  "owner": "x1909_06982_svt_solves_V_subproblem_s1h1",
+  "type": "∀ {n : Type u_1} [inst : Fintype n] [inst_1 : DecidableEq n] (d : n → ℂ), (∀ (i : n), ‖d i‖ ≤ 1) → ∀ (x : EuclideanSpace ℂ n), ‖(Matrix.toEuclideanLin (Matrix.diagonal d)) x‖ ≤ ‖x‖",
+  "hash": "3453484058"
+ },
+ "x1909_06982_svt_solves_V_subproblem_s1h1_aux5": {
+  "owner": "x1909_06982_svt_solves_V_subproblem_s1h1",
+  "type": "∀ {n : Type u_1} [inst : Fintype n] [inst_1 : DecidableEq n] (M : Matrix n n ℂ) (j : n), inner ℂ ((EuclideanSpace.basisFun n ℂ) j) ((Matrix.toEuclideanLin M) ((EuclideanSpace.basisFun n ℂ) j)) = M j j",
+  "hash": "1243015975"
+ },
+ "x1909_06982_svt_solves_V_subproblem_s1h2_aux1": {
+  "owner": "x1909_06982_svt_solves_V_subproblem_s1h2",
+  "type": "∀ {n : Type u_1} [inst : Fintype n] [inst_1 : DecidableEq n] (B : Matrix n n ℂ) (hB : B.IsHermitian) (f : ℝ → ℝ), (cfc f B).trace = ∑ i, ↑(f (hB.eigenvalues i))",
+  "hash": "2035377969"
+ },
+ "x1909_06982_svt_solves_V_subproblem_s1h2_aux2": {
+  "owner": "x1909_06982_svt_solves_V_subproblem_s1h2",
+  "type": "∀ {n : Type u_1} [inst : Fintype n] [inst_1 : DecidableEq n] (B C : Matrix n n ℂ) (hB : B.IsHermitian), C.PosSemidef → C * C = B → ∑ i, √(hB.eigenvalues i) = C.trace.re",
+  "hash": "2681646479"
  }
 }

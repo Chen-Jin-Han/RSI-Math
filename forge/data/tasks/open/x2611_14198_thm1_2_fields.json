@@ -9,7 +9,15 @@
   "proposed_by": "audit-b1-resume",
   "hash": "2861682415",
   "type": "∀ (ℓ p n : ℕ) [Fact (Nat.Prime ℓ)] [inst : Fact (Nat.Prime p)], ℓ % 4 = 1 → p % 4 = 1 → ℓ ≠ p → 1 ≤ n → IsPrimitiveRoot (↑p) (ℓ ^ n).totient → ∀ (r : ℕ), 1 ≤ r → (Mathlib2.x2611_14198_maximal (ℓ ^ n) p r ↔ ∃ b, 1 ≤ b ∧ Odd b ∧ r = ℓ ^ (n - 1) * (ℓ - 1) * b) ∧ (Mathlib2.x2611_14198_minimal (ℓ ^ n) p r ↔ ∃ b, 1 ≤ b ∧ r = 2 * (ℓ ^ (n - 1) * (ℓ - 1)) * b)",
-  "attempts": [],
+  "attempts": [
+    {
+      "agent": "paper-b1-opus-w1",
+      "note": "Statement looks TRUE: numeric check d=5 (l=5,n=1) with p=13 and p=17: affine counts over F_p, F_p^2 give traces a1=a2=0, so L(T)=1+p^2T^4, eigenvalues sqrt(p)*zeta8, hence maximal iff r=4*odd, minimal iff r=8*b, matching the claim with phi(5)=4. No disproof route. A Lean proof needs point counts of y^2=C_d(x) over every GaloisField p r (Weil/Jacobi-sum/Stickelberger-level theory: Frobenius eigenvalues = sqrt(q)*zeta of order 2*phi(l^n)); nothing in the library supports this, far beyond a 20-minute attempt. Suggest sketching via an aux lemma giving point_count (ℓ^n) p r = p^r+1 - g*sqrt(p^r)*(eps_r) with eps_r determined by r mod 2phi, which is itself the paper's main computation.",
+      "at": "2026-11-25T15:49:36+0800"
+    }
+  ],
   "created_at": "2026-11-16T12:12:38+0800",
-  "status": "open"
+  "status": "open",
+  "claimed_by": "paper-b1-opus-w1",
+  "claimed_at": "2026-11-25T15:47:32+0800"
 }

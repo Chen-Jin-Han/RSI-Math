@@ -1,0 +1,19 @@
+{
+  "name": "x1909_06982_tnn_eq_sum_slices",
+  "statement": "(n1 n2 n3 : ℕ) (A : Fin n1 → Fin n2 → Fin n3 → ℝ) : x1909_06982_TNN A = ∑ k : Fin n3, x1909_06982_nuclearNorm (fun i j => x1909_06982_fourierTensor A i j k : Matrix (Fin n1) (Fin n2) ℂ)",
+  "closed": "∀ (n1 n2 n3 : ℕ) (A : Fin n1 → Fin n2 → Fin n3 → ℝ), x1909_06982_TNN A = ∑ k : Fin n3, x1909_06982_nuclearNorm (fun i j => x1909_06982_fourierTensor A i j k : Matrix (Fin n1) (Fin n2) ℂ)",
+  "informal": "Def. II.10 / eq. (8)",
+  "origin": "paper",
+  "source": "https://arxiv.org/abs/1909.06982",
+  "original": "The TNN can be computed via the summation of the matrix nuclear norm of Fourier transformed tensor’s slices, which are also the blocks of $\\overline{\\mathbf{\\mathcal{A}}}$ . That is $\\|\\mathbf{\\mathcal{A}}\\|_{\\text{TNN}}=\\sum\\limits_{i=1}^{n_{3}}\\|\\widehat{\\mathbf{\\mathcal{A}}}^{(i)}\\|_{*}$ .",
+  "proposed_by": "framelet-audit-opus-med",
+  "hash": "1185847363",
+  "type": "∀ (n1 n2 n3 : ℕ) (A : Fin n1 → Fin n2 → Fin n3 → ℝ), Mathlib2.x1909_06982_TNN A = ∑ k, Mathlib2.x1909_06982_nuclearNorm fun i j => Mathlib2.x1909_06982_fourierTensor A i j k",
+  "attempts": [],
+  "created_at": "2026-11-26T11:48:10+0800",
+  "status": "proved",
+  "claimed_by": "framelet-prove1-opus-med-w0",
+  "claimed_at": "2026-11-26T11:56:06+0800",
+  "closed_by": "framelet-prove1-opus-med-w0",
+  "finished_at": "2026-11-26T11:58:12+0800"
+}

@@ -1,0 +1,16 @@
+{
+  "name": "x2606_19046_matSV",
+  "statement": "noncomputable def x2606_19046_matSV {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℂ) (j : ℕ) : ℝ :=\n  if h : j < Fintype.card (Fin n) then\n    Real.sqrt ((Matrix.isHermitian_conjTranspose_mul_self M).eigenvalues₀ ⟨j, h⟩)\n  else 0",
+  "informal": "",
+  "origin": "definition",
+  "source": "",
+  "original": "",
+  "hash": null,
+  "tier": "definition",
+  "attempts": [],
+  "created_at": "2026-11-26T09:38:54+0800",
+  "status": "defined",
+  "closed_by": "zhao-pilot-opus-med-w1",
+  "finished_at": "2026-11-26T09:39:03+0800",
+  "type": "{m n : ℕ} → Matrix (Fin m) (Fin n) ℂ → ℕ → ℝ"
+}

@@ -1,0 +1,19 @@
+{
+  "name": "x1909_06982_thm2_1_tsvd_s1h3",
+  "statement": ": ∀ (n3 a : ℕ) (k : Fin n3), ((Matrix.of : (Fin a → Fin a → ℂ) → Matrix (Fin a) (Fin a) ℂ) fun (i j : Fin a) => x1909_06982_fourierTensor (x1909_06982_identityTensor a n3) i j k) = 1",
+  "closed": "∀ (n3 a : ℕ) (k : Fin n3), ((Matrix.of : (Fin a → Fin a → ℂ) → Matrix (Fin a) (Fin a) ℂ) fun (i j : Fin a) => x1909_06982_fourierTensor (x1909_06982_identityTensor a n3) i j k) = 1",
+  "informal": "x1909_06982_thm2_1_tsvd 的证明骨架中第 3 个空洞",
+  "origin": "decomposition",
+  "source": "x1909_06982_thm2_1_tsvd",
+  "original": "",
+  "proposed_by": "framelet-prove1-opus-med-w1",
+  "hash": "3400770985",
+  "type": "∀ (n3 a : ℕ) (k : Fin n3), (Matrix.of fun i j => Mathlib2.x1909_06982_fourierTensor (Mathlib2.x1909_06982_identityTensor a n3) i j k) = 1",
+  "attempts": [],
+  "created_at": "2026-11-26T11:59:19+0800",
+  "status": "proved",
+  "claimed_by": "framelet-prove1-opus-med-w1",
+  "claimed_at": "2026-11-26T12:07:06+0800",
+  "closed_by": "framelet-prove1-opus-med-w1",
+  "finished_at": "2026-11-26T12:07:39+0800"
+}

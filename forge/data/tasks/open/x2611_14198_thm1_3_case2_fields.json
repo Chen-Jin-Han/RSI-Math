@@ -11,5 +11,42 @@
   "type": "∀ (ℓ p n : ℕ) [Fact (Nat.Prime ℓ)] [inst : Fact (Nat.Prime p)], ℓ % 4 = 1 → p % 4 = 1 → ℓ ≠ p → 1 ≤ n → IsPrimitiveRoot (↑p) (ℓ ^ n).totient → 4 ≤ 2 * ℓ ^ n → Even (2 * ℓ ^ n) → ¬p ∣ 2 * (2 * ℓ ^ n) → ∀ (r : ℕ), 1 ≤ r → (Mathlib2.x2611_14198_maximal (2 * ℓ ^ n) p r ↔ ∃ b, 1 ≤ b ∧ Odd b ∧ r = ℓ ^ (n - 1) * (ℓ - 1) * b)",
   "attempts": [],
   "created_at": "2026-11-16T12:16:14+0800",
-  "status": "open"
+  "status": "open",
+  "claimed_by": "paper-b1-opus-w3",
+  "claimed_at": "2026-11-25T15:49:22+0800",
+  "sketches": [
+    {
+      "agent": "paper-b1-opus-w3",
+      "body": "theorem x2611_14198_thm1_3_case2_fields_aux1 (p r : ℕ) (hp : p.Prime) (hr : Odd r) :\n    Irrational (Real.sqrt ((p : ℝ) ^ r)) := by\n  obtain ⟨k, rfl⟩ := hr\n  have hp0 : (0 : ℝ) ≤ p := Nat.cast_nonneg p\n  have h : Real.sqrt ((p : ℝ) ^ (2 * k + 1)) = ((p ^ k : ℕ) : ℝ) * Real.sqrt (p : ℝ) := by\n    rw [pow_succ, mul_comm 2 k, pow_mul, Real.sqrt_mul (by positivity), Real.sqrt_sq (by positivity)]\n    push_cast\n    ring\n  rw [h]\n  exact hp.irrational_sqrt.natCast_mul (pow_ne_zero _ hp.ne_zero)\n\ntheorem x2611_14198_thm1_3_case2_fields_aux2 (d p r : ℕ) [Fact p.Prime] (hd : 3 ≤ d)\n    (hr : Odd r) : ¬ x2611_14198_maximal d p r := by\n  intro h\n  unfold x2611_14198_maximal at h\n  have hirr := x2611_14198_thm1_3_case2_fields_aux1 p r (Fact.out) hr\n  have hg : 1 ≤ (d - 1) / 2 := by omega\n  have hg' : (0 : ℝ) < (((d - 1) / 2 : ℕ) : ℝ) := by exact_mod_cast hg\n  apply hirr\n  refine ⟨(((x2611_14198_point_count d p r : ℚ) - (p : ℚ) ^ r - 1) /\n      (2 * (((d - 1) / 2 : ℕ) : ℚ))), ?_⟩\n  push_cast\n  rw [h]\n  field_simp\n  ring\n\ntheorem x2611_14198_thm1_3_case2_fields (ℓ p n : ℕ) [Fact ℓ.Prime] [Fact p.Prime] (hℓ : ℓ % 4 = 1) (hp : p % 4 = 1) (hne : ℓ ≠ p) (hn : 1 ≤ n) (hgen : IsPrimitiveRoot (p : ZMod (ℓ ^ n)) (Nat.totient (ℓ ^ n))) (hd : 4 ≤ 2 * ℓ ^ n) (heven : Even (2 * ℓ ^ n)) (hcop : ¬ p ∣ 2 * (2 * ℓ ^ n)) (r : ℕ) (hr : 1 ≤ r) : x2611_14198_maximal (2 * ℓ ^ n) p r ↔ ∃ b : ℕ, 1 ≤ b ∧ Odd b ∧ r = (ℓ ^ (n - 1) * (ℓ - 1)) * b := by\n  rcases Nat.even_or_odd r with hev | hodd\n  · sorry\n  · constructor\n    · intro h\n      exact absurd h (x2611_14198_thm1_3_case2_fields_aux2 _ _ _ (by omega) hodd)\n    · rintro ⟨b, -, -, rfl⟩\n      exfalso\n      have h1 : Even (ℓ - 1) := ⟨(ℓ - 1) / 2, by omega⟩\n      have h2 : Even (ℓ ^ (n - 1) * (ℓ - 1) * b) := (h1.mul_left _).mul_right _\n      exact (Nat.not_even_iff_odd.mpr hodd) h2\n",
+      "children": [
+        {
+          "hole": 1,
+          "task": "x2611_14198_thm1_3_case2_fields_s1h1",
+          "status": "open",
+          "statement": "∀ (ℓ p n : ℕ) [Fact (Nat.Prime ℓ)] [inst : Fact (Nat.Prime p)], ℓ % 4 = 1 → p % 4 = 1 → ℓ ≠ p → 1 ≤ n → IsPrimitiveRoot (↑p : ZMod (ℓ ^ n)) (ℓ ^ n).totient → 4 ≤ 2 * ℓ ^ n → Even (2 * ℓ ^ n) → ¬p ∣ 2 * (2 * ℓ ^ n) → ∀ (r : ℕ), 1 ≤ r → Even r → (x2611_14198_maximal (2 * ℓ ^ n) p r ↔ ∃ (b : ℕ), 1 ≤ b ∧ Odd b ∧ r = ℓ ^ (n - 1) * (ℓ - 1) * b)",
+          "args": [
+            "ℓ",
+            "p",
+            "n",
+            "(by assumption)",
+            "(by assumption)",
+            "hℓ",
+            "hp",
+            "hne",
+            "hn",
+            "hgen",
+            "hd",
+            "heven",
+            "hcop",
+            "r",
+            "hr",
+            "hev"
+          ],
+          "known_as": "",
+          "counterexample": ""
+        }
+      ],
+      "at": "2026-11-25T15:53:58+0800"
+    }
+  ]
 }

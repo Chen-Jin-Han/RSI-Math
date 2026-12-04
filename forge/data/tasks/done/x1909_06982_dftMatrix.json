@@ -1,0 +1,16 @@
+{
+  "name": "x1909_06982_dftMatrix",
+  "statement": "/-- The `n × n` DFT matrix `F_n`, `(F_n)_{j,k} = exp(-2π i j k / n)` (0-indexed). -/\nnoncomputable def x1909_06982_dftMatrix (n : ℕ) : Matrix (Fin n) (Fin n) ℂ :=\n  fun j k => Complex.exp (-2 * Real.pi * Complex.I * ((j : ℕ) : ℂ) * ((k : ℕ) : ℂ) / (n : ℂ))",
+  "informal": "",
+  "origin": "definition",
+  "source": "",
+  "original": "",
+  "hash": null,
+  "tier": "definition",
+  "attempts": [],
+  "created_at": "2026-11-26T11:43:16+0800",
+  "status": "defined",
+  "closed_by": "framelet-audit-opus-med-w1",
+  "finished_at": "2026-11-26T11:43:26+0800",
+  "type": "(n : ℕ) → Matrix (Fin n) (Fin n) ℂ"
+}

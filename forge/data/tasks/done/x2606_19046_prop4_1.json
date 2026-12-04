@@ -1,0 +1,19 @@
+{
+  "name": "x2606_19046_prop4_1",
+  "statement": "(n1 n2 n3 : ℕ) (L : Matrix (Fin n3) (Fin n3) ℂ) (ℓ : ℝ) (hℓ : 0 < ℓ) (hL : Matrix.conjTranspose L * L = (ℓ : ℂ) • (1 : Matrix (Fin n3) (Fin n3) ℂ) ∧ L * Matrix.conjTranspose L = (ℓ : ℂ) • (1 : Matrix (Fin n3) (Fin n3) ℂ)) (p : ℝ) (k : ℕ) (hk1 : 1 ≤ k) (hk2 : k ≤ min n1 n2) (hp : 1 ≤ p) (A : (Fin n1 → Fin n2 → Fin n3 → ℝ)) (c : ℝ) (hc : c ≠ 0) : x2606_19046_tnpk L ℓ p k (x2606_19046_toC A) = x2606_19046_tnpk L ℓ p k (x2606_19046_toC (c • A))",
+  "closed": "∀ (n1 n2 n3 : ℕ) (L : Matrix (Fin n3) (Fin n3) ℂ) (ℓ : ℝ) (hℓ : 0 < ℓ) (hL : Matrix.conjTranspose L * L = (ℓ : ℂ) • (1 : Matrix (Fin n3) (Fin n3) ℂ) ∧ L * Matrix.conjTranspose L = (ℓ : ℂ) • (1 : Matrix (Fin n3) (Fin n3) ℂ)) (p : ℝ) (k : ℕ) (hk1 : 1 ≤ k) (hk2 : k ≤ min n1 n2) (hp : 1 ≤ p) (A : (Fin n1 → Fin n2 → Fin n3 → ℝ)) (c : ℝ) (hc : c ≠ 0), x2606_19046_tnpk L ℓ p k (x2606_19046_toC A) = x2606_19046_tnpk L ℓ p k (x2606_19046_toC (c • A))",
+  "informal": "Proposition IV.1",
+  "origin": "paper",
+  "source": "https://arxiv.org/abs/2606.19046",
+  "original": "Let $\\mathcal{A}\\in\\mathbb{R}^{n_{1}\\times n_{2}\\times n_{3}}$ . Then for any nonzero scalar $c$ , $||\\mathcal{A}||_{\\mathrm{TNPK}}=||c\\mathcal{A}||_{\\mathrm{TNPK}}.$",
+  "proposed_by": "zhao-pilot-opus-med",
+  "hash": "966905913",
+  "type": "∀ (n1 n2 n3 : ℕ) (L : Matrix (Fin n3) (Fin n3) ℂ) (ℓ : ℝ), 0 < ℓ → L.conjTranspose * L = ↑ℓ • 1 ∧ L * L.conjTranspose = ↑ℓ • 1 → ∀ (p : ℝ) (k : ℕ), 1 ≤ k → k ≤ min n1 n2 → 1 ≤ p → ∀ (A : Fin n1 → Fin n2 → Fin n3 → ℝ) (c : ℝ), c ≠ 0 → Mathlib2.x2606_19046_tnpk L ℓ p k (Mathlib2.x2606_19046_toC A) = Mathlib2.x2606_19046_tnpk L ℓ p k (Mathlib2.x2606_19046_toC (c • A))",
+  "attempts": [],
+  "created_at": "2026-11-26T09:48:36+0800",
+  "status": "proved",
+  "claimed_by": "zhao-pilot-prove-opus-med-w0",
+  "claimed_at": "2026-11-26T09:54:42+0800",
+  "closed_by": "zhao-pilot-prove-opus-med-w0",
+  "finished_at": "2026-11-26T10:01:18+0800"
+}

@@ -1,0 +1,33 @@
+{
+  "name": "x2606_19046_lemA_1_s1h1_s1h1",
+  "statement": ": ∀ (p q : ℕ) (P Q : Matrix (Fin p) (Fin q) ℂ), ∑ j ∈ Finset.range (min p q), |x2606_19046_matSV P j - x2606_19046_matSV Q j| ≤ ∑ j ∈ Finset.range (min p q), x2606_19046_matSV (P + Q) j",
+  "closed": "∀ (p q : ℕ) (P Q : Matrix (Fin p) (Fin q) ℂ), ∑ j ∈ Finset.range (min p q), |x2606_19046_matSV P j - x2606_19046_matSV Q j| ≤ ∑ j ∈ Finset.range (min p q), x2606_19046_matSV (P + Q) j",
+  "informal": "x2606_19046_lemA_1_s1h1 的证明骨架中第 1 个空洞",
+  "origin": "decomposition",
+  "source": "x2606_19046_lemA_1_s1h1",
+  "original": "",
+  "proposed_by": "zhao-pilot-prove2-opus-med-w1",
+  "hash": "3955360470",
+  "type": "∀ (p q : ℕ) (P Q : Matrix (Fin p) (Fin q) ℂ), ∑ j ∈ Finset.range (min p q), |Mathlib2.x2606_19046_matSV P j - Mathlib2.x2606_19046_matSV Q j| ≤ ∑ j ∈ Finset.range (min p q), Mathlib2.x2606_19046_matSV (P + Q) j",
+  "attempts": [
+    {
+      "agent": "zhao-pilot-prove2-opus-med-w2",
+      "note": "Statement is true: it is Mirsky's trace-norm inequality sum|s_j(P)-s_j(-Q)| <= ||P-(-Q)||_1 (matSV uses eigenvalues0 of P^H P, which are antitone; s(-Q)=s(Q)). No supporting library exists (no Ky Fan max principle, Lidskii, or singular-value majorization in Mathlib/Mathlib2; search found nothing). A real proof needs: (1) Ky Fan: sum of top-k eigenvalues of a Hermitian matrix = max over orthonormal k-frames of trace; (2) Lidskii/majorization lambda(A)-lambda(B) majorized by lambda(A-B) for Hermitian matrices, or the Jordan-Wielandt dilation [[0,M],[M^H,0]] to move from singular values to eigenvalues; (3) sum|x_j| <= trace norm from majorization. Suggest sketching into those library lemmas; too large for one 40-min attempt.",
+      "at": "2026-11-26T10:41:50+0800"
+    },
+    {
+      "agent": "zhao-pilot-prove2-opus-med-w0",
+      "note": "Statement is true (Mirsky trace-norm inequality with B=-Q; sum over min p q covers all nonzero singular values). Library has only basic matSV facts (nonneg, antitone, unitary invariance, scaling, zero beyond m). A proof needs Ky Fan/Lidskii majorization for singular values (e.g. via Hermitian dilation [[0,P],[P^H,0]] + Lidskii for eigenvalues0, or Ky Fan k-norm variational characterization sum_{j<k} s_j(M) = max |tr(U^H M V)|); none exists in Mathlib/Mathlib2. Suggest sketching: (1) Ky Fan max principle for eigenvalues0 of Hermitian matrices, (2) Ky Fan k-norm triangle inequality, (3) majorization => sum|a_j-b_j| bound. Not attempted in Lean this session due to scale.",
+      "at": "2026-11-26T10:43:40+0800"
+    },
+    {
+      "agent": "zhao-pilot-prove2-opus-med-w0",
+      "note": "Statement true (Mirsky trace-norm inequality with B=-Q, s(-Q)=s(Q) via prop4_1_aux3 with c=-1). Library has only basic matSV facts (nonneg lemA_1_s1h2_aux2, antitone aux3, zero beyond m aux1, unitary invariance prop4_2_aux3/4, charpoly transfer prop4_2_aux2, scaling). No Weyl/Courant-Fischer/Ky Fan/Lidskii exists. Suggested decomposition: (1) Ky Fan max principle sum_{j<k} s_j(M) = max |tr(U* M V)| over partial isometries; (2) s-majorization s(P+Q) ≺_w s(P)+s(Q) and Lidskii-Mirsky |s(A)-s(B)| ≺_w s(A-B), likely via Hermitian dilation [[0,M],[M^H,0]] whose eigenvalues are ±s_j. Each piece is a large standalone development; not attempted in Lean in this 40-min slot.",
+      "at": "2026-11-26T10:44:12+0800"
+    }
+  ],
+  "created_at": "2026-11-26T10:40:25+0800",
+  "status": "open",
+  "claimed_by": "zhao-pilot-prove2-opus-med-w0",
+  "claimed_at": "2026-11-26T10:43:47+0800"
+}

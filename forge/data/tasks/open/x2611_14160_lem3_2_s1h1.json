@@ -1,0 +1,15 @@
+{
+  "name": "x2611_14160_lem3_2_s1h1",
+  "statement": ": ∀ (q : ℕ), 2 ≤ q → (∃ (a : ℕ), q = 2 ^ a) → ∀ (Γ : Type) [inst : AddCommGroup Γ] [Fintype Γ], x2611_14160_twoGroupCondition Γ q → ∀ (w : Sym2 (Fin (2 * q)) → Γ) (v : Fin (2 * q)) (g : Γ), (g = 0 → Odd (Nat.card { A : Finset (Fin (2 * q)) // A.card = q ∧ v ∉ A ∧ x2611_14160_cutWeight ⊤ w A = g })) ∧ (g ≠ 0 → Even (Nat.card { A : Finset (Fin (2 * q)) // A.card = q ∧ v ∉ A ∧ x2611_14160_cutWeight ⊤ w A = g }))",
+  "closed": "∀ (q : ℕ), 2 ≤ q → (∃ (a : ℕ), q = 2 ^ a) → ∀ (Γ : Type) [inst : AddCommGroup Γ] [Fintype Γ], x2611_14160_twoGroupCondition Γ q → ∀ (w : Sym2 (Fin (2 * q)) → Γ) (v : Fin (2 * q)) (g : Γ), (g = 0 → Odd (Nat.card { A : Finset (Fin (2 * q)) // A.card = q ∧ v ∉ A ∧ x2611_14160_cutWeight ⊤ w A = g })) ∧ (g ≠ 0 → Even (Nat.card { A : Finset (Fin (2 * q)) // A.card = q ∧ v ∉ A ∧ x2611_14160_cutWeight ⊤ w A = g }))",
+  "informal": "x2611_14160_lem3_2 的证明骨架中第 1 个空洞",
+  "origin": "decomposition",
+  "source": "x2611_14160_lem3_2",
+  "original": "",
+  "proposed_by": "paper-b1-opus-w4",
+  "hash": "1648046652",
+  "type": "∀ (q : ℕ), 2 ≤ q → (∃ a, q = 2 ^ a) → ∀ (Γ : Type) [inst : AddCommGroup Γ] [Fintype Γ], Mathlib2.x2611_14160_twoGroupCondition Γ q → ∀ (w : Sym2 (Fin (2 * q)) → Γ) (v : Fin (2 * q)) (g : Γ), (g = 0 → Odd (Nat.card { A // A.card = q ∧ v ∉ A ∧ Mathlib2.x2611_14160_cutWeight ⊤ w A = g })) ∧ (g ≠ 0 → Even (Nat.card { A // A.card = q ∧ v ∉ A ∧ Mathlib2.x2611_14160_cutWeight ⊤ w A = g }))",
+  "attempts": [],
+  "created_at": "2026-11-25T15:51:59+0800",
+  "status": "open"
+}

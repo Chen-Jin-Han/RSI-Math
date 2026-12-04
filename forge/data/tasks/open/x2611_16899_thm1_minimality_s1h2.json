@@ -9,7 +9,15 @@
   "proposed_by": "queue-r7-w4",
   "hash": "2013470214",
   "type": "∀ (n : ℕ), 3 ≤ n → n ≤ 13 → ∀ (b : Fin n → ℕ), (∀ (i : Fin n), b i ≤ 2) → ∑ i, b i = n → ∀ (K : (Fin n → ℕ) → MvPolynomial (Fin n) (RatFunc ℚ)), Mathlib2.x2611_16899_key_family n K → ∃ p, MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm fun i => 1 + (n + 1) * ↑i) (K b * ∏ ij, if ij.1 < ij.2 then (MvPolynomial.X ij.2 - MvPolynomial.X ij.1) * ∑ k ∈ Finset.range (n + 1), MvPolynomial.C (RatFunc.X ^ k) * MvPolynomial.X ij.1 ^ k * MvPolynomial.X ij.2 ^ (n - k) else 1) = (algebraMap (Polynomial ℚ) (RatFunc ℚ)) p ∧ ∀ (r : ℕ), 0 ≤ p.coeff r",
-  "attempts": [],
+  "attempts": [
+    {
+      "agent": "paper-b1-opus-w1",
+      "note": "run stopped by operator to save tokens",
+      "at": "2026-11-25T15:54:53+0800"
+    }
+  ],
   "created_at": "2026-11-16T12:18:28+0800",
-  "status": "open"
+  "status": "open",
+  "claimed_by": "paper-b1-opus-w1",
+  "claimed_at": "2026-11-25T15:49:44+0800"
 }

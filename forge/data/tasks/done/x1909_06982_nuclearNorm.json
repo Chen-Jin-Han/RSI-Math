@@ -1,0 +1,16 @@
+{
+  "name": "x1909_06982_nuclearNorm",
+  "statement": "/-- Matrix nuclear norm `‖A‖_* = ∑ σ_i(A)`: the sum of the square roots of the eigenvalues of `Aᴴ A`\n(i.e. the sum of the singular values of `A`). -/\nnoncomputable def x1909_06982_nuclearNorm {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]\n    (A : Matrix m n ℂ) : ℝ :=\n  ∑ i, Real.sqrt ((Matrix.isHermitian_conjTranspose_mul_self A).eigenvalues i)",
+  "informal": "",
+  "origin": "definition",
+  "source": "",
+  "original": "",
+  "hash": null,
+  "tier": "definition",
+  "attempts": [],
+  "created_at": "2026-11-26T11:42:20+0800",
+  "status": "defined",
+  "closed_by": "framelet-audit-opus-med-w1",
+  "finished_at": "2026-11-26T11:42:32+0800",
+  "type": "{m : Type u_1} → {n : Type u_2} → [Fintype m] → [Fintype n] → [DecidableEq n] → Matrix m n ℂ → ℝ"
+}

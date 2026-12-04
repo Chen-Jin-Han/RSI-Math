@@ -1,0 +1,3 @@
+{"call": "e2c7f0b318b446c4b5b7e0ee520489e9", "problem": "L_goldbach_cut_1b6c6edffd3d1aba902fcbe7", "tokens": null, "cap": 100000000000, "timeout_charge": 500000, "call_seconds": 7200, "estimated": true, "outage": false, "blind": false}
+{"call": "e2c7f0b318b446c4b5b7e0ee520489e9", "problem": "L_goldbach_cut_1b6c6edffd3d1aba902fcbe7", "tokens": 1164894, "cap": 100000000000, "timeout_charge": 500000, "call_seconds": 7200, "estimated": false, "outage": false, "blind": false}
+{"call": "f0d6a4d7529448be91ba768ea9a65dc2", "problem": "L_goldbach_cut_1b6c6edffd3d1aba902fcbe7", "tokens": null, "cap": 100000000000, "timeout_charge": 500000, "call_seconds": 7200, "estimated": true, "outage": false, "blind": false}

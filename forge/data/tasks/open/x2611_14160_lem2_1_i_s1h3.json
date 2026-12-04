@@ -1,0 +1,15 @@
+{
+  "name": "x2611_14160_lem2_1_i_s1h3",
+  "statement": ": ∀ (a b s : ℕ), b < a → 1 ≤ b → 1 ≤ s → 6 * s ≤ b + 1 → ¬x2611_14160_zeroSumForces (x2611_14160_subdividedStar a b) (a + b) (2 * a + s - 2)",
+  "closed": "∀ (a b s : ℕ), b < a → 1 ≤ b → 1 ≤ s → 6 * s ≤ b + 1 → ¬x2611_14160_zeroSumForces (x2611_14160_subdividedStar a b) (a + b) (2 * a + s - 2)",
+  "informal": "x2611_14160_lem2_1_i 的证明骨架中第 3 个空洞",
+  "origin": "decomposition",
+  "source": "x2611_14160_lem2_1_i",
+  "original": "",
+  "proposed_by": "paper-b1-opus-w0",
+  "hash": "1798364789",
+  "type": "∀ (a b s : ℕ), b < a → 1 ≤ b → 1 ≤ s → 6 * s ≤ b + 1 → ¬Mathlib2.x2611_14160_zeroSumForces (Mathlib2.x2611_14160_subdividedStar a b) (a + b) (2 * a + s - 2)",
+  "attempts": [],
+  "created_at": "2026-11-25T15:51:14+0800",
+  "status": "open"
+}

@@ -1,0 +1,15 @@
+{
+  "name": "x2611_14160_lem2_1_i_s1h2",
+  "statement": ": ∀ (a b : ℕ), b < a → ∃ (N : ℕ), x2611_14160_zeroSumForces (x2611_14160_subdividedStar a b) (a + b) N",
+  "closed": "∀ (a b : ℕ), b < a → ∃ (N : ℕ), x2611_14160_zeroSumForces (x2611_14160_subdividedStar a b) (a + b) N",
+  "informal": "x2611_14160_lem2_1_i 的证明骨架中第 2 个空洞",
+  "origin": "decomposition",
+  "source": "x2611_14160_lem2_1_i",
+  "original": "",
+  "proposed_by": "paper-b1-opus-w0",
+  "hash": "2821547942",
+  "type": "∀ (a b : ℕ), b < a → ∃ N, Mathlib2.x2611_14160_zeroSumForces (Mathlib2.x2611_14160_subdividedStar a b) (a + b) N",
+  "attempts": [],
+  "created_at": "2026-11-25T15:51:01+0800",
+  "status": "open"
+}

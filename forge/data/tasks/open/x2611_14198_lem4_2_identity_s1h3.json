@@ -1,0 +1,15 @@
+{
+  "name": "x2611_14198_lem4_2_identity_s1h3",
+  "statement": ": ∀ (d : ℕ) [inst : NeZero d], 1 < d → Odd d → ∀ (χ : DirichletCharacter ℂ d), χ.Even → ∑ j : ZMod (4 * d), (x2611_14198_twist d χ : ZMod (4 * d) → ℂ) j * (↑j.val : ℂ) = 4 * (↑d : ℂ) * (↑((ZMod.χ₄ : ZMod 4 → ℤ) (↑d : ZMod 4)) : ℂ) * (χ : ZMod d → ℂ) 2 * x2611_14198_character_sum d χ",
+  "closed": "∀ (d : ℕ) [inst : NeZero d], 1 < d → Odd d → ∀ (χ : DirichletCharacter ℂ d), χ.Even → ∑ j : ZMod (4 * d), (x2611_14198_twist d χ : ZMod (4 * d) → ℂ) j * (↑j.val : ℂ) = 4 * (↑d : ℂ) * (↑((ZMod.χ₄ : ZMod 4 → ℤ) (↑d : ZMod 4)) : ℂ) * (χ : ZMod d → ℂ) 2 * x2611_14198_character_sum d χ",
+  "informal": "x2611_14198_lem4_2_identity 的证明骨架中第 3 个空洞",
+  "origin": "decomposition",
+  "source": "x2611_14198_lem4_2_identity",
+  "original": "",
+  "proposed_by": "paper-b1-opus-w5",
+  "hash": "1083134156",
+  "type": "∀ (d : ℕ) [inst : NeZero d], 1 < d → Odd d → ∀ (χ : DirichletCharacter ℂ d), χ.Even → ∑ j, (Mathlib2.x2611_14198_twist d χ) j * ↑j.val = 4 * ↑d * ↑(ZMod.χ₄ ↑d) * χ 2 * Mathlib2.x2611_14198_character_sum d χ",
+  "attempts": [],
+  "created_at": "2026-11-25T15:53:16+0800",
+  "status": "open"
+}
