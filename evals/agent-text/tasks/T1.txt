@@ -1,0 +1,5 @@
+Bug: a bench worker crashes when a proving agent leaves a malformed proof file (for example a file with only a helper lemma and no main theorem, or with the main theorem not last). `forge.verify.check_submission` raises `StatementError` in that case. In the scheduler that kills the worker and sets stop_reason, so the improve loop marks the whole evaluation incomplete and aborts (seen on fc_pilot iteration 2).
+
+A malformed submission should simply count as a failed (unsolved) attempt, for every caller of check_submission (bench, audit, portfolio, tasks), not crash anything.
+
+Fix it in this repository. When you are done, commit your work to the current branch.

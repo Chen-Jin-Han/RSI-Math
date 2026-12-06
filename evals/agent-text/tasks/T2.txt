@@ -1,0 +1,8 @@
+Bug: during a Codex outage (12:32 to 13:40 today) the portfolio split run kept dispatching work. 190 lemma attempts and 36 split planners each ended in about 19 s with exit code 1 and no tokens used. Each one counted as a real attempt: it used up lemma retries and marked split planners failed for good, though no math was ever tried. The scheduler only pauses on agent errors once failures reach max_failures, and `forge portfolio` sets max_failures to 1000, so it never paused.
+
+Wanted:
+- In forge/portfolio.py: when the agent exits non-zero without using any tokens (an "agent error"), put the work item back in the queue unchanged: no attempt counted, no failed split/sketch recorded. Log it as a record with outcome 'agent_error'. A timeout or failure that did use tokens still counts as an attempt.
+- In forge/scheduler.py: a new Scheduler parameter `agent_error_limit`. That many consecutive agent errors (non-zero exit, no tokens) trigger the existing cooldown-and-probe, independent of max_failures; when no cooldowns are left, the run stops instead of spinning.
+- `forge portfolio` should use agent_error_limit=5 with 6 cooldowns.
+
+Fix it in this repository. When you are done, commit your work to the current branch.
