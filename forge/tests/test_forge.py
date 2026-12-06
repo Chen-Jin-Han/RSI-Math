@@ -2394,3 +2394,21 @@ class AgentOutageTests(unittest.TestCase):
             for _ in range(3):
                 runner._record(dict(mode='x', outcome='agent_error', progress=False, exit=1, tokens=0))
             self.assertIn('没有跑起来', runner.stop_reason)  # 冷却用完就停下，不再空转
+
+
+class MalformedSubmitTests(unittest.TestCase):
+    """A malformed proof file is a rejected submission on every path, never an exception and never admitted."""
+
+    def test_tasks_submit_rejects_malformed_file_without_admitting(self):
+        from forge import tasks
+        task = dict(name='p', statement=': True', status='open')
+        with mock.patch.object(tasks, 'load', return_value=('open', task)), \
+                mock.patch.object(tasks, '_held_by_other', return_value=None), \
+                mock.patch.object(tasks.bench, 'reserved', return_value={}), \
+                mock.patch.object(tasks.library, 'locked'), \
+                mock.patch.object(tasks.library, 'commit') as commit, \
+                mock.patch('forge.verify.run_source') as lean:
+            result = tasks.submit('p', 'theorem p_aux1 : True := trivial\n', 'a')
+        self.assertFalse(result['ok'])
+        commit.assert_not_called()
+        lean.assert_not_called()

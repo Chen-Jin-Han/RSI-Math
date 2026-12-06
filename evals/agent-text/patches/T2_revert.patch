@@ -1,0 +1,168 @@
+diff --git a/forge/__main__.py b/forge/__main__.py
+index b67d318..ba270e9 100644
+--- a/forge/__main__.py
++++ b/forge/__main__.py
+@@ -346,7 +346,7 @@ def main(argv=None):
+     elif args.command == 'portfolio':
+         from .portfolio import Portfolio
+         runner = Portfolio(args.run, workers=args.workers, max_tasks=100000, budget_minutes=args.budget_minutes,
+-                           task_minutes=args.task_minutes, max_failures=1000, effort=args.effort, agent_error_limit=5, cooldowns=6,
++                           task_minutes=args.task_minutes, max_failures=1000, effort=args.effort,
+                            min_free_memory=args.min_free_memory)
+         emit(runner.run_portfolio(args.bench, args.problems.split(','), k=args.k, lemma_minutes=args.lemma_minutes,
+                                   lemma_attempts=args.lemma_attempts, revive=args.revive,
+diff --git a/forge/portfolio.py b/forge/portfolio.py
+index aa8f254..fcbd2db 100644
+--- a/forge/portfolio.py
++++ b/forge/portfolio.py
+@@ -366,18 +366,6 @@ class Portfolio(Scheduler):
+         for parent, _ in info.get('parents', []):
+             self._maybe_assemble_lemma(parent)
+ 
+-    def _agent_down(self, code, used, agent, work, began):
+-        """agent 本身没跑起来（退出码非 0 且一个 token 都没用）：多半是 Codex 服务或网络故障，不是题难。
+-        不算一次尝试、不记失败的骨架，把这项活原样放回队列；连续几次这样由调度器暂停、探测、必要时停下。"""
+-        if code == 0 or used:
+-            return False
+-        self._record(dict(mode='portfolio-' + work[0].replace('_', '-'), task='/'.join(str(x) for x in work[1:3]), worker=agent,
+-                          outcome='agent_error', progress=False, seconds=round(time.time() - began), tokens=0, exit=code,
+-                          timed_out=False, reason='agent 没有跑起来（退出码非 0、没有用 token），放回队列',
+-                          message=self.last_raw.get(agent, '')[-800:]))  # Codex 的原始输出：看得出是限额、断线还是别的
+-        self._push(work)
+-        return True
+-
+     def _worker(self, index):
+         agent = f'{self.run}-w{index}'
+         (self.scratch / agent).mkdir(parents=True, exist_ok=True)
+@@ -405,8 +393,6 @@ class Portfolio(Scheduler):
+                                       strategy=STRATEGIES[(k - 1) % len(STRATEGIES)])
+         began = time.time()
+         code, message, used, slow = self._invoke(prompt, agent)
+-        if self._agent_down(code, used, agent, ('sketch', problem, k), began):  # Codex 出错（不是题难）：不算一次尝试，放回队列
+-            return
+         check = dict(ok=False, reason='没有交出骨架')
+         if path.exists():
+             try:
+@@ -474,8 +460,6 @@ class Portfolio(Scheduler):
+                                       forge=FORGE, run=self.run, file=path, strategy=STRATEGIES[(k - 1) % len(STRATEGIES)])
+         began = time.time()
+         code, message, used, slow = self._invoke(prompt, agent)
+-        if self._agent_down(code, used, agent, ('split_sketch', problem, lemma, k), began):  # Codex 出错（不是题难）：不算一次尝试，放回队列
+-            return
+         check = dict(ok=False, reason='没有交出骨架')
+         if path.exists():
+             try:
+@@ -570,8 +554,6 @@ class Portfolio(Scheduler):
+                                               lemmas=', '.join(files), file=out, forge=FORGE, run=self.run)
+         began = time.time()
+         code, message, used, slow = self._invoke(prompt, agent)
+-        if self._agent_down(code, used, agent, ('assemble_lemma', problem, lemma, sdag, reason), began):  # Codex 出错（不是题难）：不算一次尝试，放回队列
+-            return
+         result = dict(ok=False, reason='没有交出拼装结果')
+         if out.exists():
+             body = main_last(out.read_text(encoding='utf-8'), lemma)
+@@ -623,8 +605,6 @@ class Portfolio(Scheduler):
+                                      minutes=self.lemma_seconds // 60, previous=previous)
+         began = time.time()
+         code, message, used, slow = self._invoke(prompt, agent, seconds=self.lemma_seconds)
+-        if self._agent_down(code, used, agent, ('lemma', problem, lemma), began):  # Codex 出错（不是题难）：不算一次尝试，放回队列
+-            return
+         status, reason = 'unsolved', '没有交出证明'
+         if path.exists():
+             body = main_last(path.read_text(encoding='utf-8'), lemma)
+@@ -698,8 +678,6 @@ class Portfolio(Scheduler):
+             prompt = ASSEMBLE_PROMPT.format(root=ROOT, agent=agent, name=problem, skeleton=skel, lemmas=', '.join(files),
+                                             file=out, forge=FORGE, set=self.set_name)
+             code, message, used, slow = self._invoke(prompt, agent)
+-            if self._agent_down(code, used, agent, ('assemble', problem, dag), began):  # Codex 出错（不是题难）：不算一次尝试，放回队列
+-                return
+             how = 'agent'
+             if out.exists():
+                 result = _safe_check(self.set_name, problem, out.read_text(encoding='utf-8'), self.run, **check)
+diff --git a/forge/scheduler.py b/forge/scheduler.py
+index 3106109..c0e0f83 100644
+--- a/forge/scheduler.py
++++ b/forge/scheduler.py
+@@ -266,7 +266,7 @@ def _tokens(text):
+ class Scheduler:
+     def __init__(self, run, workers=2, max_tasks=10, budget_minutes=60, task_minutes=20, max_failures=4,
+                  agent_cmd=None, model='gpt-6.1-sol', effort='xhigh', dry_run=False, sandbox='workspace-write', ladder=None, prompt='v2', parity=None,
+-                 cooldowns=2, cooldown_minutes=10, min_free_memory=0, agent_error_limit=None):
++                 cooldowns=2, cooldown_minutes=10, min_free_memory=0):
+         if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_@-]{0,60}', run):
+             raise ValueError('轮次名只能含字母、数字、-、_ 和 @（例如 mf2f-r2@win）')
+         self.run, self.workers, self.max_tasks = run, workers, max_tasks
+@@ -286,9 +286,6 @@ class Scheduler:
+         self.records = []
+         self.last_raw = {}
+         self.agent_failures_in_a_row = 0
+-        # 连续这么多次 agent 根本没跑起来（退出码非 0、没用 token）就暂停探测，不等 max_failures：
+-        # 组合拆解把 max_failures 设得很大（单条引理证不出是常事），以前 Codex 宕机时会一直空转、把尝试次数耗光。
+-        self.agent_error_limit, self.agent_errors_in_a_row = agent_error_limit, 0
+         self.cooldowns_left, self.cooldown_seconds = cooldowns, cooldown_minutes * 60
+         self.paused_until, self.probing, self.events = 0, False, []
+         # 内存闸门（百分比，0 = 关闭）：系统空闲内存低于它时不派新活，已经在跑的不受影响。
+@@ -353,16 +350,6 @@ class Scheduler:
+             self.failures_in_a_row = 0 if row['progress'] else self.failures_in_a_row + 1
+             # agent 本身出错或卡死（退出码非 0，包括超时）连续出现，多半是 Codex 服务或网络的问题，不是题目难
+             self.agent_failures_in_a_row = self.agent_failures_in_a_row + 1 if row.get('exit') != 0 and not row['progress'] else 0
+-            self.agent_errors_in_a_row = self.agent_errors_in_a_row + 1 if row.get('exit') != 0 and not row.get('tokens') else 0
+-            if self.agent_error_limit and self.agent_errors_in_a_row >= self.agent_error_limit and not self.stop_reason \
+-                    and time.time() >= self.paused_until:
+-                if self.cooldowns_left > 0:
+-                    self.cooldowns_left -= 1
+-                    self.paused_until = time.time() + self.cooldown_seconds
+-                    self.agent_errors_in_a_row = 0
+-                    self.events.append(dict(at=row['at'], event='cooldown', seconds=self.cooldown_seconds, reason='agent_errors'))
+-                else:
+-                    self.stop_reason = f'熔断：agent 连续 {self.agent_errors_in_a_row} 次没有跑起来'
+             if self.failures_in_a_row >= self.max_failures and not self.stop_reason:
+                 if self.agent_failures_in_a_row >= self.max_failures and self.cooldowns_left > 0:
+                     # 冷却后重试：暂停派活，过一段时间探测 agent 是否恢复，恢复了就继续跑
+diff --git a/forge/tests/test_forge.py b/forge/tests/test_forge.py
+index 7b86fc0..6b7058d 100644
+--- a/forge/tests/test_forge.py
++++ b/forge/tests/test_forge.py
+@@ -2349,42 +2349,3 @@ class ShardImportTests(unittest.TestCase):
+         journal = dict(names=['c'], ledger_size=0, ledger_digest=hashlib.sha256(b'').hexdigest(), shards={str(shard): original})
+         with mock.patch.object(library, 'LEDGER', ledger):
+             self.assertTrue(library._journal_matches(journal))
+-
+-
+-class AgentOutageTests(unittest.TestCase):
+-    def test_a_codex_error_is_not_a_lemma_attempt_and_goes_back_in_the_queue(self):
+-        from forge import portfolio
+-        tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup)
+-        root = Path(tmp.name)
+-        with mock.patch.object(portfolio, 'STATE_DIR', root / 'pf'), mock.patch('forge.scheduler.RUNS', root / 'runs'), \
+-             mock.patch('forge.scheduler.DATA', root), mock.patch.object(portfolio.bench, 'load', return_value=[dict(name='p', statement=': True')]):
+-            runner = portfolio.Portfolio('t-out', workers=1, max_tasks=1000, dry_run=True)
+-            runner.items = {'p': dict(name='p', statement=': True')}
+-            runner.state = dict(run='t-out', problems={'p': dict(set='s', solved_by=None, dags={'d1': dict(skeleton='', holes=[dict(lemma='L', args=[])], status='open')})},
+-                                lemmas={'L': dict(set='s', problem='p', statement='True', hash='h', status='open', dags=['d1'], attempts=1)})
+-            runner.file_lock, runner.lemma_seconds, runner.scratch, runner.lemma_attempts = threading.Lock(), 60, root / 'scratch', 2
+-            runner.queue, runner.split, runner.depth = [], 0, 1
+-            (root / 'scratch' / 'a1').mkdir(parents=True)
+-            with mock.patch.object(runner, '_invoke', return_value=(1, '', None, False)):
+-                runner._lemma('a1', 'p', 'L')
+-        self.assertEqual(runner.state['lemmas']['L']['attempts'], 1)  # 没有多算一次
+-        self.assertEqual(runner.state['lemmas']['L']['status'], 'open')
+-        self.assertEqual(runner.queue, [('lemma', 'p', 'L')])
+-        self.assertEqual(runner.records[-1]['outcome'], 'agent_error')
+-
+-    def test_scheduler_pauses_after_consecutive_agent_errors_even_with_a_high_failure_limit(self):
+-        from forge import scheduler
+-        tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup)
+-        with mock.patch.object(scheduler, 'RUNS', Path(tmp.name)):
+-            runner = scheduler.Scheduler('t-err', workers=1, max_tasks=10, dry_run=True, max_failures=1000,
+-                                         agent_error_limit=3, cooldowns=1)
+-            runner.log = Path(tmp.name) / 't-err.jsonl'
+-            for _ in range(3):
+-                runner._record(dict(mode='x', outcome='agent_error', progress=False, exit=1, tokens=0))
+-            self.assertGreater(runner.paused_until, 0)
+-            self.assertIsNone(runner.stop_reason)
+-            runner.paused_until = 0
+-            runner._record(dict(mode='x', outcome='unsolved', progress=False, exit=0, tokens=500))  # 一次正常的失败清零
+-            for _ in range(3):
+-                runner._record(dict(mode='x', outcome='agent_error', progress=False, exit=1, tokens=0))
+-            self.assertIn('没有跑起来', runner.stop_reason)  # 冷却用完就停下，不再空转

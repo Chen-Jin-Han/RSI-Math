@@ -1,0 +1,69 @@
+diff --git a/forge/tests/test_forge.py b/forge/tests/test_forge.py
+index 7b86fc0..8e4b20b 100644
+--- a/forge/tests/test_forge.py
++++ b/forge/tests/test_forge.py
+@@ -755,37 +755,6 @@ class BenchMidBuildTests(unittest.TestCase):
+             self.assertEqual(checker.call_count, 2)
+ 
+ 
+-class BenchStaticRejectionTests(unittest.TestCase):
+-    def test_malformed_submission_is_an_unsolved_attempt(self):
+-        from forge import bench
+-        body = 'theorem p : True := trivial\ntheorem p_aux1 : True := trivial\n'   # 主定理不在最后
+-        with tempfile.TemporaryDirectory() as tmp, \
+-                mock.patch.object(bench, 'load', return_value=[dict(name='p', statement=': True')]), \
+-                mock.patch.object(bench, 'RUNS', Path(tmp)):
+-            verdict = bench.check('demo', 'p', body, 'r', 'a')
+-            self.assertFalse(verdict['solved'])
+-            self.assertIn('最后一个声明必须是主定理', verdict['reason'])
+-            record = json.loads((Path(tmp) / 'demo.r.jsonl').read_text(encoding='utf-8'))
+-            self.assertFalse(record['solved'])
+-
+-    def test_check_submission_returns_a_verdict_for_malformed_files(self):
+-        from forge.verify import check_submission
+-        task = dict(name='p', statement=': True')
+-        only_helper = check_submission(task, 'theorem p_aux1 : True := trivial\n')
+-        self.assertFalse(only_helper['ok'])
+-        self.assertIn('提交格式不合规', only_helper['reason'])
+-        disproof = check_submission(task, 'theorem p_disproof : ¬ True := sorry\ntheorem p_aux1 : True := trivial\n')
+-        self.assertEqual(disproof['kind'], 'disproved')
+-
+-    def test_malformed_bench_statement_still_raises(self):
+-        from forge.statement import StatementError
+-        from forge.verify import check_submission
+-        with mock.patch('forge.verify.run_source') as lean:
+-            with self.assertRaises(StatementError):
+-                check_submission(dict(name='p', statement='True := trivial'), 'theorem p : True := trivial\n')
+-            lean.assert_not_called()
+-
+-
+ class UpgradeRepairTests(unittest.TestCase):
+     BEFORE = ('-- forge:entry foo kind=proved origin=x\nsection\n'
+               'lemma foo_aux1 (n : ℕ) : n + 0 = n := by\n  simp\n'
+diff --git a/forge/verify.py b/forge/verify.py
+index 55e63af..d3c8e96 100644
+--- a/forge/verify.py
++++ b/forge/verify.py
+@@ -3,7 +3,7 @@ import re
+ import uuid
+ 
+ from .leanrun import ALLOWED_AXIOMS, run_source
+-from .statement import StatementError, analyse_definition, analyse_submission, closed_form, is_disproof, split_signature
++from .statement import analyse_definition, analyse_submission, closed_form, is_disproof, split_signature
+ 
+ HEADER = 'import Mathlib\nimport Mathlib2\nimport Forge\nset_option autoImplicit false\nset_option relaxedAutoImplicit false\n'
+ MODULE = re.compile(r'[A-Za-z_][A-Za-z0-9_]*(\.([A-Za-z_][A-Za-z0-9_]*|«[^«»\n]+»))*')
+@@ -50,12 +50,7 @@ def check_submission(task, body, disproof=False, timeout=300, closed=None):
+     不从任务文件里读：任务文件可以被 agent 改，读它会让一份证明按另一条命题被接受。"""
+     name = task['name']
+     disproof = disproof or is_disproof(body, name)
+-    try:
+-        names = analyse_submission(body, name, disproof)
+-    except StatementError as exc:
+-        # 提交本身格式不合规（主定理不在最后、根本没写主定理等）是一次失败的提交，不是检查出错，所以返回判定而不抛异常。
+-        # 题目自身的命题有问题时 closed_form 仍然抛异常，让数据错误显出来。
+-        return dict(ok=False, kind='disproved' if disproof else 'proved', reason=f'提交格式不合规：{exc}')
++    names = analyse_submission(body, name, disproof)
+     nonce = uuid.uuid4().hex
+     # 评测集的题目可能依赖记号设置（例如 miniF2F 的 `open Real Nat …`）；只影响解析，不影响内核里的命题。
+     opens = task.get('opens', '')

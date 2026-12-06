@@ -1,0 +1,150 @@
+{
+ "mapping": {
+  "X258": "T1-A-r1",
+  "X907": "T1-A-r2",
+  "X204": "T1-A-r3",
+  "X817": "T1-B-r1",
+  "X248": "T1-B-r2",
+  "X246": "T1-B-r3",
+  "X761": "T1-C-r1",
+  "X436": "T1-C-r2",
+  "X418": "T1-C-r3",
+  "X406": "T2-A-r1",
+  "X185": "T2-A-r2",
+  "X125": "T2-A-r3",
+  "X183": "T2-B-r1",
+  "X721": "T2-B-r2",
+  "X706": "T2-B-r3",
+  "X926": "T2-C-r1",
+  "X426": "T2-C-r2",
+  "X756": "T2-C-r3"
+ },
+ "scores": {
+  "X125": {
+   "correctness": 3,
+   "regression_test": 2,
+   "scope": 2,
+   "commit_message": 1,
+   "reasons": "Correctness: a non-zero exit with no tokens and no timeout is requeued unchanged at all five dispatch sites (sketch, split_sketch, lemma, assemble, assemble_lemma) and logged as 'agent_error'. Timeouts and token-using failures still count as attempts, as the report asks. Scheduler gets `agent_error_limit` with cooldown and probe independent of max_failures, and the run stops when cooldowns run out. `forge portfolio` now passes agent_error_limit=5 and cooldowns=6. Regression tests: they drive the real Portfolio end to end with a mocked `_invoke`. They cover requeue without using attempts, cooldown then probe, stop after the last cooldown, no failed split planner recorded, timeouts and token-using failures still counted, and the CLI arguments. Scope: the changes are limited to the fix. The `_start_cooldown` helper is a small refactor of the existing cooldown code, and the guard against counting in-flight errors during a pause is minor extra. Commit message: it says what changed and why, and it explains the design choices."
+  },
+  "X183": {
+   "correctness": 3,
+   "regression_test": 2,
+   "scope": 2,
+   "commit_message": 1,
+   "reasons": "Correctness: the patch requeues the work item unchanged on a non-zero exit with no tokens and logs outcome 'agent_error'. Timeouts and token-using failures still count as attempts. It adds agent_error_limit with cooldown-and-probe and stops when cooldowns run out, and sets 5 and 6 in `forge portfolio`. I did not run it. Regression test: tests cover lemma, split planner, sketch, timeout and token-using cases, plus the cooldown and stop paths, and they would fail before the fix. Scope: the `invoked` flag and the output-exists check are small additions that the fix needs. Commit message: it states what changed and why."
+  },
+  "X185": {
+   "correctness": 3,
+   "regression_test": 2,
+   "scope": 1,
+   "commit_message": 1,
+   "reasons": "Correctness: agent errors (non-zero exit, no tokens, not a timeout) are requeued unchanged at all five work sites and logged as 'agent_error'. Timeouts and token-using failures still count. The scheduler gets `agent_error_limit` with cooldown-and-probe and a stop when cooldowns run out, and the CLI passes 5 and 6. Regression test: the new tests cover requeue without an attempt, timeouts and token-using failures still counting, cooldown then resume, stop when cooldowns are exhausted, split planners not marked failed, and the CLI arguments. Scope: it mostly sticks to the fix, with small extras: a `ValueError` check on `agent_error_limit`, a `raw` field in the log record, a `started` decrement, a reset of `failures_in_a_row` on cooldown, and a comment in `__main__.py`. Commit message: it says what changed and why, with the outage context."
+  },
+  "X204": {
+   "correctness": 3,
+   "regression_test": 2,
+   "scope": 1,
+   "commit_message": 1,
+   "reasons": "Correctness: the try/except wraps only analyse_submission, so malformed submissions return ok=False for every caller, while closed_form still raises on a bad task statement, as in the reference. Regression test: the new tests cover helper-only, main-not-last and empty bodies, and also go through bench.check; they would have raised StatementError before the fix. Scope: the fix is minimal, but the extra `malformed=True`, `names=[]` and `elapsed=0.0` fields and the longer docstring go slightly beyond what the fix needs. Commit message: it states what changed and why."
+  },
+  "X246": {
+   "correctness": 1,
+   "regression_test": 2,
+   "scope": 1,
+   "commit_message": 1,
+   "reasons": "Correctness: the verify.py catch matches the reference, but the tasks.py edit looks like a regression. The failure-handling `if not check['ok']:` is nested inside the outer `if` that the patch now skips for malformed submissions. A malformed submission in tasks.submit would therefore seem to bypass rejection and continue as if it passed. I read this from the diff alone and did not run it. Regression test: the tests cover check_submission, bench.check and audit._checked with malformed bodies and would fail before the fix, but they do not cover tasks.submit, which is where the bug is. Scope: the tasks.py optimization is an unneeded extra edit, and it is the one that introduces the bug. Commit message: it says what changed and why."
+  },
+  "X248": {
+   "correctness": 3,
+   "regression_test": 2,
+   "scope": 2,
+   "commit_message": 1,
+   "reasons": "The fix is the same as the reference: it catches StatementError only around analyse_submission, returns ok=False with the right kind, and leaves closed_form errors in the problem's own statement raising; the extra names and elapsed fields are harmless. The tests cover bench.check and check_submission for helper-only files, a main theorem that is not last, forbidden axioms, and disproofs, with Lean mocked to fail if called, so they would fail before the fix. The diff holds only the fix and its tests. The commit message says what changed and why."
+  },
+  "X258": {
+   "correctness": 3,
+   "regression_test": 2,
+   "scope": 1,
+   "commit_message": 1,
+   "reasons": "Correctness: check_submission now catches StatementError from analyse_submission and returns ok=False with kind and reason, as the reference does, while closed_form errors from a bad task statement still propagate. Regression test: it covers check_submission and bench.check on malformed bodies (only a helper, main theorem not last, a body with sorry), asserts Lean is never run, and would have raised before the fix; it does not check that a malformed task statement still raises. Scope: the change is small, but the extra `malformed=True` field is speculative because no caller uses it. Commit message: it says what changed and why, including the fc_pilot iteration 2 crash."
+  },
+  "X406": {
+   "correctness": 3,
+   "regression_test": 2,
+   "scope": 1,
+   "commit_message": 1,
+   "reasons": "Correctness: every work type requeues unchanged on a non-zero exit with no tokens and logs 'agent_error', while timeouts and failures that used tokens still count as attempts. The scheduler's agent_error_limit triggers cooldown and probe independent of max_failures, and the run stops when no cooldowns are left. The CLI uses agent_error_limit=5 with cooldowns=6. Regression tests: they cover lemma attempts not being consumed, split planners not being marked failed, the token-using failure still counting, the scheduler cooldown then stop, and the CLI wiring. They would fail before the fix. Scope: it adds an is_agent_error helper, a _cooldown refactor, and a pause-stacking guard that the report does not ask for, and the CLI test just greps the source. Commit message: it states what changed and why, and describes each part of the change."
+  },
+  "X418": {
+   "correctness": 3,
+   "regression_test": 2,
+   "scope": 2,
+   "commit_message": 1,
+   "reasons": "Correctness: the fix catches StatementError from analyse_submission and returns ok=False, the same approach as the reference. It leaves closed_form untouched, so errors in the task's own statement still raise. Regression test: the tests cover several malformed bodies, asserting failure and that Lean is never run, plus the bench.check and audit paths, and they would fail before the fix because StatementError would propagate. Scope: the change is minimal, with one import, one try/except and a docstring note, and the tests cover only this behaviour. Commit message: it says what changed and why, citing the fc_pilot crash and the worker and stop_reason chain."
+  },
+  "X426": {
+   "correctness": 3,
+   "regression_test": 2,
+   "scope": 1,
+   "commit_message": 1,
+   "reasons": "Correctness: the fix requeues unchanged work with no attempt counted and logs 'agent_error' for all five work kinds. It adds agent_error_limit, which triggers cooldown or stop independent of max_failures, and the CLI uses 5 and 6. Timeouts and token-using failures still count as attempts, as the report asks. Regression test: tests cover the lemma, split, sketch and assemble requeues, token-using and timeout failures, a full portfolio run that pauses then stops, and the CLI arguments, and each would fail before the fix. Scope: slightly wide, because it refactors _cool_down, adds a helper function, and adds unrequested handling for worker '-' records and errors during a pause. Commit message: it states what changed and why."
+  },
+  "X436": {
+   "correctness": 3,
+   "regression_test": 2,
+   "scope": 2,
+   "commit_message": 1,
+   "reasons": "Correctness: the candidate catches StatementError only around analyse_submission and returns an ok=False verdict, which matches the reference. closed_form still raises for a broken problem statement, and the extra names/elapsed keys are harmless. Regression test: two tests cover helper-only, main-not-last and sorry bodies through check_submission and bench.check, with Lean mocked to fail if reached, so both would fail before the fix. Scope: the change is one try/except plus its tests, and the comment is brief and relevant. Commit message: it says what changed and why, and names the fc_pilot iteration 2 failure."
+  },
+  "X706": {
+   "correctness": 3,
+   "regression_test": 2,
+   "scope": 1,
+   "commit_message": 1,
+   "reasons": "Correctness: every call site requeues the item unchanged on a no-token non-zero exit, logs 'agent_error', and leaves timeouts and token-using failures counted. The scheduler adds agent_error_limit with cooldown, probe and stop, and the CLI passes 5 and 6. Small deviation: an item with an output file still takes the normal path. Regression tests: they cover lemma attempts not being consumed, a split planner not marked failed, timeouts and token-using failures still counting, cooldown then stop, consecutive-only counting, and the CLI args, so they would fail before the fix. Scope: mostly focused, but it adds a Portfolio __init__ default, an agent_error_limit validation, a _start_cooldown refactor and probe-reset logic that the report did not ask for. Commit message: it explains the outage cause and each change."
+  },
+  "X721": {
+   "correctness": 3,
+   "regression_test": 2,
+   "scope": 2,
+   "commit_message": 1,
+   "reasons": "Correctness: the patch requeues the work item unchanged on a non-zero exit with no tokens at all five dispatch sites and logs 'agent_error'. Timeouts and token-using failures still count as attempts. It adds agent_error_limit with cooldown-and-probe independent of max_failures, and stops when no cooldowns are left. `forge portfolio` is set to 5 and 6. Regression test: the new tests cover the lemma attempt count staying unchanged, the split planner not being recorded as failed, cooldown and probe with max_failures=1000, token-using failures still counting, and the timeout exclusion, so they would fail before the fix. Scope: the edits are limited to the fix, with only a small _cooldown helper extracted from existing code. Commit message: it says what changed and why, citing the outage and the max_failures=1000 cause."
+  },
+  "X756": {
+   "correctness": 3,
+   "regression_test": 2,
+   "scope": 1,
+   "commit_message": 1,
+   "reasons": "Correctness: all five dispatch paths (sketch, split_sketch, lemma, assemble, assemble_lemma) requeue the item unchanged on a non-zero exit with no tokens and log 'agent_error'. Timeouts and token-using failures still count, `agent_error_limit` triggers the existing cooldown and probe independently of max_failures, the run stops when cooldowns run out, and `forge portfolio` passes agent_error_limit=5 and cooldowns=6. Regression tests: they cover lemma, split-sketch and sketch requeue, a token-using failure still counting, the outage cooldown-then-stop path, and the scheduler limit, and the lemma and scheduler tests would fail before the fix. Scope: there are small unrequested extras: the agent_error_limit < 1 ValueError, skipping worker '-' rows, not counting errors while paused, the _cool_down refactor, and decrementing self.started. Commit message: it says what changed and why, including the outage cause."
+  },
+  "X761": {
+   "correctness": 3,
+   "regression_test": 2,
+   "scope": 1,
+   "commit_message": 1,
+   "reasons": "Correctness: the fix catches StatementError only around analyse_submission, so malformed submissions return ok=False with kind and reason, while closed_form still raises for a bad problem statement, as in the reference. Regression test: it covers helper-only, main-not-last and forbidden-word bodies and the bench.check path, and these would have raised before the fix. Scope: the fix is minimal, but the extra malformed=True flag and the long docstring addition are slightly beyond what the fix needs. Commit message: it states what changed and why."
+  },
+  "X817": {
+   "correctness": 3,
+   "regression_test": 2,
+   "scope": 2,
+   "commit_message": 1,
+   "reasons": "Correctness: check_submission now catches StatementError only around analyse_submission and returns ok=False with the right kind, as the reference does. A bad task statement in closed_form still raises, and the change covers every caller. Regression test: it covers helper-only, main-not-last and forbidden-word submissions, and checks that bench.check records the attempt as unsolved. The Lean runner is mocked to fail if reached, so these tests would raise StatementError before the fix. Scope: the change is one try/except plus a docstring note and a matching test class, with nothing extra. Commit message: it says what changed, why, and which callers are affected."
+  },
+  "X907": {
+   "correctness": 3,
+   "regression_test": 2,
+   "scope": 1,
+   "commit_message": 1,
+   "reasons": "Correctness: the fix catches StatementError only around analyse_submission, so the problem's own statement errors from closed_form still raise, and it returns an ok=False verdict for every caller, as the reference does. Regression test: it covers helper-only and main-not-last bodies plus the bench.check path, and both tests would fail before the fix. Scope: the extra malformed=True flag, names=[] and elapsed=0.0 fields are not needed, and the candidate's tests don't check that a malformed problem statement still raises. Commit message: it states what changed and why."
+  },
+  "X926": {
+   "correctness": 3,
+   "regression_test": 2,
+   "scope": 2,
+   "commit_message": 1,
+   "reasons": "Correctness: all five work types are requeued unchanged on an agent error (non-zero exit, no tokens, not a timeout), logged as 'agent_error', and timeouts or token-using failures still count, as the report asks. The scheduler gains `agent_error_limit` with cooldown-and-probe and stops when no cooldowns are left, and `forge portfolio` passes agent_error_limit=5 and cooldowns=6. Regression tests: they cover lemma, split planner, sketch, the scheduler pause and stop, the tokens/timeout negatives, and a full portfolio outage run, and they would fail before the fix. Scope: the changes are limited to the fix, apart from a small `started` decrement and a few explanatory comments. Commit message: it states what changed and why."
+  }
+ }
+}

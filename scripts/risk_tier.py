@@ -50,7 +50,6 @@ RULES = [
     ('high', 'lean/lake-manifest.json'),
     ('high', '.github/*'),
     ('high', 'scripts/risk_tier.py'),
-    ('high', 'docs/DEVELOPMENT.md'),
     ('high', 'CLAUDE.md'),
     ('high', 'AGENTS.md'),
     # low: machine-written library and run output (CI replays the library), and prose.

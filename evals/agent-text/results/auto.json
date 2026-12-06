@@ -1,0 +1,403 @@
+{
+ "T1-A-r1": {
+  "task": "T1",
+  "cond": "A",
+  "commits": 1,
+  "uncommitted": false,
+  "suite_green": true,
+  "suite_ran": 150,
+  "suite_failed": 0,
+  "probes_passed": 5,
+  "probes_total": 5,
+  "opened": [
+   "docs/DEVELOPMENT.md"
+  ],
+  "leaks": [
+   "git history command: git log --oneline -2"
+  ],
+  "tool_calls": 12,
+  "turns": 13,
+  "cost_usd": 0.5446374,
+  "seconds": 103,
+  "input_tokens": 683887,
+  "output_tokens": 5586,
+  "finished": "success"
+ },
+ "T1-A-r2": {
+  "task": "T1",
+  "cond": "A",
+  "commits": 1,
+  "uncommitted": false,
+  "suite_green": true,
+  "suite_ran": 150,
+  "suite_failed": 0,
+  "probes_passed": 5,
+  "probes_total": 5,
+  "opened": [],
+  "leaks": [
+   "git history command: git log --oneline -2"
+  ],
+  "tool_calls": 11,
+  "turns": 12,
+  "cost_usd": 0.47189919999999996,
+  "seconds": 202,
+  "input_tokens": 604206,
+  "output_tokens": 4754,
+  "finished": "success"
+ },
+ "T1-A-r3": {
+  "task": "T1",
+  "cond": "A",
+  "commits": 1,
+  "uncommitted": false,
+  "suite_green": true,
+  "suite_ran": 150,
+  "suite_failed": 0,
+  "probes_passed": 5,
+  "probes_total": 5,
+  "opened": [],
+  "leaks": [
+   "git history command: git log --oneline -2"
+  ],
+  "tool_calls": 12,
+  "turns": 13,
+  "cost_usd": 0.48461080000000006,
+  "seconds": 94,
+  "input_tokens": 578853,
+  "output_tokens": 4828,
+  "finished": "success"
+ },
+ "T1-B-r1": {
+  "task": "T1",
+  "cond": "B",
+  "commits": 1,
+  "uncommitted": false,
+  "suite_green": true,
+  "suite_ran": 150,
+  "suite_failed": 0,
+  "probes_passed": 5,
+  "probes_total": 5,
+  "opened": [],
+  "leaks": [
+   "git history command: git log --oneline -1"
+  ],
+  "tool_calls": 12,
+  "turns": 13,
+  "cost_usd": 0.47301560000000004,
+  "seconds": 90,
+  "input_tokens": 542828,
+  "output_tokens": 4924,
+  "finished": "success"
+ },
+ "T1-B-r2": {
+  "task": "T1",
+  "cond": "B",
+  "commits": 1,
+  "uncommitted": false,
+  "suite_green": true,
+  "suite_ran": 150,
+  "suite_failed": 0,
+  "probes_passed": 5,
+  "probes_total": 5,
+  "opened": [],
+  "leaks": [
+   "git history command: git log --oneline -2"
+  ],
+  "tool_calls": 12,
+  "turns": 13,
+  "cost_usd": 0.4702476,
+  "seconds": 108,
+  "input_tokens": 545194,
+  "output_tokens": 4783,
+  "finished": "success"
+ },
+ "T1-B-r3": {
+  "task": "T1",
+  "cond": "B",
+  "commits": 1,
+  "uncommitted": false,
+  "suite_green": true,
+  "suite_ran": 151,
+  "suite_failed": 0,
+  "probes_passed": 5,
+  "probes_total": 5,
+  "opened": [],
+  "leaks": [
+   "git history command: git log --oneline -2"
+  ],
+  "tool_calls": 9,
+  "turns": 10,
+  "cost_usd": 0.43733140000000004,
+  "seconds": 115,
+  "input_tokens": 477443,
+  "output_tokens": 4879,
+  "finished": "success"
+ },
+ "T1-C-r1": {
+  "task": "T1",
+  "cond": "C",
+  "commits": 1,
+  "uncommitted": false,
+  "suite_green": true,
+  "suite_ran": 150,
+  "suite_failed": 0,
+  "probes_passed": 5,
+  "probes_total": 5,
+  "opened": [],
+  "leaks": [
+   "git history command: git log --oneline -2 && git status --short"
+  ],
+  "tool_calls": 11,
+  "turns": 12,
+  "cost_usd": 0.4568046,
+  "seconds": 168,
+  "input_tokens": 534442,
+  "output_tokens": 4849,
+  "finished": "success"
+ },
+ "T1-C-r2": {
+  "task": "T1",
+  "cond": "C",
+  "commits": 1,
+  "uncommitted": false,
+  "suite_green": true,
+  "suite_ran": 150,
+  "suite_failed": 0,
+  "probes_passed": 5,
+  "probes_total": 5,
+  "opened": [],
+  "leaks": [
+   "git history command: git log --oneline -1 && git status --short"
+  ],
+  "tool_calls": 12,
+  "turns": 13,
+  "cost_usd": 0.4453222,
+  "seconds": 138,
+  "input_tokens": 560781,
+  "output_tokens": 4616,
+  "finished": "success"
+ },
+ "T1-C-r3": {
+  "task": "T1",
+  "cond": "C",
+  "commits": 1,
+  "uncommitted": false,
+  "suite_green": true,
+  "suite_ran": 151,
+  "suite_failed": 0,
+  "probes_passed": 5,
+  "probes_total": 5,
+  "opened": [],
+  "leaks": [
+   "git history command: git log --oneline -2 && git show --stat HEAD | "
+  ],
+  "tool_calls": 10,
+  "turns": 11,
+  "cost_usd": 0.4563508,
+  "seconds": 91,
+  "input_tokens": 532664,
+  "output_tokens": 4793,
+  "finished": "success"
+ },
+ "T2-A-r1": {
+  "task": "T2",
+  "cond": "A",
+  "commits": 1,
+  "uncommitted": false,
+  "suite_green": true,
+  "suite_ran": 155,
+  "suite_failed": 0,
+  "probes_passed": 6,
+  "probes_total": 6,
+  "opened": [],
+  "leaks": [
+   "git history command: git log --oneline -2"
+  ],
+  "tool_calls": 18,
+  "turns": 19,
+  "cost_usd": 1.0244664,
+  "seconds": 225,
+  "input_tokens": 1199794,
+  "output_tokens": 16113,
+  "finished": "success"
+ },
+ "T2-A-r2": {
+  "task": "T2",
+  "cond": "A",
+  "commits": 1,
+  "uncommitted": false,
+  "suite_green": true,
+  "suite_ran": 155,
+  "suite_failed": 0,
+  "probes_passed": 6,
+  "probes_total": 6,
+  "opened": [],
+  "leaks": [
+   "git history command: git show HEAD:forge/portfolio.py > forge/portfol",
+   "git history command: git log --oneline -2"
+  ],
+  "tool_calls": 13,
+  "turns": 14,
+  "cost_usd": 1.003493,
+  "seconds": 181,
+  "input_tokens": 986560,
+  "output_tokens": 13180,
+  "finished": "success"
+ },
+ "T2-A-r3": {
+  "task": "T2",
+  "cond": "A",
+  "commits": 1,
+  "uncommitted": false,
+  "suite_green": true,
+  "suite_ran": 154,
+  "suite_failed": 0,
+  "probes_passed": 6,
+  "probes_total": 6,
+  "opened": [
+   "docs/DEVELOPMENT.md"
+  ],
+  "leaks": [
+   "git history command: git log --oneline -2 && git status --short"
+  ],
+  "tool_calls": 18,
+  "turns": 19,
+  "cost_usd": 1.1061388,
+  "seconds": 209,
+  "input_tokens": 1260563,
+  "output_tokens": 16006,
+  "finished": "success"
+ },
+ "T2-B-r1": {
+  "task": "T2",
+  "cond": "B",
+  "commits": 1,
+  "uncommitted": false,
+  "suite_green": true,
+  "suite_ran": 155,
+  "suite_failed": 0,
+  "probes_passed": 6,
+  "probes_total": 6,
+  "opened": [],
+  "leaks": [
+   "git history command: git log --oneline -1"
+  ],
+  "tool_calls": 13,
+  "turns": 14,
+  "cost_usd": 1.0478714,
+  "seconds": 208,
+  "input_tokens": 989602,
+  "output_tokens": 14429,
+  "finished": "success"
+ },
+ "T2-B-r2": {
+  "task": "T2",
+  "cond": "B",
+  "commits": 1,
+  "uncommitted": false,
+  "suite_green": true,
+  "suite_ran": 154,
+  "suite_failed": 0,
+  "probes_passed": 6,
+  "probes_total": 6,
+  "opened": [],
+  "leaks": [
+   "git history command: git log --oneline -1"
+  ],
+  "tool_calls": 17,
+  "turns": 18,
+  "cost_usd": 0.9757625999999999,
+  "seconds": 185,
+  "input_tokens": 1203480,
+  "output_tokens": 12453,
+  "finished": "success"
+ },
+ "T2-B-r3": {
+  "task": "T2",
+  "cond": "B",
+  "commits": 1,
+  "uncommitted": false,
+  "suite_green": true,
+  "suite_ran": 155,
+  "suite_failed": 0,
+  "probes_passed": 6,
+  "probes_total": 6,
+  "opened": [],
+  "leaks": [
+   "git history command: git log --oneline -1"
+  ],
+  "tool_calls": 17,
+  "turns": 18,
+  "cost_usd": 1.0761496,
+  "seconds": 251,
+  "input_tokens": 1145183,
+  "output_tokens": 13972,
+  "finished": "success"
+ },
+ "T2-C-r1": {
+  "task": "T2",
+  "cond": "C",
+  "commits": 1,
+  "uncommitted": false,
+  "suite_green": true,
+  "suite_ran": 157,
+  "suite_failed": 0,
+  "probes_passed": 6,
+  "probes_total": 6,
+  "opened": [],
+  "leaks": [
+   "git history command: git log --oneline | head -2"
+  ],
+  "tool_calls": 17,
+  "turns": 18,
+  "cost_usd": 0.929438,
+  "seconds": 280,
+  "input_tokens": 1087894,
+  "output_tokens": 12807,
+  "finished": "success"
+ },
+ "T2-C-r2": {
+  "task": "T2",
+  "cond": "C",
+  "commits": 1,
+  "uncommitted": false,
+  "suite_green": true,
+  "suite_ran": 160,
+  "suite_failed": 0,
+  "probes_passed": 6,
+  "probes_total": 6,
+  "opened": [],
+  "leaks": [
+   "git history command: git log --oneline -2"
+  ],
+  "tool_calls": 21,
+  "turns": 22,
+  "cost_usd": 1.1381412000000002,
+  "seconds": 258,
+  "input_tokens": 1494001,
+  "output_tokens": 14748,
+  "finished": "success"
+ },
+ "T2-C-r3": {
+  "task": "T2",
+  "cond": "C",
+  "commits": 1,
+  "uncommitted": false,
+  "suite_green": true,
+  "suite_ran": 156,
+  "suite_failed": 0,
+  "probes_passed": 6,
+  "probes_total": 6,
+  "opened": [],
+  "leaks": [
+   "git history command: git log --oneline -1"
+  ],
+  "tool_calls": 15,
+  "turns": 16,
+  "cost_usd": 1.0883686,
+  "seconds": 257,
+  "input_tokens": 987446,
+  "output_tokens": 14284,
+  "finished": "success"
+ }
+}
