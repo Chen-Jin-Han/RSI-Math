@@ -1,0 +1,55 @@
+name: pr-rules
+
+# Rules a reviewer would otherwise have to remember: title format, a Verification section, PR size,
+# and for medium/high risk an "/approve" review from the project lead on the current head commit.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  pull_request_review:
+    types: [submitted, dismissed]
+
+concurrency:
+  group: pr-rules-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - name: Risk tier
+        id: tier
+        env:
+          BASE: origin/${{ github.event.pull_request.base.ref }}
+        run: echo "tier=$(python3 scripts/risk_tier.py --base "$BASE" | head -1)" >> "$GITHUB_OUTPUT"
+      - name: Judging code and its results are in separate PRs
+        env:
+          BASE: origin/${{ github.event.pull_request.base.ref }}
+        run: python3 scripts/risk_tier.py --strict --base "$BASE"
+      - name: Title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: python3 scripts/check_pr.py title "$TITLE"
+      - name: Verification section
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          TIER: ${{ steps.tier.outputs.tier }}
+        run: printf '%s' "$BODY" | python3 scripts/check_pr.py body "$TIER"
+      - name: Size
+        env:
+          BASE: origin/${{ github.event.pull_request.base.ref }}
+        run: python3 scripts/check_pr.py size --base "$BASE"
+      - name: Approval on the head commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TIER: ${{ steps.tier.outputs.tier }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          URL: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/reviews
+        run: gh api --paginate --slurp "$URL" | python3 -c 'import json,sys; print(json.dumps(sum(json.load(sys.stdin), [])))' | python3 scripts/check_pr.py approval "$TIER" "$HEAD"

@@ -1,4 +1,6 @@
+import contextlib
 import importlib.util
+import io
 import unittest
 from pathlib import Path
 
@@ -30,6 +32,19 @@ class RiskTierTests(unittest.TestCase):
         self.assertEqual(risk_tier.classify(['ROADMAP.md', 'forge/scheduler.py'])[0], 'medium')
         self.assertEqual(risk_tier.classify(['forge/data/ledger.jsonl', 'forge/library.py'])[0], 'high')
         self.assertEqual(risk_tier.classify([])[0], 'low')
+
+    def test_judging_code_and_results_are_not_mixed(self):
+        self.assertTrue(risk_tier.mixed_problems(['forge/verify.py', 'forge/data/ledger.jsonl']))
+        self.assertTrue(risk_tier.mixed_problems(['lean/Forge.lean', 'lean/Mathlib2/Shard/S0001.lean']))
+        self.assertEqual(risk_tier.mixed_problems(['forge/scheduler.py', 'forge/data/ledger.jsonl']), [])
+        self.assertEqual(risk_tier.mixed_problems(['forge/verify.py', 'forge/tests/test_forge.py']), [])
+        self.assertEqual(risk_tier.mixed_problems(['CLAUDE.md', 'forge/data/runs/x.jsonl']), [])
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(risk_tier.main(['--strict', 'forge/bench.py', 'forge/data/bench/runs/r.jsonl']), 1)
+            self.assertEqual(risk_tier.main(['--strict', 'forge/bench.py']), 0)
+
+    def test_every_tier_says_what_it_needs(self):
+        self.assertEqual(set(risk_tier.NEEDS), set(risk_tier.ORDER))
 
 
 if __name__ == '__main__':

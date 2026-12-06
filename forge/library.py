@@ -239,7 +239,8 @@ def _publish(message, result, state=None):
             return _publish(message, result, state)
     else:
         body = '由 `forge snapshot` 生成的库与实验数据快照（风险级别：低）。CI 核对台账与分片、重建并审计全库，通过后自动合并。'
-        created = _gh('pr', 'create', '--base', 'main', '--head', branch, '--title', f'data: {message}', '--body', body)
+        title = message if message.startswith('data:') else f'data: {message}'  # 快照提交信息常已带 data: 前缀
+        created = _gh('pr', 'create', '--base', 'main', '--head', branch, '--title', title, '--body', body)
         if created.returncode:
             return dict(result, ok=False, published=False, branch=branch, reason='开 PR 失败', error=created.stderr.strip()[-500:])
         pr = dict(url=created.stdout.strip().splitlines()[-1], autoMergeRequest=None)

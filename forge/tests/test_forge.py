@@ -1802,6 +1802,12 @@ store.write_text(json.dumps(prs))
         self.assertEqual(self.git('rev-parse', 'main', cwd=self.origin), self.git('rev-parse', 'HEAD~1'))  # main 没被直接推
         self.assertIn('--auto --squash', self.log.read_text())
 
+    def test_snapshot_pr_title_has_one_data_prefix(self):
+        self._write('forge/data/ledger.jsonl', 'a\nb\n')
+        self.assertTrue(self.library.snapshot('data: two entries')['published'])
+        self.assertIn('--title data: two entries --body', self.log.read_text())
+        self.assertNotIn('data: data:', self.log.read_text())
+
     def test_snapshot_refuses_when_local_main_has_unreviewed_code(self):
         self._write('app.py', 'x = 3\n')
         self.git('commit', '-q', '-am', 'code on main')
