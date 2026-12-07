@@ -3,17 +3,14 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "mathlib2-demo"
-version = "0.3.0"
-description = "本地优先的数学发现与 Lean 验证演示"
+name = "ai-formal-verification"
+version = "0.4.0"
+description = "用 Lean 4 审计数学与计算机论文：forge 流水线"
 requires-python = ">=3.11"
-dependencies = ["streamlit>=1.67,<2", "anthropic>=2.8"]
+dependencies = ["anthropic>=2.8"]
 
 [project.optional-dependencies]
 pdf = ["pypdf>=5,<7", "fonttools>=4.60,<5"]
 
-[project.scripts]
-mathlib2 = "mathlib2.cli:main"
-
 [tool.setuptools.packages.find]
-include = ["mathlib2*", "forge*"]
+include = ["forge*"]

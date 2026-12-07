@@ -39,12 +39,8 @@
 ### 第 1 步：整理（原则 5、6，当前）
 
 - [x] 把过去的成果和教训写成 skill：`.claude/skills/project-lessons/SKILL.md`，只收有运行记录的结论。
-- [ ] 清理和论文审计无关、拖慢开发的旧代码。候选（要先确认没人在用）：
-  - `phase2/`（约 2900 个文件、47 MB）、`mathlib2_gateway/`：早期原型，`forge` 不引用。
-  - `app.py`、`DEMO.md`、`VALIDATION.md`、`run-demo.*`、`docs/workbench.md`：v0.2/v0.3 Streamlit 工作台；`tests/` 里对应的测试。
-  - `mathlib2/`：只有 `forge/paper.py` 用到 `mathlib2.ingest`，先把它挪进 `forge` 再删。
-  - 根目录的两份 PDF（`2408.15180v2.pdf`、`s40753-021-00140-1.pdf`）。
-  - `forge improve` 提示词调优循环：13 轮无收益，降为不维护。
+- [x] 删掉和论文审计无关的旧原型（2026-12-07）：`phase2/`、`mathlib2_gateway/`、v0.2/v0.3 Streamlit 工作台（`app.py`、`mathlib2/` 等）及其测试、脚本和报告，根目录的两份 PDF。`forge paper` 用到的论文解析已有一份在 `forge/ingest.py`、`forge/structures.py`。旧文件见 git 历史。
+- [ ] `forge improve` 提示词调优循环：13 轮无收益，降为不维护。
 
 ### 第 2 步：一篇论文一键体检（原则 2、3）
 

@@ -1,9 +1,0 @@
-import Mathlib.RingTheory.Polynomial.Radical
-theorem p2_n001 (p2v0 : Nat) (p2v1 : Nat) (p2v2 : Nat) (p2v3 : Nat) (p2v4 : Nat) (p2v5 : Nat) (p2v6 : Nat) (h0 : (p2v0 ≤ p2v4)) (h1 : (p2v0 ≤ p2v5)) (h2 : (p2v5 ≤ p2v6)) (h3 : (p2v4 ≤ p2v1)) (h4 : (p2v3 ≤ p2v0)) (h5 : (p2v6 ≤ p2v2)) (h6 : (p2v1 ∣ p2v3)) : (p2v3 ≤ p2v3) := by
-  exact @Preorder.le_refl Nat _ p2v3
-
-theorem p2_n002 (p2v0 : Nat) (p2v1 : Nat) (p2v2 : Nat) (p2v3 : Nat) (p2v4 : Nat) (p2v5 : Nat) (p2v6 : Nat) (h0 : (p2v0 ≤ p2v4)) (h1 : (p2v0 ≤ p2v5)) (h2 : (p2v5 ≤ p2v6)) (h3 : (p2v4 ≤ p2v1)) (h4 : (p2v3 ≤ p2v0)) (h5 : (p2v6 ≤ p2v2)) (h6 : (p2v1 ∣ p2v3)) : (p2v3 ≤ p2v4) := by
-  exact @LE.le.trans Nat _ p2v3 p2v0 p2v4 h4 h0
-
-#print axioms p2_n001
-#print axioms p2_n002

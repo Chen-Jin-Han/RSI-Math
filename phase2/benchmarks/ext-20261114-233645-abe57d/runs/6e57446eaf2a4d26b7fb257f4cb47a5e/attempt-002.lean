@@ -1,9 +1,0 @@
-import Mathlib.RingTheory.Polynomial.Radical
-theorem p2_n001 (p2v0 : Nat) (p2v1 : Nat) (p2v2 : Nat) (p2v3 : Nat) (h0 : (p2v2 < p2v0)) (h1 : (p2v3 ∣ p2v0)) (h2 : (p2v1 ∣ p2v3)) : (1 ≤ p2v0) := by
-  exact @Nat.one_le_of_lt p2v2 p2v0 h0
-
-theorem p2_n002 (p2v0 : Nat) (p2v1 : Nat) (p2v2 : Nat) (p2v3 : Nat) (h0 : (p2v2 < p2v0)) (h1 : (p2v3 ∣ p2v0)) (h2 : (p2v1 ∣ p2v3)) : (p2v1 ∣ p2v0) := by
-  exact @Dvd.dvd.trans Nat _ p2v1 p2v3 p2v0 h2 h1
-
-#print axioms p2_n001
-#print axioms p2_n002

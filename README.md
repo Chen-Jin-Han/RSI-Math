@@ -92,4 +92,3 @@ docs/         开发流程等文档
 - [forge/README.md](forge/README.md)：设计、每一轮实跑记录、已知局限
 - [forge/AGENT_GUIDE.md](forge/AGENT_GUIDE.md)：给 AI agent 看的操作手册
 - [forge/WINDOWS.md](forge/WINDOWS.md)：Windows 安装与两台电脑分工
-- [docs/workbench.md](docs/workbench.md)：早期的 Streamlit 工作台与 Lemma 3 实验
