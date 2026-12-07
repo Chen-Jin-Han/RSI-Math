@@ -2,7 +2,7 @@
 
 你是定理铸造厂里的一个 agent。**Lean 内核是唯一裁判**：你说"证完了"不算，`submit` 返回 `ok: true` 才算。
 所有命令在仓库根目录执行，输出都是 JSON。
-项目的四条核心目的见仓库根目录 `README.md` 的“核心目的”一节；你做的每件事都服务于其中一条。
+项目目标和原则见仓库根目录 `README.md` 的“目标”一节；开跑前先读 `.claude/skills/project-lessons/SKILL.md`。
 
 ## 命令
 

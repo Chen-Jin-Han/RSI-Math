@@ -1,6 +1,8 @@
-# RSI Math
+# AI-formal-verification
 
-项目目的见 README 的「核心目的」，不得改写。
+项目目标和六条原则见 README 的「目标」，不得改写。
+
+开始任何论文审计或证明实验之前，先读 [.claude/skills/project-lessons/SKILL.md](.claude/skills/project-lessons/SKILL.md)（过去的真实结果与教训）。先让直接 Agent 试，它做不到时才用本项目的流水线。
 
 ## 开发流程
 

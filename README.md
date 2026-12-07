@@ -1,35 +1,40 @@
-# RSI Math
+# AI-formal-verification
 
-**一个会自己变强的数学 AI，每一步都由 Lean 验证。**
+**用 Lean 4 检查论文里的数学对不对。每条结论都由 Lean 内核判定，不靠 AI 自己说。**
 
-它拿真实论文的命题和未解决的问题当考题：证得出的进定理库，证不出的拆成小引理留给下一轮，
-改进自己的提示词和工具时必须在固定难题集上真的变好才采纳。衡量它的只有一条曲线：同一组难题的解出率随轮次上升。
-
-方向与路线图见 [ROADMAP.md](ROADMAP.md)。
+方向与路线图见 [ROADMAP.md](ROADMAP.md)；给 AI agent 的入口见 [AGENTS.md](AGENTS.md)。
 
 > 早期开发中。接口、目录和数据格式随时可能变。改动通过 PR 进入 `main`，流程见 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)。
-> 命令行和内部代码目前仍叫 `forge`（流水线的内部名），对外统一叫 RSI Math。
+> 项目曾叫 RSI Math（2026-11-16 至 12-07）。命令行和内部代码仍叫 `forge`（流水线的内部名）。
 
-## 核心目的（项目创始人原话，不得改写）
+## 一句话说明（给不做数学的人）
 
-1. 用lean4审核目前人类已有的、能用lean4实现和验证的数学论文，全部用lean4实现并验证一遍；
+一篇论文里有几十条“定理”，审稿人很少逐条验算，写错了可能多年没人发现。
+我们让 AI 把每条结论翻译成计算机能检查的语言（Lean 4），再让计算机一步步核对：
+对的放进定理库以后直接复用，错的给出反例。最后得到一份“体检报告”。
 
-2. 用lean4尝试构建新的问题，实现一个AI native版本的mathlib证明大全——mathlib2——比现有人类数学家构建的mathlib要大一两个数量级；
+## 目标（项目负责人原话，2026-12-07，不得改写）
 
-3. 当人类尝试定义新的问题的时候，先从mathlib和mathlib2中搜索已有近似证明，尝试拆分成DAG的lemma形式，用mathlib2更加快速便捷地实现部分证明；
+用 lean4去审计中国所有的 Math Paper 和所有能用 lean 验证的 computer science Paper。
 
-4. 最后用大量、超大量的AI Agent尝试大量、巨大量、无限提出新的问题，并且并行in parallel用已有mathlib2去验证或者证伪这些新问题，最后由数学家 cherry pick出其中有价值的问题和完整证明方案出来。
+### 原则（原话）
 
-这四条是项目的目的；路线图、评测和工程决定都是为它们服务的手段。和这四条冲突的计划要改计划，不改目的。
+1. 只有当比直接用 Agent 进行 lean4 验证更有效、高效或能解决原 Agent 无法解决问题时才使用该项目。
+2. 要做爸妈，领导，小白都能看懂的产品，做好可视化和按钮，要容易安装，容易接入使用。
+3. Agent-Friendly，Agent 是第一公民。
+4. 把正确的 Paper 加到 library 里，方便复用。
+5. 如果有代码或文档导致效率变低或者准确性出现问题应及时清理和整理。
+6. 将以前的成果和失败/教训总结为 memory / skill（不要 Agent 判断，而是总结之前的真实结果） 方便后续Agent 使用。
+
+路线图、评测和工程决定都为这个目标服务；和它冲突的计划要改计划，不改目标。
 
 ## 现在能做什么
 
 | | 现状 |
 |---|---|
-| 定理库 Mathlib2 | 1030 条定理（919 证明、111 证伪）、128 条定义，全部由 Lean 内核检查并可整库重放 |
-| 论文体检 | 6 篇论文逐条形式化并证明，发现 1 处计算错误；另有 19 篇新论文在做双人形式化（238 条命题） |
-| 评测 | miniF2F 234/243；PutnamBench 抽样 40/40（Codex gpt-6.1-sol） |
-| 调度 | 用 Codex 等外部 agent 批量证明、跑评测、复核论文，可多台电脑分工 |
+| 定理库 Mathlib2 | 1124 条定理（1007 证明、117 证伪）、160 条定义，全部由 Lean 内核检查并可整库重放 |
+| 论文体检 | 早期 6 篇逐条证明，发现 1 处已发表的计算错误；19 篇 2026-11 arXiv 论文、199 条命题做了双人形式化；另 2 篇（1909.06982、2606.19046）完整体检，后者发现 3 处论文问题 |
+| 和“直接用 Agent”比 | 有赢有输，见 [经验与教训](.claude/skills/project-lessons/SKILL.md)：难题上引理拆解能解出直接证明解不出的题，简单题上直接证明更省 |
 
 所有数字都是自测，细节和局限见 [forge/README.md](forge/README.md)。
 
@@ -46,7 +51,7 @@ curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf 
 
 ```bash
 # 2. 取代码
-git clone https://github.com/dabuliudi/AI-Math-proof.git && cd AI-Math-proof
+git clone https://github.com/dabuliudi/RSI-Math.git && cd RSI-Math
 ```
 
 ```bash
@@ -78,7 +83,8 @@ Windows 用 `forge.cmd` 代替 `./forge.sh`，步骤见 [forge/WINDOWS.md](forge
 forge/        流水线：分诊、入库、调度、评测、复核（Python）
 lean/         Lean 工程；Mathlib2 库在 lean/Mathlib2/
 forge/data/   任务队列、台账、评测集、运行记录
-docs/         早期工作台的文档
+docs/         开发流程等文档
+.claude/skills/project-lessons/  过去的真实结果与教训（agent 开跑前先读）
 ```
 
 ## 更多
