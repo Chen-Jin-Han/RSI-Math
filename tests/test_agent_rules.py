@@ -27,10 +27,11 @@ class AgentRuleTests(unittest.TestCase):
 
     def test_paths_named_in_root_instructions_exist(self):
         text = (ROOT / 'CLAUDE.md').read_text(encoding='utf-8')
-        for token in re.findall(r'`([^`\s]+)`|\]\(([^)\s]+)\)', text):
-            path = next(t for t in token if t)
-            if re.fullmatch(r'[\w./-]+/[\w.-]+\.\w+', path) and not path.startswith('http'):
-                self.assertTrue((ROOT / path).exists(), f'CLAUDE.md names a path that does not exist: {path}')
+        spans = re.findall(r'`([^`]+)`|\]\(([^)\s]+)\)', text)
+        paths = [p for span in spans for p in re.findall(r'[\w.-]*/[\w./-]*\.\w+', ''.join(span)) if not p.startswith('http')]
+        self.assertTrue(paths, 'CLAUDE.md names no repo paths; this test would check nothing')
+        for path in paths:
+            self.assertTrue((ROOT / path).exists(), f'CLAUDE.md names a path that does not exist: {path}')
 
     def test_agent_guide_forbidden_list_matches_the_checker(self):
         from forge.leanrun import ALLOWED_AXIOMS

@@ -19,10 +19,14 @@ from risk_tier import tier_of  # noqa: E402
 
 TYPES = ('feat', 'fix', 'docs', 'test', 'refactor', 'perf', 'ci', 'build', 'chore', 'data', 'evals', 'revert')
 TITLE = re.compile(r'(%s)(\([a-z0-9_./-]+\))?!?: \S.*' % '|'.join(TYPES))
+REVERT = re.compile(r'Revert ".+"')  # what GitHub's Revert button writes
 SIZE_LIMIT = 400
+APPROVERS = ('OWNER', 'MEMBER', 'COLLABORATOR')  # author_association of people with access to the repo
 
 
 def title_problems(title):
+    if REVERT.fullmatch(title):
+        return []
     if not TITLE.fullmatch(title):
         return [f'title is not Conventional Commits `type(scope): subject` with type in {", ".join(TYPES)}: {title!r}']
     subject = title.split(': ', 1)[1]
@@ -34,6 +38,7 @@ def title_problems(title):
 def body_problems(body, tier):
     if tier == 'low':
         return []
+    body = body.replace('\r\n', '\n')  # GitHub's web editor sends CRLF
     match = re.search(r'^## Verification[ \t]*\n(.*?)(?=^## |\Z)', body, flags=re.M | re.S)
     text = re.sub(r'<!--.*?-->', '', match.group(1), flags=re.S).strip() if match else ''
     if not text:
@@ -58,7 +63,8 @@ def approval_problems(reviews, tier, head):
         return []
     for review in reviews:
         user = review.get('user') or {}
-        if user.get('type') == 'Bot' or review.get('commit_id') != head:
+        if user.get('type') == 'Bot' or review.get('commit_id') != head or review.get('state') == 'DISMISSED' \
+                or review.get('author_association') not in APPROVERS:
             continue
         if review.get('state') == 'APPROVED' or re.match(r'\s*/approve\b', review.get('body') or ''):
             return []

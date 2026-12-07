@@ -238,7 +238,8 @@ def _publish(message, result, state=None):
             state = {k: v for k, v in state.items() if k not in ('branch', 'pushed')}
             return _publish(message, result, state)
     else:
-        body = '由 `forge snapshot` 生成的库与实验数据快照（风险级别：低）。CI 核对台账与分片、重建并审计全库，通过后自动合并。'
+        body = ('由 `forge snapshot` 生成的库与实验数据快照。CI 核对台账与分片、重建并审计全库，通过后自动合并。\n\n'
+                '## Verification\n\n- CI：`forge consistency` 与 `forge audit` 重放全库。\n')  # pr-rules 对中、高风险 PR 要求这一节
         title = message if message.startswith('data:') else f'data: {message}'  # 快照提交信息常已带 data: 前缀
         created = _gh('pr', 'create', '--base', 'main', '--head', branch, '--title', title, '--body', body)
         if created.returncode:

@@ -15,7 +15,7 @@ HEAD = 'a' * 40
 class TitleTests(unittest.TestCase):
     def test_conventional_titles_pass(self):
         for title in ['fix(portfolio): a Codex outage is not a failed attempt', 'data: drop open task x (proved in S0062)',
-                      'ci: run tests on every PR', 'feat(scheduler)!: memory gate']:
+                      'ci: run tests on every PR', 'feat(scheduler)!: memory gate', 'Revert "fix(x): y (#3)"']:
             self.assertEqual(check_pr.title_problems(title), [], title)
 
     def test_titles_seen_in_history_fail(self):
@@ -26,6 +26,10 @@ class TitleTests(unittest.TestCase):
 
 class BodyTests(unittest.TestCase):
     TEMPLATE = '## Why\n\nx\n\n## Verification\n\n<!-- 1–3 条 -->\n'
+
+    def test_crlf_body_from_the_web_editor_passes(self):
+        body = '## Why\r\n\r\nx\r\n\r\n## Verification\r\n\r\n- ran tests: OK\r\n'
+        self.assertEqual(check_pr.body_problems(body, 'high'), [])
 
     def test_low_risk_needs_nothing(self):
         self.assertEqual(check_pr.body_problems('', 'low'), [])
@@ -41,7 +45,8 @@ class BodyTests(unittest.TestCase):
 
 class ApprovalTests(unittest.TestCase):
     def review(self, **kw):
-        return dict(dict(user=dict(login='lead', type='User'), commit_id=HEAD, state='COMMENTED', body='/approve'), **kw)
+        return dict(dict(user=dict(login='lead', type='User'), author_association='COLLABORATOR', commit_id=HEAD,
+                         state='COMMENTED', body='/approve'), **kw)
 
     def test_approve_on_head_commit_passes(self):
         self.assertEqual(check_pr.approval_problems([self.review()], 'medium', HEAD), [])
@@ -53,6 +58,11 @@ class ApprovalTests(unittest.TestCase):
     def test_bot_and_non_approve_reviews_do_not_count(self):
         self.assertTrue(check_pr.approval_problems([self.review(user=dict(login='x[bot]', type='Bot'))], 'high', HEAD))
         self.assertTrue(check_pr.approval_problems([self.review(body='looks fine, will /approve later?')], 'high', HEAD))
+
+    def test_outsiders_and_dismissed_reviews_do_not_count(self):
+        self.assertTrue(check_pr.approval_problems([self.review(author_association='NONE')], 'high', HEAD))
+        self.assertTrue(check_pr.approval_problems([self.review(author_association='CONTRIBUTOR')], 'medium', HEAD))
+        self.assertTrue(check_pr.approval_problems([self.review(state='DISMISSED')], 'high', HEAD))
 
     def test_low_risk_needs_no_approval(self):
         self.assertEqual(check_pr.approval_problems([], 'low', HEAD), [])

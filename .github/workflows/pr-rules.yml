@@ -9,7 +9,7 @@ on:
     types: [submitted, dismissed]
 
 concurrency:
-  group: pr-rules-${{ github.event.pull_request.number }}
+  group: pr-rules-${{ github.event.pull_request.number }}-${{ github.event_name }}
   cancel-in-progress: true
 
 permissions:

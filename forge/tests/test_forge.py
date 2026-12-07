@@ -1808,6 +1808,16 @@ store.write_text(json.dumps(prs))
         self.assertIn('--title data: two entries --body', self.log.read_text())
         self.assertNotIn('data: data:', self.log.read_text())
 
+    def test_snapshot_pr_body_passes_the_verification_check(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('check_pr', Path(__file__).resolve().parents[2] / 'scripts' / 'check_pr.py')
+        check_pr = importlib.util.module_from_spec(spec); spec.loader.exec_module(check_pr)
+        self._write('forge/data/ledger.jsonl', 'a\nb\n')
+        with mock.patch.object(self.library, '_gh', wraps=self.library._gh) as gh:
+            self.assertTrue(self.library.snapshot('two entries')['published'])
+        create = next(c.args for c in gh.call_args_list if c.args[:2] == ('pr', 'create'))
+        self.assertEqual(check_pr.body_problems(create[create.index('--body') + 1], 'high'), [])
+
     def test_snapshot_refuses_when_local_main_has_unreviewed_code(self):
         self._write('app.py', 'x = 3\n')
         self.git('commit', '-q', '-am', 'code on main')
