@@ -77,7 +77,7 @@ def locked():
 
 LIBRARY_PATHS = ['forge/data/ledger.jsonl', 'lean/Mathlib2', 'lean/Mathlib2.lean', 'forge/data/tasks', 'forge/data/helpers.json']
 # 实验结果可以随快照一起提交，代码不行：代码走 worktree 和 PR。
-DATA_DIRS = ('forge/data/', 'lean/Mathlib2/', 'phase2/benchmarks/', 'reports/', 'audits/', 'lean/Research/')
+DATA_DIRS = ('forge/data/', 'lean/Mathlib2/', 'reports/', 'audits/', 'lean/Research/')
 
 
 SNAPSHOT_BRANCH = 'data/snapshot-'

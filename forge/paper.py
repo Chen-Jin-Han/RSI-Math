@@ -1,4 +1,4 @@
-"""论文入口：复用仓库已有的规则提取（mathlib2.ingest），产出待形式化的命题清单。
+"""论文入口：规则提取（forge.ingest，2026-12-07 从旧的 mathlib2 包挪来），产出待形式化的命题清单。
 
 提取只负责“原文里有哪些命题、在第几页”；把自然语言译成 Lean 命题由 agent 完成，
 译得对不对由另一个 agent 独立复核（review），最终是否采信由人决定。Lean 只能保证证明对，不能保证命题译对了。
@@ -14,7 +14,7 @@ KINDS = {'theorem', 'lemma', 'proposition', 'corollary', 'conjecture'}
 
 
 def extract(path):
-    from mathlib2.ingest import ingest
+    from .ingest import ingest
     document = ingest(str(path))
     items = []
     for obj in document['objects']:

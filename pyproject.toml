@@ -7,7 +7,7 @@ name = "mathlib2-demo"
 version = "0.3.0"
 description = "本地优先的数学发现与 Lean 验证演示"
 requires-python = ">=3.11"
-dependencies = ["streamlit>=1.67,<2"]
+dependencies = ["streamlit>=1.67,<2", "anthropic>=2.8"]
 
 [project.optional-dependencies]
 pdf = ["pypdf>=5,<7", "fonttools>=4.60,<5"]
@@ -16,4 +16,4 @@ pdf = ["pypdf>=5,<7", "fonttools>=4.60,<5"]
 mathlib2 = "mathlib2.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["mathlib2*"]
+include = ["mathlib2*", "forge*"]

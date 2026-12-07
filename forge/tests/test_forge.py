@@ -2388,3 +2388,80 @@ class AgentOutageTests(unittest.TestCase):
             for _ in range(3):
                 runner._record(dict(mode='x', outcome='agent_error', progress=False, exit=1, tokens=0))
             self.assertIn('没有跑起来', runner.stop_reason)  # 冷却用完就停下，不再空转
+
+
+def _text_pdf(path, text=None):
+    """生成一页 PDF；text 为 None 时是没有文字的空白页（相当于扫描件）。"""
+    from pypdf import PdfWriter
+    from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
+    writer = PdfWriter()
+    page = writer.add_blank_page(500, 700)
+    if text is not None:
+        font = DictionaryObject({NameObject('/Type'): NameObject('/Font'), NameObject('/Subtype'): NameObject('/Type1'),
+                                 NameObject('/BaseFont'): NameObject('/Helvetica')})
+        page[NameObject('/Resources')] = DictionaryObject({NameObject('/Font'): DictionaryObject({NameObject('/F1'): writer._add_object(font)})})
+        stream = DecodedStreamObject()
+        stream.set_data(('BT /F1 12 Tf 40 600 Td (' + text + ') Tj ET').encode())
+        page[NameObject('/Contents')] = writer._add_object(stream)
+    writer.write(path)
+
+
+class PaperIngestTests(unittest.TestCase):
+    """forge paper 用的规则提取（forge/ingest.py、forge/structures.py，原 mathlib2 包）。用例改写自旧 tests/ 目录。"""
+
+    def test_markdown_statements_are_extracted(self):
+        from forge import paper
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / 'p.md'
+            src.write_text('# Note\n\n## Lemma 1 add zero\nFor every natural number n, n + 0 = n.\n\n'
+                           '## Theorem 2 twice\nFor every n, (n + 0) + 0 = n.\n', encoding='utf-8')
+            with mock.patch.object(paper, 'PAPERS', Path(tmp) / 'papers'):
+                worklist = paper.extract(src)
+        self.assertEqual([item['kind'] for item in worklist['statements']], ['lemma', 'theorem'])
+
+    def test_latex_environments(self):
+        from forge.structures import extract
+        text = '\\begin{theorem}[Main] For all $n$, $n+0=n$. \\end{theorem}\n\\begin{lemma} $0+n=n$. \\end{lemma}'
+        kinds = sorted(o['object_type'] for o in extract([(1, text)]))
+        self.assertEqual(kinds, ['Lemma', 'Theorem'])
+
+    def test_proof_and_lean_code_are_separated(self):
+        from forge.structures import extract
+        text = ('Lemma 1. For all x, x=x.\nProof. Reflexivity.\n\ntheorem refl_test (x : Nat) : x=x := by rfl\n\n'
+                'theorem in Isabelle is discussed.')
+        objects = extract([(1, text)])
+        lemma = next(o for o in objects if o['object_type'] == 'Lemma')
+        self.assertNotIn('Proof.', lemma['statement_text'])
+        self.assertEqual(sum(o['object_type'] == 'Code' for o in objects), 1)  # 叙述里的小写 theorem 不算 Lean 代码
+        self.assertTrue(next(o for o in objects if o['object_type'] == 'Proof')['proof_body'])
+        for o in objects:
+            self.assertEqual(text[o['start']:o['end']], o['original_text'])  # 切片能回溯原文
+
+    def test_unsupported_and_oversized_files_fail_without_raising(self):
+        from forge.ingest import ingest
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / 'p.docx'
+            src.write_bytes(b'x')
+            self.assertEqual(ingest(str(src))['stages']['text'], 'failed')
+            big = Path(tmp) / 'big.md'
+            big.write_bytes(b'a' * 10_000_001)
+            result = ingest(str(big))
+            self.assertEqual(result['stages']['text'], 'failed')
+            self.assertIn('10 MB', result['error'])
+
+    def test_pdf_text_blank_and_corrupt(self):
+        try:
+            import pypdf  # noqa: F401
+        except ImportError:
+            self.skipTest('需要可选依赖 pypdf（pip install -e .[pdf]）')
+        from forge.ingest import ingest
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'p.pdf'
+            _text_pdf(path, 'Theorem 1. Every natural number n satisfies n = n.')
+            doc = ingest(str(path))
+            self.assertEqual(doc['stages']['text'], 'parsed')
+            self.assertEqual([o['object_type'] for o in doc['objects'] if o['object_type'] != 'Proof'], ['Theorem'])
+            _text_pdf(path)
+            self.assertEqual(ingest(str(path))['stages']['text'], 'needs_ocr')
+            path.write_bytes(b'not a pdf')
+            self.assertEqual(ingest(str(path))['stages']['text'], 'failed')

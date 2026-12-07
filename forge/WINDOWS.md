@@ -36,7 +36,7 @@ cd D:\mathproof
 ```powershell
 cd D:\mathproof
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e .
+.\.venv\Scripts\python.exe -m pip install -e .[pdf]
 cd lean
 lake exe cache get        # 下载 Mathlib 预编译缓存，约 5 GB，第一次要等一会儿
 lake build Forge Mathlib2 # 编译 forge 的内核侧命令和 Mathlib2 库

@@ -47,7 +47,6 @@ RULES = [
     ('low', 'lean/Mathlib2/*'),
     ('low', 'lean/Research/*'),
     ('low', 'forge/data/*'),
-    ('low', 'phase2/benchmarks/*'),
     ('low', 'reports/*'),
     ('low', 'audits/*'),
     ('low', '*.md'),
