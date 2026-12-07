@@ -28,7 +28,8 @@ lean/Checks/
 Thumbs.db
 
 # 本机工具与缓存
-.claude/
+.claude/*
+!.claude/skills/
 phase2/library.local.json
 
 # forge 运行时文件
