@@ -5,22 +5,25 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# README「核心目的」：项目创始人原话，不得改写。
-CORE_GOALS = [
-    '用lean4审核目前人类已有的、能用lean4实现和验证的数学论文，全部用lean4实现并验证一遍；',
-    '用lean4尝试构建新的问题，实现一个AI native版本的mathlib证明大全——mathlib2——比现有人类数学家构建的mathlib要大一两个数量级；',
-    '当人类尝试定义新的问题的时候，先从mathlib和mathlib2中搜索已有近似证明，尝试拆分成DAG的lemma形式，用mathlib2更加快速便捷地实现部分证明；',
-    '最后用大量、超大量的AI Agent尝试大量、巨大量、无限提出新的问题，并且并行in parallel用已有mathlib2去验证或者证伪这些新问题，'
-    '最后由数学家 cherry pick出其中有价值的问题和完整证明方案出来。',
+# README「目标」：项目负责人原话（2026-12-07），不得改写。
+GOAL = '用 lean4去审计中国所有的 Math Paper 和所有能用 lean 验证的 computer science Paper。'
+PRINCIPLES = [
+    '只有当比直接用 Agent 进行 lean4 验证更有效、高效或能解决原 Agent 无法解决问题时才使用该项目。',
+    '要做爸妈，领导，小白都能看懂的产品，做好可视化和按钮，要容易安装，容易接入使用。',
+    'Agent-Friendly，Agent 是第一公民。',
+    '把正确的 Paper 加到 library 里，方便复用。',
+    '如果有代码或文档导致效率变低或者准确性出现问题应及时清理和整理。',
+    '将以前的成果和失败/教训总结为 memory / skill（不要 Agent 判断，而是总结之前的真实结果） 方便后续Agent 使用。',
 ]
 
 
 class AgentRuleTests(unittest.TestCase):
-    def test_readme_core_goals_are_verbatim(self):
+    def test_readme_goal_and_principles_are_verbatim(self):
         text = (ROOT / 'README.md').read_text(encoding='utf-8')
-        section = text.split('## 核心目的', 1)[1].split('\n## ', 1)[0]
-        items = re.findall(r'^\d+\. (.+)$', section, flags=re.M)
-        self.assertEqual(items, CORE_GOALS)
+        section = text.split('\n## 目标', 1)[1].split('\n## ', 1)[0]
+        body = [line.strip() for line in section.splitlines()[1:] if line.strip()]
+        self.assertEqual(body[0], GOAL)
+        self.assertEqual(re.findall(r'^\d+\. (.+)$', section, flags=re.M), PRINCIPLES)
 
     def test_agents_md_and_claude_md_are_the_same_file(self):
         self.assertEqual((ROOT / 'AGENTS.md').read_bytes(), (ROOT / 'CLAUDE.md').read_bytes())
