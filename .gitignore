@@ -27,8 +27,11 @@ lean/Checks/
 .DS_Store
 Thumbs.db
 
-# 本机工具与缓存
-.claude/
+# 本机工具与缓存（只有项目 skill 入库，其余 .claude/ 都是本机的）
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/project-lessons/
 phase2/library.local.json
 
 # forge 运行时文件
