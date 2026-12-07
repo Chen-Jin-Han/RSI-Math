@@ -1,0 +1,16 @@
+{
+  "name": "x2107_11599_accf2",
+  "statement": "/- 2-D aperiodic cross-correlation function (ACCF) -/\nnoncomputable def x2107_11599_accf2 (L₁ L₂ : ℕ) (C D : Fin L₁ → Fin L₂ → ℂ) (u₁ u₂ : ℤ) : ℂ :=\n  if 0 ≤ u₁ ∧ u₁ < (L₁ : ℤ) ∧ 0 ≤ u₂ ∧ u₂ < (L₂ : ℤ) then\n    ∑ i : Fin L₁, ∑ g : Fin L₂,\n      if hi : i.1 + u₁.toNat < L₁ then\n        if hg : g.1 + u₂.toNat < L₂ then\n          C ⟨i.1 + u₁.toNat, hi⟩ ⟨g.1 + u₂.toNat, hg⟩ * starRingEnd ℂ (D i g)\n        else 0\n      else 0\n  else if 0 ≤ u₁ ∧ u₁ < (L₁ : ℤ) ∧ -(L₂ : ℤ) < u₂ ∧ u₂ < 0 then\n    ∑ i : Fin L₁, ∑ g : Fin L₂,\n      if hi : i.1 + u₁.toNat < L₁ then\n        if hg : g.1 + (-u₂).toNat < L₂ then\n          C ⟨i.1 + u₁.toNat, hi⟩ g * starRingEnd ℂ (D i ⟨g.1 + (-u₂).toNat, hg⟩)\n        else 0\n      else 0\n  else if -(L₁ : ℤ) < u₁ ∧ u₁ < 0 ∧ 0 ≤ u₂ ∧ u₂ < (L₂ : ℤ) then\n    ∑ i : Fin L₁, ∑ g : Fin L₂,\n      if hi : i.1 + (-u₁).toNat < L₁ then\n        if hg : g.1 + u₂.toNat < L₂ then\n          C i ⟨g.1 + u₂.toNat, hg⟩ * starRingEnd ℂ (D ⟨i.1 + (-u₁).toNat, hi⟩ g)\n        else 0\n      else 0\n  else if -(L₁ : ℤ) < u₁ ∧ u₁ < 0 ∧ -(L₂ : ℤ) < u₂ ∧ u₂ < 0 then\n    ∑ i : Fin L₁, ∑ g : Fin L₂,\n      if hi : i.1 + (-u₁).toNat < L₁ then\n        if hg : g.1 + (-u₂).toNat < L₂ then\n          C i g * starRingEnd ℂ (D ⟨i.1 + (-u₁).toNat, hi⟩ ⟨g.1 + (-u₂).toNat, hg⟩)\n        else 0\n      else 0\n  else 0",
+  "informal": "2-D aperiodic cross-correlation function (ACCF)",
+  "origin": "definition",
+  "source": "arXiv:2107.11599 Def. 4",
+  "original": "",
+  "hash": null,
+  "tier": "definition",
+  "attempts": [],
+  "created_at": "2026-12-07T23:46:08+0800",
+  "status": "defined",
+  "closed_by": "replay-goldbach-bench",
+  "finished_at": "2026-12-07T23:47:40+0800",
+  "type": "(L₁ L₂ : ℕ) → (Fin L₁ → Fin L₂ → ℂ) → (Fin L₁ → Fin L₂ → ℂ) → ℤ → ℤ → ℂ"
+}

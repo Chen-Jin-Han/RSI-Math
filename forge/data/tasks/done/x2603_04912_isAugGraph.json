@@ -1,0 +1,16 @@
+{
+  "name": "x2603_04912_isAugGraph",
+  "statement": "/- Augmented bipartite graph G = (S, T, E1 u E2) with C4-free E1 and simplicity condition (S) (Sec. 2) -/\ndef x2603_04912_isAugGraph {m n : ℕ}\n    (E₁ : Finset (Fin m × Fin n)) (E₂ : Finset (Sym2 (Fin m × Fin n))) : Prop :=\n  ¬ x2603_04912_hasC4 E₁ ∧\n  (∀ e ∈ E₂, ¬ e.IsDiag) ∧\n  (∀ e ∈ E₂, ∀ c ∈ e, c ∉ E₁) ∧\n  (∀ e₁ ∈ E₂, ∀ e₂ ∈ E₂, e₁ ≠ e₂ → ∀ c, c ∈ e₁ → c ∉ e₂)",
+  "informal": "Augmented bipartite graph G = (S, T, E1 u E2) with C4-free E1 and simplicity condition (S) (Sec. 2)",
+  "origin": "definition",
+  "source": "https://arxiv.org/abs/2603.04912",
+  "original": "",
+  "hash": null,
+  "tier": "definition",
+  "attempts": [],
+  "created_at": "2026-12-07T23:37:40+0800",
+  "status": "defined",
+  "closed_by": "replay-goldbach-bench",
+  "finished_at": "2026-12-07T23:38:24+0800",
+  "type": "{m n : ℕ} → Finset (Fin m × Fin n) → Finset (Sym2 (Fin m × Fin n)) → Prop"
+}

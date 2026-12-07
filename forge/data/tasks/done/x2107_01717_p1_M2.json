@@ -1,0 +1,16 @@
+{
+  "name": "x2107_01717_p1_M2",
+  "statement": "noncomputable def x2107_01717_p1_M2 (w b d : ℕ) : ℝ :=\n  min (((w : ℝ) - b) / b) (((w : ℝ) - d) / ((b : ℝ) - 1) - 1)",
+  "informal": "",
+  "origin": "definition",
+  "source": "",
+  "original": "",
+  "hash": null,
+  "tier": "definition",
+  "attempts": [],
+  "created_at": "2026-12-08T00:00:37+0800",
+  "status": "defined",
+  "closed_by": "replay-goldbach-bench",
+  "finished_at": "2026-12-08T00:00:48+0800",
+  "type": "ℕ → ℕ → ℕ → ℝ"
+}

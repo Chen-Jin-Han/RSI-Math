@@ -4503,5 +4503,50 @@
   "owner": "x1909_06982_svt_solves_V_subproblem_s1h2",
   "type": "∀ {n : Type u_1} [inst : Fintype n] [inst_1 : DecidableEq n] (B C : Matrix n n ℂ) (hB : B.IsHermitian), C.PosSemidef → C * C = B → ∑ i, √(hB.eigenvalues i) = C.trace.re",
   "hash": "2681646479"
+ },
+ "x2603_04912_thm3_1_aux1": {
+  "owner": "x2603_04912_thm3_1",
+  "type": "∀ {m n : ℕ} (x : ℕ), SimpleGraph.zarankiewicz m n 2 2 ≤ x ↔ ∀ (E₁ : Finset (Fin m × Fin n)), ¬Mathlib2.x2603_04912_hasC4 E₁ → E₁.card ≤ x",
+  "hash": "3680606513"
+ },
+ "x2603_04912_thm3_1_aux2": {
+  "owner": "x2603_04912_thm3_1",
+  "type": "∀ {m n : ℕ} (E₁ : Finset (Fin m × Fin n)), ¬Mathlib2.x2603_04912_hasC4 E₁ → ∑ i, {j | (i, j) ∈ E₁}.card.choose 2 ≤ n.choose 2",
+  "hash": "1965058706"
+ },
+ "x2603_04912_thm3_1_aux3": {
+  "owner": "x2603_04912_thm3_1",
+  "type": "∀ {m n : ℕ} (E₁ : Finset (Fin m × Fin n)), ¬Mathlib2.x2603_04912_hasC4 E₁ → E₁.card = ∑ i, {j | (i, j) ∈ E₁}.card ∧ E₁.card ≤ n.choose 2 + m ∧ (E₁.card = n.choose 2 + m → ∀ (i : Fin m), {j | (i, j) ∈ E₁}.card = 1 ∨ {j | (i, j) ∈ E₁}.card = 2)",
+  "hash": "2010003775"
+ },
+ "x2603_04912_thm3_1_aux4": {
+  "owner": "x2603_04912_thm3_1",
+  "type": "(∀ (m : ℕ), 1 ≤ m → SimpleGraph.zarankiewicz m 2 2 2 = m + 1) ∧ SimpleGraph.zarankiewicz 3 3 2 2 = 6 ∧ SimpleGraph.zarankiewicz 4 3 2 2 = 7",
+  "hash": "630398321"
+ },
+ "x2603_04912_thm3_1_aux5": {
+  "owner": "x2603_04912_thm3_1",
+  "type": "∀ (m n : ℕ), BddAbove {k | ∃ E₁ E₂, Mathlib2.x2603_04912_isAugGraph E₁ E₂ ∧ E₁.card = SimpleGraph.zarankiewicz m n 2 2 ∧ ¬Mathlib2.x2603_04912_hasGenC4 E₁ E₂ ∧ E₁.card + E₂.card = k}",
+  "hash": "1896581626"
+ },
+ "x2603_04912_thm3_1_aux6": {
+  "owner": "x2603_04912_thm3_1",
+  "type": "∀ (m : ℕ), 2 ≤ m → Mathlib2.x2603_04912_zL m 2 = m + 1",
+  "hash": "1934908457"
+ },
+ "x2603_04912_thm3_1_aux7": {
+  "owner": "x2603_04912_thm3_1",
+  "type": "Mathlib2.x2603_04912_zL 3 3 = 6",
+  "hash": "2013047780"
+ },
+ "x2603_04912_thm3_1_aux8": {
+  "owner": "x2603_04912_thm3_1",
+  "type": "Mathlib2.x2603_04912_zL 4 3 = 8",
+  "hash": "3995902889"
+ },
+ "x2210_12249_thm2_4_ii_1_aux1": {
+  "owner": "x2210_12249_thm2_4_ii_1_disproof",
+  "type": "∀ {F : Type u_1} [inst : Field F] [inst_1 : Fintype F] [inst_2 : DecidableEq F] (k : ℕ) (c : F) (i : ℕ), Mathlib2.x2210_12249_omega (fun x => x ^ k) { down := c } i = {b | {x | (x + 1) ^ k - c * x ^ k = b}.card = i}.card",
+  "hash": "3041633617"
  }
 }

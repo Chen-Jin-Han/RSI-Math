@@ -1,0 +1,17 @@
+{
+  "name": "x2603_04912_thm3_1",
+  "statement": ": (∀ m : ℕ, 2 ≤ m → x2603_04912_zL m 2 = m + 1) ∧ x2603_04912_zL 3 3 = 6 ∧ x2603_04912_zL 4 3 = 8",
+  "closed": "(∀ m : ℕ, 2 ≤ m → x2603_04912_zL m 2 = m + 1) ∧ x2603_04912_zL 3 3 = 6 ∧ x2603_04912_zL 4 3 = 8",
+  "informal": "Theorem 3.1",
+  "origin": "paper",
+  "source": "https://arxiv.org/abs/2603.04912",
+  "original": "",
+  "proposed_by": "replay-goldbach-bench",
+  "hash": "4047618302",
+  "type": "(∀ (m : ℕ), 2 ≤ m → Mathlib2.x2603_04912_zL m 2 = m + 1) ∧ Mathlib2.x2603_04912_zL 3 3 = 6 ∧ Mathlib2.x2603_04912_zL 4 3 = 8",
+  "attempts": [],
+  "created_at": "2026-12-08T00:06:26+0800",
+  "status": "proved",
+  "closed_by": "replay-goldbach-bench",
+  "finished_at": "2026-12-08T00:07:04+0800"
+}

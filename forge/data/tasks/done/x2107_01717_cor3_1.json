@@ -1,0 +1,17 @@
+{
+  "name": "x2107_01717_cor3_1",
+  "statement": "(F : Type) [Field F] [Fintype F] [DecidableEq F] (n k d : ℕ) (C : Submodule F (Fin n → F)) (hC : x2107_01717_isMDSCode C k d) : x2107_01717_bWeightCount C 2 0 = 1 ∧ (∀ w : ℕ, 1 ≤ w → w ≤ d → x2107_01717_bWeightCount C 2 w = 0) ∧ (∀ w : ℕ, d + 1 ≤ w → w ≤ n → (x2107_01717_bWeightCount C 2 w : ℤ) = (if w = n then 1 else 0) * x2107_01717_A (Fintype.card F) n d + (∑ i ∈ Finset.Icc 1 (Int.floor (x2107_01717_p1_M1 w 0 2 d)).toNat, (Nat.choose (n - w + i - 1) (i - 1) : ℤ) * (Nat.choose (w - i - 1) i : ℤ) * x2107_01717_A (Fintype.card F) (w - i) d) + (∑ i ∈ Finset.Icc 1 ((Int.floor (x2107_01717_p1_M2 w 2 d) + 1).toNat), (2 * (Nat.choose (n - w + i - 1) (i - 1) : ℤ) + (Nat.choose (n - w + i) i : ℤ)) * (Nat.choose (w - i - 1) (i - 1) : ℤ) * x2107_01717_A (Fintype.card F) (w - i) d))",
+  "closed": "∀ (F : Type) [Field F] [Fintype F] [DecidableEq F] (n k d : ℕ) (C : Submodule F (Fin n → F)) (hC : x2107_01717_isMDSCode C k d), x2107_01717_bWeightCount C 2 0 = 1 ∧ (∀ w : ℕ, 1 ≤ w → w ≤ d → x2107_01717_bWeightCount C 2 w = 0) ∧ (∀ w : ℕ, d + 1 ≤ w → w ≤ n → (x2107_01717_bWeightCount C 2 w : ℤ) = (if w = n then 1 else 0) * x2107_01717_A (Fintype.card F) n d + (∑ i ∈ Finset.Icc 1 (Int.floor (x2107_01717_p1_M1 w 0 2 d)).toNat, (Nat.choose (n - w + i - 1) (i - 1) : ℤ) * (Nat.choose (w - i - 1) i : ℤ) * x2107_01717_A (Fintype.card F) (w - i) d) + (∑ i ∈ Finset.Icc 1 ((Int.floor (x2107_01717_p1_M2 w 2 d) + 1).toNat), (2 * (Nat.choose (n - w + i - 1) (i - 1) : ℤ) + (Nat.choose (n - w + i) i : ℤ)) * (Nat.choose (w - i - 1) (i - 1) : ℤ) * x2107_01717_A (Fintype.card F) (w - i) d))",
+  "informal": "Corollary 3.1",
+  "origin": "paper",
+  "source": "https://arxiv.org/abs/2107.01717",
+  "original": "",
+  "proposed_by": "replay-goldbach-bench",
+  "hash": "2898053514",
+  "type": "∀ (F : Type) [inst : Field F] [inst_1 : Fintype F] [inst_2 : DecidableEq F] (n k d : ℕ) (C : Submodule F (Fin n → F)), Mathlib2.x2107_01717_isMDSCode C k d → Mathlib2.x2107_01717_bWeightCount C 2 0 = 1 ∧ (∀ (w : ℕ), 1 ≤ w → w ≤ d → Mathlib2.x2107_01717_bWeightCount C 2 w = 0) ∧ ∀ (w : ℕ), d + 1 ≤ w → w ≤ n → ↑(Mathlib2.x2107_01717_bWeightCount C 2 w) = (if w = n then 1 else 0) * Mathlib2.x2107_01717_A (Fintype.card F) n d + ∑ i ∈ Finset.Icc 1 ⌊Mathlib2.x2107_01717_p1_M1 w 0 2 d⌋.toNat, ↑((n - w + i - 1).choose (i - 1)) * ↑((w - i - 1).choose i) * Mathlib2.x2107_01717_A (Fintype.card F) (w - i) d + ∑ i ∈ Finset.Icc 1 (⌊Mathlib2.x2107_01717_p1_M2 w 2 d⌋ + 1).toNat, (2 * ↑((n - w + i - 1).choose (i - 1)) + ↑((n - w + i).choose i)) * ↑((w - i - 1).choose (i - 1)) * Mathlib2.x2107_01717_A (Fintype.card F) (w - i) d",
+  "attempts": [],
+  "created_at": "2026-12-08T00:07:29+0800",
+  "status": "disproved",
+  "closed_by": "replay-goldbach-bench",
+  "finished_at": "2026-12-08T00:08:35+0800"
+}

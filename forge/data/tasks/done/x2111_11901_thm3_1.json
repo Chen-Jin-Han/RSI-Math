@@ -1,0 +1,17 @@
+{
+  "name": "x2111_11901_thm3_1",
+  "statement": "(F : Type) [Field F] [Fintype F] (n k t h : ℕ) (ht : 0 < t) (hk0 : 0 < k) (hh : h < k) (hkt : k + t ≤ n) (α v : Fin n → F) (hα : Function.Injective α) (hv : ∀ i, v i ≠ 0) (η : F) (hη : η ≠ 0) : ∀ c : Fin n → F, c ∈ x2111_11901_tgrsCode k α v t h η ↔ Matrix.mulVec (x2111_11901_p1_parityCheckMatrix k α v t h η) c = 0",
+  "closed": "∀ (F : Type) [Field F] [Fintype F] (n k t h : ℕ) (ht : 0 < t) (hk0 : 0 < k) (hh : h < k) (hkt : k + t ≤ n) (α v : Fin n → F) (hα : Function.Injective α) (hv : ∀ i, v i ≠ 0) (η : F) (hη : η ≠ 0), ∀ c : Fin n → F, c ∈ x2111_11901_tgrsCode k α v t h η ↔ Matrix.mulVec (x2111_11901_p1_parityCheckMatrix k α v t h η) c = 0",
+  "informal": "Theorem 3.1",
+  "origin": "paper",
+  "source": "https://arxiv.org/abs/2111.11901",
+  "original": "",
+  "proposed_by": "replay-goldbach-bench",
+  "hash": "4075451481",
+  "type": "∀ (F : Type) [inst : Field F] [Fintype F] (n k t h : ℕ), 0 < t → 0 < k → h < k → k + t ≤ n → ∀ (α v : Fin n → F), Function.Injective α → (∀ (i : Fin n), v i ≠ 0) → ∀ (η : F), η ≠ 0 → ∀ (c : Fin n → F), c ∈ Mathlib2.x2111_11901_tgrsCode k α v t h η ↔ (Mathlib2.x2111_11901_p1_parityCheckMatrix k α v t h η).mulVec c = 0",
+  "attempts": [],
+  "created_at": "2026-12-08T00:05:45+0800",
+  "status": "disproved",
+  "closed_by": "replay-goldbach-bench",
+  "finished_at": "2026-12-08T00:06:08+0800"
+}

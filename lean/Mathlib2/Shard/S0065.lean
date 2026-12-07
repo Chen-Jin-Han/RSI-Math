@@ -222,4 +222,179 @@ theorem x1909_06982_svt_solves_V_subproblem_s1h2 : ∀ (m n k : ℕ) (U : Matrix
   rw [htr, Complex.ofReal_re, htr2]
 end
 
+-- forge:entry x2603_04912_hasC4 kind=definition origin=definition
+section
+/- Classical C4-cycle (K_{2,2}) in an m x n bipartite graph -/
+/- Classical C4-cycle (K_{2,2}) in an m x n bipartite graph -/
+def x2603_04912_hasC4 {m n : ℕ} (E₁ : Finset (Fin m × Fin n)) : Prop :=
+  ∃ (i₁ i₂ : Fin m) (j₁ j₂ : Fin n),
+    i₁ ≠ i₂ ∧ j₁ ≠ j₂ ∧
+    (i₁, j₁) ∈ E₁ ∧ (i₁, j₂) ∈ E₁ ∧ (i₂, j₁) ∈ E₁ ∧ (i₂, j₂) ∈ E₁
+end
+
+-- forge:entry x2603_04912_isAugGraph kind=definition origin=definition
+section
+/- Augmented bipartite graph G = (S, T, E1 u E2) with C4-free E1 and simplicity condition (S) (Sec. 2) -/
+/- Augmented bipartite graph G = (S, T, E1 u E2) with C4-free E1 and simplicity condition (S) (Sec. 2) -/
+def x2603_04912_isAugGraph {m n : ℕ}
+    (E₁ : Finset (Fin m × Fin n)) (E₂ : Finset (Sym2 (Fin m × Fin n))) : Prop :=
+  ¬ x2603_04912_hasC4 E₁ ∧
+  (∀ e ∈ E₂, ¬ e.IsDiag) ∧
+  (∀ e ∈ E₂, ∀ c ∈ e, c ∉ E₁) ∧
+  (∀ e₁ ∈ E₂, ∀ e₂ ∈ E₂, e₁ ≠ e₂ → ∀ c, c ∈ e₁ → c ∉ e₂)
+end
+
+-- forge:entry x2603_04912_hasGenC4 kind=definition origin=definition
+section
+/- Generalized C4-cycle in an augmented bipartite graph (Def. 2.1) -/
+/- Generalized C4-cycle in an augmented bipartite graph (Def. 2.1) -/
+def x2603_04912_hasGenC4 {m n : ℕ}
+    (E₁ : Finset (Fin m × Fin n)) (E₂ : Finset (Sym2 (Fin m × Fin n))) : Prop :=
+  let occupied : Fin m × Fin n → Prop := fun c => c ∈ E₁ ∨ ∃ e ∈ E₂, c ∈ e
+  x2603_04912_hasC4 E₁ ∨
+  (∃ (i k : Fin m) (j l : Fin n),
+    i ≠ k ∧ j ≠ l ∧ s((i, j), (k, l)) ∈ E₂ ∧
+    occupied (i, l) ∧ occupied (k, j)) ∨
+  (∃ (i p k : Fin m) (j q l : Fin n),
+    s((i, j), (p, q)) ∈ E₂ ∧
+    k ≠ i ∧ k ≠ p ∧ l ≠ j ∧ l ≠ q ∧
+    occupied (k, l) ∧ occupied (k, j) ∧ occupied (k, q) ∧
+    occupied (i, l) ∧ occupied (p, l) ∧
+    (i ≠ p ∧ j ≠ q →
+      ([(k, l), (k, j), (k, q), (i, l), (p, l)] : List (Fin m × Fin n)).Nodup))
+end
+
+-- forge:entry x2603_04912_zL kind=definition origin=definition
+section
+/- Limited augmented Zarankiewicz number z_L(m, n) (Def. 2.1) -/
+/- Limited augmented Zarankiewicz number z_L(m, n) (Def. 2.1) -/
+noncomputable def x2603_04912_zL (m n : ℕ) : ℕ :=
+  sSup { k : ℕ | ∃ (E₁ : Finset (Fin m × Fin n)) (E₂ : Finset (Sym2 (Fin m × Fin n))),
+    x2603_04912_isAugGraph E₁ E₂ ∧ E₁.card = SimpleGraph.zarankiewicz m n 2 2 ∧
+    ¬ x2603_04912_hasGenC4 E₁ E₂ ∧ E₁.card + E₂.card = k }
+end
+
+-- forge:entry x2605_08603_tau kind=definition origin=definition
+section
+noncomputable def x2605_08603_tau (ℱ : Finset (Finset ℕ)) : ℕ :=
+  sInf {m : ℕ | ∃ T : Finset ℕ, T.card = m ∧ ∀ F ∈ ℱ, (F ∩ T).Nonempty}
+end
+
+-- forge:entry x2605_08603_slice kind=definition origin=definition
+section
+def x2605_08603_slice (ℱ : Finset (Finset ℕ)) (S U : Finset ℕ) : Finset (Finset ℕ) :=
+  (ℱ.filter (fun F => F ∩ U = S)).image (fun F => F \ U)
+end
+
+-- forge:entry x2410_20832_gammaGraph kind=definition origin=definition
+section
+def x2410_20832_gammaGraph (d : ℕ) : SimpleGraph (Fin (3 * d - 1)) where
+  Adj i j := Nat.dist i.val j.val % 3 = 1
+  symm := ⟨fun _ _ h => by rw [Nat.dist_comm]; exact h⟩
+  loopless := ⟨fun _ h => by simp [Nat.dist_self] at h⟩
+end
+
+-- forge:entry x2410_20832_W kind=definition origin=definition
+section
+def x2410_20832_W (m : ℕ) : Matrix (Fin m) (Fin m) ℝ :=
+  Matrix.of fun i j =>
+    if (j.val + m - i.val) % m = 0 ∨ (j.val + m - i.val) % m = 1 ∨
+       (j.val + m - i.val) % m = m - 1 then 1 else 0
+end
+
+-- forge:entry x2107_11599_accf1 kind=definition origin=definition
+section
+/- 1-D aperiodic cross-correlation function (ACCF) -/
+/- 1-D aperiodic cross-correlation function (ACCF) -/
+noncomputable def x2107_11599_accf1 (L : ℕ) (A B : Fin L → ℂ) (u : ℤ) : ℂ :=
+  if 0 ≤ u ∧ u < (L : ℤ) then
+    ∑ i : Fin L, if h : i.1 + u.toNat < L then A ⟨i.1 + u.toNat, h⟩ * starRingEnd ℂ (B i) else 0
+  else if -(L : ℤ) < u ∧ u < 0 then
+    ∑ i : Fin L, if h : i.1 + (-u).toNat < L then A i * starRingEnd ℂ (B ⟨i.1 + (-u).toNat, h⟩) else 0
+  else 0
+end
+
+-- forge:entry x2210_12249_cDDT kind=definition origin=definition
+section
+def x2210_12249_cDDT {F : Type*} [Field F] [Fintype F] [DecidableEq F]
+    (f : F → F) (c a b : F) : ℕ :=
+  (Finset.univ.filter (fun x : F => f (x + a) - c * f x = b)).card
+end
+
+-- forge:entry x2107_11599_accf2 kind=definition origin=definition
+section
+/- 2-D aperiodic cross-correlation function (ACCF) -/
+/- 2-D aperiodic cross-correlation function (ACCF) -/
+noncomputable def x2107_11599_accf2 (L₁ L₂ : ℕ) (C D : Fin L₁ → Fin L₂ → ℂ) (u₁ u₂ : ℤ) : ℂ :=
+  if 0 ≤ u₁ ∧ u₁ < (L₁ : ℤ) ∧ 0 ≤ u₂ ∧ u₂ < (L₂ : ℤ) then
+    ∑ i : Fin L₁, ∑ g : Fin L₂,
+      if hi : i.1 + u₁.toNat < L₁ then
+        if hg : g.1 + u₂.toNat < L₂ then
+          C ⟨i.1 + u₁.toNat, hi⟩ ⟨g.1 + u₂.toNat, hg⟩ * starRingEnd ℂ (D i g)
+        else 0
+      else 0
+  else if 0 ≤ u₁ ∧ u₁ < (L₁ : ℤ) ∧ -(L₂ : ℤ) < u₂ ∧ u₂ < 0 then
+    ∑ i : Fin L₁, ∑ g : Fin L₂,
+      if hi : i.1 + u₁.toNat < L₁ then
+        if hg : g.1 + (-u₂).toNat < L₂ then
+          C ⟨i.1 + u₁.toNat, hi⟩ g * starRingEnd ℂ (D i ⟨g.1 + (-u₂).toNat, hg⟩)
+        else 0
+      else 0
+  else if -(L₁ : ℤ) < u₁ ∧ u₁ < 0 ∧ 0 ≤ u₂ ∧ u₂ < (L₂ : ℤ) then
+    ∑ i : Fin L₁, ∑ g : Fin L₂,
+      if hi : i.1 + (-u₁).toNat < L₁ then
+        if hg : g.1 + u₂.toNat < L₂ then
+          C i ⟨g.1 + u₂.toNat, hg⟩ * starRingEnd ℂ (D ⟨i.1 + (-u₁).toNat, hi⟩ g)
+        else 0
+      else 0
+  else if -(L₁ : ℤ) < u₁ ∧ u₁ < 0 ∧ -(L₂ : ℤ) < u₂ ∧ u₂ < 0 then
+    ∑ i : Fin L₁, ∑ g : Fin L₂,
+      if hi : i.1 + (-u₁).toNat < L₁ then
+        if hg : g.1 + (-u₂).toNat < L₂ then
+          C i g * starRingEnd ℂ (D ⟨i.1 + (-u₁).toNat, hi⟩ ⟨g.1 + (-u₂).toNat, hg⟩)
+        else 0
+      else 0
+  else 0
+end
+
+-- forge:entry x2210_12249_ecTrace kind=definition origin=definition
+section
+def x2210_12249_ecTrace {F : Type*} [Field F] [Fintype F] [DecidableEq F]
+    (c : F) : ℤ :=
+  (1 : ℤ) + ((Finset.univ.filter (fun xy : F × F =>
+    xy.2 ^ 2 = xy.1 * (xy.1 - 1) * (xy.1 - c ^ 2))).card : ℤ) - ((Fintype.card F : ℤ) + 1)
+end
+
+-- forge:entry x2107_11599_bit kind=definition origin=definition
+section
+/- l-th binary digit (MSB-first) of natural number i in m bits -/
+/- l-th binary digit (MSB-first) of natural number i in m bits -/
+def x2107_11599_bit (m i : ℕ) (l : Fin m) : ℕ :=
+  (i / 2 ^ (m - 1 - l.1)) % 2
+end
+
+-- forge:entry x2210_12249_cDiffUniformity kind=definition origin=definition
+section
+def x2210_12249_cDiffUniformity {F : Type*} [Field F] [Fintype F] [DecidableEq F]
+    (f : F → F) (c : F) : ℕ :=
+  (Finset.univ.filter (fun p : F × F => c ≠ 1 ∨ p.1 ≠ 0)).sup
+    (fun p => x2210_12249_cDDT f c p.1 p.2)
+end
+
+-- forge:entry x2107_01717_bWeight kind=definition origin=definition
+section
+def x2107_01717_bWeight {F : Type} [Zero F] [DecidableEq F] {n : ℕ} (b : ℕ)
+    (x : Fin n → F) : ℕ :=
+  (Finset.univ.filter (fun i : Fin n =>
+    ∃ j : Fin b, x ⟨(i.val + j.val) % n, Nat.mod_lt _ i.pos⟩ ≠ 0)).card
+end
+
+-- forge:entry x2107_11599_xiPow kind=definition origin=definition
+section
+/- q-th primitive root of unity raised to a in Z_q -/
+/- q-th primitive root of unity raised to a in Z_q -/
+noncomputable def x2107_11599_xiPow (q : ℕ) (a : ZMod q) : ℂ :=
+  Complex.exp (2 * Real.pi * Complex.I * (a.val : ℂ) / (q : ℂ))
+end
+
 end Mathlib2

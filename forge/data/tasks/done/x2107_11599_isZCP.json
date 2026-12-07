@@ -1,0 +1,16 @@
+{
+  "name": "x2107_11599_isZCP",
+  "statement": "/- (L, Z)-Z-complementary pair (ZCP) -/\nnoncomputable def x2107_11599_isZCP (L Z : ℕ) (A B : Fin L → ℂ) : Prop :=\n  Z ≤ L ∧\n  x2107_11599_accf1 L A A 0 + x2107_11599_accf1 L B B 0 = 2 * (L : ℂ) ∧\n  ∀ u : ℤ, -(Z : ℤ) < u → u < (Z : ℤ) → u ≠ 0 →\n    x2107_11599_accf1 L A A u + x2107_11599_accf1 L B B u = 0",
+  "informal": "(L, Z)-Z-complementary pair (ZCP)",
+  "origin": "definition",
+  "source": "arXiv:2107.11599 Def. 2",
+  "original": "",
+  "hash": null,
+  "tier": "definition",
+  "attempts": [],
+  "created_at": "2026-12-07T23:56:53+0800",
+  "status": "defined",
+  "closed_by": "replay-goldbach-bench",
+  "finished_at": "2026-12-07T23:57:25+0800",
+  "type": "(L : ℕ) → ℕ → (Fin L → ℂ) → (Fin L → ℂ) → Prop"
+}

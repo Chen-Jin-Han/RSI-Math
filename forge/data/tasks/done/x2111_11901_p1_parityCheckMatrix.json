@@ -1,0 +1,16 @@
+{
+  "name": "x2111_11901_p1_parityCheckMatrix",
+  "statement": "/- Explicit (n-k) x n parity-check matrix H_{n-k}(v) of the TGRS code C_{k,n}(alpha, v, t, h, eta) in Theorem 3.1 -/\n/- Parity-check matrix H_{n-k}(v) of the TGRS code C_{k,n}(alpha, v, t, h, eta) (Theorem 3.1) -/\nnoncomputable def x2111_11901_p1_parityCheckMatrix {F : Type} [Field F] {n : ℕ}\n    (k : ℕ) (α v : Fin n → F) (t h : ℕ) (η : F) : Matrix (Fin (n - k)) (Fin n) F :=\n  Matrix.of fun i j =>\n    let r := n - (k + t)\n    let Ltilde : F :=\n      (∑ m ∈ Finset.Icc 1 (k - h - 1),\n        x2111_11901_L α m * x2111_11901_L α (k + t - h - 1 - m)) -\n      η⁻¹ * (1 + η * x2111_11901_L α (k + t - h - 1))\n    (x2111_11901_u α j / v j) *\n      if i.val < r then α j ^ i.val\n      else if i.val = r then\n        α j ^ (n - (h + 1)) -\n          (∑ m ∈ Finset.Icc 1 (k - h - 1),\n            x2111_11901_L α m * α j ^ (n - (h + 1) - m)) +\n          Ltilde * α j ^ r\n      else\n        α j ^ (n - (k + t - (i.val - r))) -\n          x2111_11901_L α (i.val - r) * α j ^ r",
+  "informal": "Explicit (n-k) x n parity-check matrix H_{n-k}(v) of the TGRS code C_{k,n}(alpha, v, t, h, eta) in Theorem 3.1",
+  "origin": "definition",
+  "source": "2111.11901 Theorem 3.1",
+  "original": "",
+  "hash": null,
+  "tier": "definition",
+  "attempts": [],
+  "created_at": "2026-12-08T00:00:55+0800",
+  "status": "defined",
+  "closed_by": "replay-goldbach-bench",
+  "finished_at": "2026-12-08T00:01:06+0800",
+  "type": "{F : Type} → [Field F] → {n : ℕ} → (k : ℕ) → (Fin n → F) → (Fin n → F) → ℕ → ℕ → F → Matrix (Fin (n - k)) (Fin n) F"
+}

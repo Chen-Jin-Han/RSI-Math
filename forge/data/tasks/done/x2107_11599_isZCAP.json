@@ -1,0 +1,16 @@
+{
+  "name": "x2107_11599_isZCAP",
+  "statement": "/- ((L1, L2), (Z1, Z2))-Z-complementary array pair (ZCAP) -/\nnoncomputable def x2107_11599_isZCAP (L₁ L₂ Z₁ Z₂ : ℕ) (C D : Fin L₁ → Fin L₂ → ℂ) : Prop :=\n  Z₁ ≤ L₁ ∧ Z₂ ≤ L₂ ∧\n  x2107_11599_accf2 L₁ L₂ C C 0 0 + x2107_11599_accf2 L₁ L₂ D D 0 0 = 2 * (L₁ : ℂ) * (L₂ : ℂ) ∧\n  ∀ u₁ u₂ : ℤ, -(Z₁ : ℤ) < u₁ → u₁ < (Z₁ : ℤ) → -(Z₂ : ℤ) < u₂ → u₂ < (Z₂ : ℤ) →\n    (u₁, u₂) ≠ (0, 0) →\n    x2107_11599_accf2 L₁ L₂ C C u₁ u₂ + x2107_11599_accf2 L₁ L₂ D D u₁ u₂ = 0",
+  "informal": "((L1, L2), (Z1, Z2))-Z-complementary array pair (ZCAP)",
+  "origin": "definition",
+  "source": "arXiv:2107.11599 Def. 5",
+  "original": "",
+  "hash": null,
+  "tier": "definition",
+  "attempts": [],
+  "created_at": "2026-12-07T23:57:30+0800",
+  "status": "defined",
+  "closed_by": "replay-goldbach-bench",
+  "finished_at": "2026-12-07T23:57:56+0800",
+  "type": "(L₁ L₂ : ℕ) → ℕ → ℕ → (Fin L₁ → Fin L₂ → ℂ) → (Fin L₁ → Fin L₂ → ℂ) → Prop"
+}

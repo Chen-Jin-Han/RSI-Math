@@ -1,0 +1,16 @@
+{
+  "name": "x2410_20832_W",
+  "statement": "def x2410_20832_W (m : ℕ) : Matrix (Fin m) (Fin m) ℝ :=\n  Matrix.of fun i j =>\n    if (j.val + m - i.val) % m = 0 ∨ (j.val + m - i.val) % m = 1 ∨\n       (j.val + m - i.val) % m = m - 1 then 1 else 0",
+  "informal": "",
+  "origin": "definition",
+  "source": "",
+  "original": "",
+  "hash": null,
+  "tier": "definition",
+  "attempts": [],
+  "created_at": "2026-12-07T23:44:32+0800",
+  "status": "defined",
+  "closed_by": "replay-goldbach-bench",
+  "finished_at": "2026-12-07T23:45:07+0800",
+  "type": "(m : ℕ) → Matrix (Fin m) (Fin m) ℝ"
+}

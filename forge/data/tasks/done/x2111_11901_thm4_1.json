@@ -1,0 +1,17 @@
+{
+  "name": "x2111_11901_thm4_1",
+  "statement": "(F : Type) [Field F] [Fintype F] (n k t h : ℕ) (hn : n = 2 * k) (hk : 4 ≤ k) (ht : 1 ≤ t) (hkt : k - 1 + t ≤ n) (hh : h < k) (α v : Fin n → F) (hα : Function.Injective α) (hv : ∀ i, v i ≠ 0) (η : F) (hη : η ≠ 0) : ((h + t = k ∧ (∃ lam : F, lam ≠ 0 ∧ ∀ i : Fin n, v i ^ 2 / x2111_11901_u α i = lam) ∧ ((∀ m : ℕ, 1 ≤ m → m ≤ t - 1 → x2111_11901_sigma α (n - m) = 0) ∧ (2 : F) - η * x2111_11901_sigma α (n - (2 * t - 1)) = 0)) → x2111_11901_tgrsCode k α v t h η = x2111_11901_dualCode (x2111_11901_tgrsCode k α v t h η)) ∧ (t ≤ h → x2111_11901_tgrsCode k α v t h η = x2111_11901_dualCode (x2111_11901_tgrsCode k α v t h η) → h + t = k ∧ (∃ lam : F, lam ≠ 0 ∧ ∀ i : Fin n, v i ^ 2 / x2111_11901_u α i = lam) ∧ ((∀ m : ℕ, 1 ≤ m → m ≤ t - 1 → x2111_11901_sigma α (n - m) = 0) ∧ (2 : F) - η * x2111_11901_sigma α (n - (2 * t - 1)) = 0))",
+  "closed": "∀ (F : Type) [Field F] [Fintype F] (n k t h : ℕ) (hn : n = 2 * k) (hk : 4 ≤ k) (ht : 1 ≤ t) (hkt : k - 1 + t ≤ n) (hh : h < k) (α v : Fin n → F) (hα : Function.Injective α) (hv : ∀ i, v i ≠ 0) (η : F) (hη : η ≠ 0), ((h + t = k ∧ (∃ lam : F, lam ≠ 0 ∧ ∀ i : Fin n, v i ^ 2 / x2111_11901_u α i = lam) ∧ ((∀ m : ℕ, 1 ≤ m → m ≤ t - 1 → x2111_11901_sigma α (n - m) = 0) ∧ (2 : F) - η * x2111_11901_sigma α (n - (2 * t - 1)) = 0)) → x2111_11901_tgrsCode k α v t h η = x2111_11901_dualCode (x2111_11901_tgrsCode k α v t h η)) ∧ (t ≤ h → x2111_11901_tgrsCode k α v t h η = x2111_11901_dualCode (x2111_11901_tgrsCode k α v t h η) → h + t = k ∧ (∃ lam : F, lam ≠ 0 ∧ ∀ i : Fin n, v i ^ 2 / x2111_11901_u α i = lam) ∧ ((∀ m : ℕ, 1 ≤ m → m ≤ t - 1 → x2111_11901_sigma α (n - m) = 0) ∧ (2 : F) - η * x2111_11901_sigma α (n - (2 * t - 1)) = 0))",
+  "informal": "Theorem 4.1",
+  "origin": "paper",
+  "source": "https://arxiv.org/abs/2111.11901",
+  "original": "",
+  "proposed_by": "replay-goldbach-bench",
+  "hash": "48727016",
+  "type": "∀ (F : Type) [inst : Field F] [Fintype F] (n k t h : ℕ), n = 2 * k → 4 ≤ k → 1 ≤ t → k - 1 + t ≤ n → h < k → ∀ (α v : Fin n → F), Function.Injective α → (∀ (i : Fin n), v i ≠ 0) → ∀ (η : F), η ≠ 0 → (h + t = k ∧ (∃ lam, lam ≠ 0 ∧ ∀ (i : Fin n), v i ^ 2 / Mathlib2.x2111_11901_u α i = lam) ∧ (∀ (m : ℕ), 1 ≤ m → m ≤ t - 1 → Mathlib2.x2111_11901_sigma α (n - m) = 0) ∧ 2 - η * Mathlib2.x2111_11901_sigma α (n - (2 * t - 1)) = 0 → Mathlib2.x2111_11901_tgrsCode k α v t h η = Mathlib2.x2111_11901_dualCode (Mathlib2.x2111_11901_tgrsCode k α v t h η)) ∧ (t ≤ h → Mathlib2.x2111_11901_tgrsCode k α v t h η = Mathlib2.x2111_11901_dualCode (Mathlib2.x2111_11901_tgrsCode k α v t h η) → h + t = k ∧ (∃ lam, lam ≠ 0 ∧ ∀ (i : Fin n), v i ^ 2 / Mathlib2.x2111_11901_u α i = lam) ∧ (∀ (m : ℕ), 1 ≤ m → m ≤ t - 1 → Mathlib2.x2111_11901_sigma α (n - m) = 0) ∧ 2 - η * Mathlib2.x2111_11901_sigma α (n - (2 * t - 1)) = 0)",
+  "attempts": [],
+  "created_at": "2026-12-08T00:04:19+0800",
+  "status": "disproved",
+  "closed_by": "replay-goldbach-bench",
+  "finished_at": "2026-12-08T00:05:20+0800"
+}
