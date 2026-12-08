@@ -1520,6 +1520,104 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(len(set(seen)), len(seen))
 
 
+class PoolTests(unittest.TestCase):
+    """论文池：认编号、做过的不收（池里已有、本项目已体检、DeepMind 已形式化），不联网。"""
+
+    def setUp(self):
+        from forge import pool
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        for name, value in (('POOL', root / 'pool'), ('PAPERS', root / 'papers')):
+            patcher = mock.patch.object(pool, name, value)
+            patcher.start(); self.addCleanup(patcher.stop)
+        (root / 'papers').mkdir()
+        self.pool, self.root = pool, root
+
+    def test_normalise(self):
+        for ref in ('2611.07141', '2611.07141v2', 'arXiv:2611.07141', 'https://arxiv.org/abs/2611.07141v1',
+                    'arxiv.org/pdf/2611.07141.pdf', 'https://arxiv.org/html/2611.07141v3/'):
+            self.assertEqual(self.pool.normalise(ref), '2611.07141')
+        with self.assertRaises(ValueError):
+            self.pool.normalise('math/0601001')
+
+    def test_add_rejects_work_already_done(self):
+        with mock.patch.object(self.pool, 'in_deepmind', return_value=False):
+            first = self.pool.add('2611.00001', note='表 2 可疑', by='alice')
+            again = self.pool.add('https://arxiv.org/abs/2611.00001v2', by='bob')
+        self.assertTrue(first['ok'])
+        self.assertEqual((again['ok'], again['reason']), (False, 'in_pool'))
+        self.assertIn('alice', again['detail'])
+        (self.root / 'papers' / '2611.00002.json').write_text('{}')
+        self.assertEqual(self.pool.add('2611.00002', check_remote=False)['reason'], 'audited')
+        with mock.patch.object(self.pool, 'in_deepmind', return_value=True):
+            result = self.pool.add('2101.01113')
+        self.assertEqual(result['reason'], 'deepmind')
+        self.assertIn('formal-papers-2021/tree/main/arxiv/2101.01113', result['detail'])
+        self.assertEqual(self.pool.add('not-an-id')['reason'], 'bad_id')
+        self.assertEqual([e['arxiv'] for e in self.pool.entries()], ['2611.00001'])
+
+    def test_unreachable_check_still_adds_with_warning(self):
+        with mock.patch.object(self.pool, 'in_deepmind', return_value=None):
+            result = self.pool.add('2611.00003', by='carol')
+        self.assertTrue(result['ok'])
+        self.assertFalse(result['record']['deepmind_checked'])
+        self.assertIn('warning', result)
+
+    def test_status_follows_worklist(self):
+        for paper in ('2611.00004', '2611.00005'):
+            self.pool.add(paper, by='dan', check_remote=False)
+        (self.root / 'papers' / '2611.00005.json').write_text('{}')
+        self.assertEqual([e['arxiv'] for e in self.pool.entries('queued')], ['2611.00004'])
+        self.assertEqual([e['arxiv'] for e in self.pool.entries('audited')], ['2611.00005'])
+        self.assertTrue(self.pool.remove('2611.00004')['ok'])
+        self.assertEqual(self.pool.remove('2611.00004')['reason'], 'not_in_pool')
+
+    def test_versioned_worklist_counts_as_audited(self):
+        self.pool.add('2611.00006', by='erin', check_remote=False)
+        (self.root / 'papers' / '2611.00006v1.json').write_text('{}')
+        self.assertEqual(self.pool.entries('queued'), [])
+        self.assertEqual([e['arxiv'] for e in self.pool.entries('audited')], ['2611.00006'])
+
+    def test_offline_warning_says_offline(self):
+        result = self.pool.add('2611.00007', by='fay', check_remote=False)
+        self.assertIn('--offline', result['warning'])
+        self.assertNotIn('断网', result['warning'])
+        with mock.patch.object(self.pool, 'in_deepmind', return_value=False):
+            self.assertNotIn('warning', self.pool.add('2611.00008', by='fay'))
+
+    def test_unchecked_entries_are_rechecked_before_audit(self):
+        for paper in ('2611.00009', '2611.00010', '2611.00011'):
+            self.pool.add(paper, by='gus', check_remote=False)
+        answers = {'2611.00009': True, '2611.00010': False, '2611.00011': None}
+        with mock.patch.object(self.pool, 'in_deepmind', side_effect=answers.get) as remote:
+            ids, skipped = self.pool.ready_for_audit()
+        self.assertEqual(ids, ['2611.00010', '2611.00011'])
+        self.assertEqual([s['paper'] for s in skipped], ['2611.00009'])
+        checked = {e['arxiv']: e['deepmind_checked'] for e in self.pool.entries()}
+        self.assertEqual(checked, {'2611.00009': False, '2611.00010': True, '2611.00011': False})
+        with mock.patch.object(self.pool, 'in_deepmind', return_value=None) as remote:
+            self.pool.ready_for_audit()
+        self.assertEqual(sorted(c.args[0] for c in remote.call_args_list), ['2611.00009', '2611.00011'])
+
+    def test_broken_file_does_not_break_the_pool(self):
+        self.pool.add('2611.00012', by='hal', check_remote=False)
+        (self.root / 'pool' / '2611.00013.json').write_text('<<<<<<< HEAD\n{"arxiv": "2611.00013"}\n=======\n')
+        rows = {e['arxiv']: e['status'] for e in self.pool.entries()}
+        self.assertEqual(rows, {'2611.00012': 'queued', '2611.00013': 'broken'})
+        self.assertEqual([e['arxiv'] for e in self.pool.entries('queued')], ['2611.00012'])
+        again = self.pool.add('2611.00013', check_remote=False)
+        self.assertEqual(again['reason'], 'in_pool')
+        self.assertIn('损坏', again['detail'])
+
+    def test_no_html_is_recorded(self):
+        self.pool.add('2611.00014', by='ivy', check_remote=False)
+        self.pool.mark_no_html(['2611.00014', '2611.99999'])
+        [entry] = self.pool.entries()
+        self.assertIn('no_html_at', entry)
+        self.assertEqual(entry['status'], 'queued')
+
+
 class LockTests(unittest.TestCase):
     def test_lock_is_reentrant_in_one_thread(self):
         from forge import library

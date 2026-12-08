@@ -128,13 +128,22 @@ def main(argv=None):
     p = sub.add_parser('check-statement', help='只做类型检查：命题（`<绑定> : <结论>`）能否通过'); p.add_argument('statement')
     p = sub.add_parser('equiv-check', help='论文体检：校验两版命题的等价证明或反例'); p.add_argument('name'); p.add_argument('file', type=Path)
     p = sub.add_parser('audit-papers', help='批量论文体检：两个 agent 独立形式化，内核判定两版是否等价，一致的进队列')
-    p.add_argument('papers', help='arXiv 编号，逗号分隔；或一个每行一个编号的文件')
+    p.add_argument('papers', help='arXiv 编号，逗号分隔；或一个每行一个编号的文件；或 pool（论文池里还没体检的）')
     p.add_argument('--run', required=True); p.add_argument('--workers', type=int, default=4)
     p.add_argument('--budget-minutes', type=int, default=600); p.add_argument('--task-minutes', type=int, default=40)
     p.add_argument('--no-propose', action='store_true', help='只判定忠实度，不把一致的命题放进队列')
     p.add_argument('--min-free-memory', type=_percent, default=0, metavar='0-90', help='系统空闲内存低于这个百分比时不派新活（0 = 关闭，最大 90），工人数可以开大')
     p.add_argument('--effort', default='xhigh'); p.add_argument('--dry-run', action='store_true')
     p = sub.add_parser('audit-summary', help='一篇论文的体检结果'); p.add_argument('paper')
+    p = sub.add_parser('pool', help='论文池：加入等待体检的 arXiv 论文（已有人做过的不收）、列出、移除')
+    pool_sub = p.add_subparsers(dest='pool_command', required=True)
+    q = pool_sub.add_parser('add', help='加入论文：先查论文池、本项目已体检的论文、DeepMind formal-papers，做过的不收')
+    q.add_argument('papers', nargs='+', help='arXiv 编号或链接，可以多个')
+    q.add_argument('--note', default='', help='为什么值得审，例如"表 2 的数值可疑"')
+    q.add_argument('--by', help='加入人（默认 git user.name）')
+    q.add_argument('--offline', action='store_true', help='不联网查 DeepMind formal-papers')
+    q = pool_sub.add_parser('list', help='列出池里的论文'); q.add_argument('--status', choices=['queued', 'audited', 'broken'])
+    q = pool_sub.add_parser('remove', help='从池里移除一篇'); q.add_argument('paper')
     p = sub.add_parser('portfolio', help='组合拆解：每道难题拆成 K 张引理 DAG，各组并行证子引理，先拼完整的算解出')
     p.add_argument('--run', required=True); p.add_argument('--bench', required=True)
     p.add_argument('--problems', required=True, help='题目名，逗号分隔')
@@ -333,13 +342,36 @@ def main(argv=None):
         emit(equiv_check(args.name, args.file))
     elif args.command == 'audit-papers':
         from .audit import PaperAudit, fetch
-        ids = Path(args.papers).read_text().split() if Path(args.papers).exists() else args.papers.split(',')
+        from_pool = args.papers == 'pool'
+        if from_pool:
+            from .pool import mark_no_html, ready_for_audit
+            ids, skipped = ready_for_audit()
+            for s in skipped:
+                print(f'跳过 {s["paper"]}：DeepMind formal-papers 已整篇形式化 {s["detail"]}', flush=True)
+        else:
+            ids = Path(args.papers).read_text().split() if Path(args.papers).exists() else args.papers.split(',')
         ready = [p for p in ids if fetch(p)]
         print(f'有 HTML 全文的论文 {len(ready)}/{len(ids)}：{",".join(ready)}', flush=True)
+        missing = [p for p in ids if p not in ready]
+        if missing:
+            print(f'没有 HTML 全文、这次跳过：{",".join(missing)}', flush=True)
+            if from_pool and not args.dry_run:
+                mark_no_html(missing)
         runner = PaperAudit(args.run, workers=args.workers, max_tasks=100000, budget_minutes=args.budget_minutes,
                             task_minutes=args.task_minutes, max_failures=max(8, len(ready)), effort=args.effort,
                             dry_run=args.dry_run, min_free_memory=args.min_free_memory)
         emit(runner.run_audit(ready, propose=not args.no_propose))
+    elif args.command == 'pool':
+        from . import pool
+        if args.pool_command == 'add':
+            results = [pool.add(ref, note=args.note, by=args.by, check_remote=not args.offline) for ref in args.papers]
+            emit(results[0] if len(results) == 1 else results)
+            return 0 if all(r['ok'] for r in results) else 1
+        if args.pool_command == 'list':
+            emit(pool.entries(args.status))
+        else:
+            result = pool.remove(args.paper); emit(result)
+            return 0 if result['ok'] else 1
     elif args.command == 'audit-summary':
         from .audit import summary
         emit(summary(args.paper))

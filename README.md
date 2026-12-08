@@ -76,6 +76,11 @@ Windows 用 `forge.cmd` 代替 `./forge.sh`，步骤见 [forge/WINDOWS.md](forge
 | `./forge.sh run --run 名字 --workers 3` | 让 Codex 清队列（需要本机装好并登录 Codex） |
 | `./forge.sh audit --replay` | 用 Lean 内核把整个库从头检查一遍 |
 | `./forge.sh regress` | 跑事故回归集 |
+| `./forge.sh pool add 2611.07141 --note "为什么值得审"` | 往论文池加一篇 arXiv 论文（编号或链接都行）。已在池里、本项目体检过、或 DeepMind formal-papers 已形式化的不收 |
+| `./forge.sh pool list` | 看论文池（`--status queued` 只看还没体检的） |
+| `./forge.sh audit-papers pool --run 名字` | 体检论文池里还没体检的论文 |
+
+**任何人都可以往论文池加论文：** 运行 `pool add` 后，把新增的 `forge/data/pool/<编号>.json` 开 PR 提交（属低风险，CI 通过即合）。一篇一个文件，两人同时加同一篇会在合并时冲突，不会重复做。
 
 ## 目录
 
