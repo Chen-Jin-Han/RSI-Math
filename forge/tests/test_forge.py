@@ -1618,6 +1618,126 @@ class PoolTests(unittest.TestCase):
         self.assertEqual(entry['status'], 'queued')
 
 
+class PoolClaimTests(unittest.TestCase):
+    """论文池领取：用假的 gh（内存里的 issue 列表）代替 GitHub。"""
+
+    def setUp(self):
+        from forge import pool
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        for name, value in (('POOL', root / 'pool'), ('PAPERS', root / 'papers')):
+            patcher = mock.patch.object(pool, name, value)
+            patcher.start(); self.addCleanup(patcher.stop)
+        (root / 'papers').mkdir()
+        self.pool, self.root, self.issues, self.me = pool, root, [], 'alice'
+        self.clock = 0
+        self.real_gh = pool._gh
+        patcher = mock.patch.object(pool, '_gh', side_effect=self.fake_gh)
+        patcher.start(); self.addCleanup(patcher.stop)
+        for paper in ('2611.00001', '2611.00002', '2611.00003', '2611.00004', '2611.00005'):
+            pool.add(paper, by='seed', check_remote=False)
+
+    def stamp(self, hours_ago=0):
+        from datetime import datetime, timedelta, timezone
+        self.clock += 1
+        t = datetime.now(timezone.utc) - timedelta(hours=hours_ago) + timedelta(seconds=self.clock - 3600)
+        return t.strftime('%Y-%m-%dT%H:%M:%SZ')
+
+    def open_issue(self, title, by, hours_ago=0):
+        number = len(self.issues) + 1
+        self.issues.append(dict(number=number, title=title, author=dict(login=by), createdAt=self.stamp(hours_ago),
+                                url=f'https://github.com/x/y/issues/{number}', state='open'))
+        return self.issues[-1]['url']
+
+    def fake_gh(self, *args):
+        if args[:2] == ('api', 'user'):
+            return self.me + '\n'
+        if args[:2] == ('issue', 'list'):
+            assert '--search' not in args, '搜索索引滞后，不能用 --search 查领取'
+            return json.dumps([i for i in self.issues if i['state'] == 'open'])
+        if args[:2] == ('issue', 'create'):
+            return self.open_issue(args[args.index('--title') + 1], self.me) + '\n'
+        if args[:2] == ('issue', 'close'):
+            ref = args[2]
+            for i in self.issues:
+                if ref in (i['url'], str(i['number'])):
+                    i['state'] = 'closed'
+            return ''
+        raise AssertionError(args)
+
+    def test_claim_next_and_named(self):
+        first = self.pool.claim()
+        self.assertTrue(first['ok']); self.assertEqual(first['paper'], '2611.00001')
+        self.assertEqual(self.pool.claim('2611.00003')['paper'], '2611.00003')
+        self.assertEqual([t['arxiv'] for t in self.pool.tasks()], ['2611.00002', '2611.00004', '2611.00005'])
+        listed = {e['arxiv']: e for e in self.pool.entries(claims=self.pool.active_claims())}
+        self.assertEqual((listed['2611.00001']['status'], listed['2611.00001']['claimed_by']), ('claimed', 'alice'))
+        self.assertIn('已经领了', self.pool.claim('2611.00001')['detail'])
+
+    def test_someone_elses_claim_blocks_until_it_expires(self):
+        self.open_issue('claim 2611.00002', 'bob')
+        self.open_issue('claim 2611.00004', 'carol', hours_ago=25)
+        self.assertEqual(self.pool.claim('2611.00002')['reason'], 'claimed')
+        self.assertTrue(self.pool.claim('2611.00004')['ok'])
+        self.assertEqual(self.pool.claim()['paper'], '2611.00001')
+
+    def test_limit_of_three(self):
+        for _ in range(3):
+            self.assertTrue(self.pool.claim()['ok'])
+        self.assertEqual(self.pool.claim()['reason'], 'limit')
+        (self.root / 'papers' / '2611.00001.json').write_text('{}')
+        result = self.pool.claim()
+        self.assertTrue(result['ok'])
+        self.assertIn('Closes #4', result['next'])
+        self.assertEqual([i['state'] for i in self.issues if i['title'] == 'claim 2611.00001'], ['closed'])
+
+    def test_null_author_and_missing_gh(self):
+        self.open_issue('claim 2611.00001', 'bob')
+        self.issues[-1]['author'] = None
+        self.assertEqual(self.pool.active_claims()['2611.00001']['by'], 'ghost')
+        patcher_gh = mock.patch.object(self.pool, '_gh', self.real_gh)
+        patcher_gh.start(); self.addCleanup(patcher_gh.stop)
+        with mock.patch('forge.pool.subprocess.run', side_effect=FileNotFoundError('gh')):
+            with self.assertRaisesRegex(RuntimeError, '没装 gh'):
+                self.pool.whoami()
+        import subprocess as sp
+        with mock.patch('forge.pool.subprocess.run', side_effect=sp.TimeoutExpired('gh', 60)):
+            with self.assertRaisesRegex(RuntimeError, '60 秒'):
+                self.pool.active_claims()
+
+    def test_not_in_pool_says_git_pull(self):
+        self.assertIn('git pull', self.pool.claim('2612.00009')['detail'])
+
+    def test_lost_race_closes_own_issue(self):
+        real = self.fake_gh
+        def racing(*args):
+            if args[:2] == ('issue', 'create'):
+                self.open_issue('claim 2611.00005', 'bob')
+            return real(*args)
+        self.pool._gh.side_effect = racing
+        result = self.pool.claim('2611.00005')
+        self.assertEqual((result['ok'], result['reason']), (False, 'claimed'))
+        mine = [i for i in self.issues if i['author']['login'] == 'alice']
+        self.assertEqual([i['state'] for i in mine], ['closed'])
+
+    def test_release_and_not_in_pool(self):
+        self.pool.claim('2611.00002')
+        self.assertEqual(self.pool.release('2611.00003')['reason'], 'not_yours')
+        self.assertTrue(self.pool.release('2611.00002')['ok'])
+        self.assertIn('2611.00002', [t['arxiv'] for t in self.pool.tasks()])
+        self.assertEqual(self.pool.claim('2612.00009')['reason'], 'not_in_pool')
+
+    def test_audit_skips_papers_claimed_by_others(self):
+        self.open_issue('claim 2611.00001', 'bob')
+        self.open_issue('claim 2611.00002', 'alice')
+        with mock.patch.object(self.pool, 'in_deepmind', return_value=False):
+            ids, skipped = self.pool.ready_for_audit(self.pool.active_claims(), 'alice')
+        self.assertEqual(ids, ['2611.00002', '2611.00003', '2611.00004', '2611.00005'])
+        self.assertEqual([(s['paper'], s['reason']) for s in skipped], [('2611.00001', 'claimed')])
+        self.assertNotIn('claimed_by', json.loads((self.root / 'pool' / '2611.00002.json').read_text()))
+
+
 class LockTests(unittest.TestCase):
     def test_lock_is_reentrant_in_one_thread(self):
         from forge import library

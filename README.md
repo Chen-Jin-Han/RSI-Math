@@ -78,7 +78,11 @@ Windows 用 `forge.cmd` 代替 `./forge.sh`，步骤见 [forge/WINDOWS.md](forge
 | `./forge.sh regress` | 跑事故回归集 |
 | `./forge.sh pool add 2611.07141 --note "为什么值得审"` | 往论文池加一篇 arXiv 论文（编号或链接都行）。已在池里、本项目体检过、或 DeepMind formal-papers 已形式化的不收 |
 | `./forge.sh pool list` | 看论文池（`--status queued` 只看还没体检的） |
-| `./forge.sh audit-papers pool --run 名字` | 体检论文池里还没体检的论文 |
+| `./forge.sh pool tasks` | 看可以领的论文（没体检、没人领） |
+| `./forge.sh pool claim` | 领下一篇来体检（也可以 `pool claim 2611.07141` 指定一篇）；`pool release 编号` 放弃 |
+| `./forge.sh audit-papers pool --run 名字` | 体检论文池里还没体检、也没被别人领的论文 |
+
+**领取**（照哥德巴赫台）：`pool claim` 在本仓库开一个标题为 `claim <编号>` 的 issue 登记，需要装好并登录 `gh`。每人同时最多 3 篇，24 小时没交就过期；同一篇多人领，最早开 issue 的人算数。体检完把 `forge/data/papers/<编号>.json` 开 PR 提交就算交了，PR 描述里写 `Closes #<领取 issue 号>`（忘了写，下次 `pool claim` 时也会自动关掉）。领取和 `pool tasks` 只看本地的论文池，别人新加的论文先 `git pull`。
 
 **任何人都可以往论文池加论文：** 运行 `pool add` 后，把新增的 `forge/data/pool/<编号>.json` 开 PR 提交（属低风险，CI 通过即合）。一篇一个文件，两人同时加同一篇会在合并时冲突，不会重复做。
 

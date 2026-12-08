@@ -5,6 +5,10 @@
 2. 本项目已经体检过（forge/data/papers/<编号>.json 存在）；
 3. DeepMind formal-papers 已经整篇形式化过（github.com/google-deepmind/formal-papers-<年份>/arxiv/<编号>）。
 一篇一个文件，两个人在不同 PR 里加同一篇会在同一路径上冲突，重复在合并时就能看出来。
+
+领取（照哥德巴赫台 / 论文审计台）：`forge pool claim [编号]` 在仓库开一个标题为 `claim <编号>` 的 issue，
+不用另配机器人。每人同时最多 3 篇，24 小时没交就过期；同一篇有多人领，最早开 issue 的人算数。
+体检完（命题清单入库）就算交了，`forge pool release` 主动放弃。
 """
 import getpass
 import json
@@ -12,6 +16,7 @@ import os
 import re
 import subprocess
 import time
+from datetime import datetime, timedelta, timezone
 import urllib.error
 import urllib.request
 
@@ -19,6 +24,9 @@ from .leanrun import DATA
 
 POOL = DATA / 'pool'
 PAPERS = DATA / 'papers'
+REPO = os.environ.get('FORGE_POOL_REPO', 'dabuliudi/RSI-Math')
+CLAIM_HOURS = 24
+MAX_CLAIMS = 3
 ARXIV_ID = re.compile(r'(\d{4}\.\d{4,5})(v\d+)?')
 
 
@@ -129,24 +137,39 @@ def add(ref, note='', by=None, check_remote=True):
     return out
 
 
-def entries(status=None):
-    """池里的论文。status：queued（还没体检）、audited（已有命题清单）、broken（文件损坏）；None 列全部。"""
+def entries(status=None, claims=None):
+    """池里的论文。status：queued（没人领、还没体检）、claimed（有人领了）、audited（已有命题清单）、broken（文件损坏）；
+    None 列全部。claims 是 active_claims() 的结果，不给就不看领取（不联网）。"""
     rows = []
     for path in sorted(POOL.glob('*.json')):
         record = _load(path)
         if record is None:
             record = dict(arxiv=path.stem, status='broken', detail=f'文件损坏：forge/data/pool/{path.name}')
+        elif worklist(record['arxiv']):
+            record['status'] = 'audited'
+        elif claims and record['arxiv'] in claims:
+            claim = claims[record['arxiv']]
+            record.update(status='claimed', claimed_by=claim['by'], claim_expires=claim['expires'], claim_issue=claim['url'])
         else:
-            record['status'] = 'audited' if worklist(record['arxiv']) else 'queued'
+            record['status'] = 'queued'
         if status in (None, record['status']):
             rows.append(record)
     return rows
 
 
-def ready_for_audit():
-    """体检前的最后一道查重：没查过 DeepMind 的补查，已被形式化的不审。返回 (要审的编号, 跳过的说明)。"""
+def ready_for_audit(claims=None, me=None):
+    """体检前的最后一道查重：别人领了的不审，没查过 DeepMind 的补查，已被形式化的不审。返回 (要审的编号, 跳过的说明)。"""
     ids, skipped = [], []
-    for record in entries('queued'):
+    for record in entries(claims=claims):
+        if record['status'] == 'claimed' and record['claimed_by'] == me:
+            record['status'] = 'queued'
+        if record['status'] == 'claimed':
+            skipped.append(dict(paper=record['arxiv'], reason='claimed', detail=f'{record["claimed_by"]} 领了，{record["claim_issue"]}'))
+            continue
+        if record['status'] != 'queued':
+            continue
+        for key in ('claimed_by', 'claim_expires', 'claim_issue'):
+            record.pop(key, None)
         if not record.get('deepmind_checked'):
             remote = in_deepmind(record['arxiv'])
             if remote:
@@ -176,4 +199,110 @@ def remove(ref):
     if not entry.exists():
         return dict(ok=False, paper=paper, reason='not_in_pool')
     entry.unlink()
+    return dict(ok=True, paper=paper)
+
+
+# ---- 领取：GitHub issue 当登记簿 ----
+def _gh(*args):
+    try:
+        out = subprocess.run(['gh', *args], capture_output=True, text=True, timeout=60)
+    except FileNotFoundError:
+        raise RuntimeError('没装 gh：见 https://cli.github.com ，装好后运行 gh auth login') from None
+    except subprocess.TimeoutExpired:
+        raise RuntimeError('gh 60 秒没响应，检查网络') from None
+    if out.returncode:
+        raise RuntimeError(out.stderr.strip() or 'gh 失败：先装 gh 并运行 gh auth login')
+    return out.stdout
+
+
+def whoami():
+    return _gh('api', 'user', '-q', '.login').strip()
+
+
+def _parse_time(text):
+    return datetime.fromisoformat(text.replace('Z', '+00:00'))
+
+
+def active_claims(now=None):
+    """{编号: 领取}：标题 `claim <编号>`、开着、24 小时内的 issue。同一篇多人领，取最早的。
+    不用 --search：搜索索引要滞后几秒，刚开的领取会看不见，两人可能同时领到同一篇。"""
+    now = now or datetime.now(timezone.utc)
+    issues = json.loads(_gh('issue', 'list', '-R', REPO, '--state', 'open',
+                            '--limit', '1000', '--json', 'number,title,author,createdAt,url'))
+    claims = {}
+    for issue in sorted(issues, key=lambda i: (i['createdAt'], i['number'])):
+        match = re.fullmatch(r'claim\s+' + ARXIV_ID.pattern, issue['title'].strip())
+        if not match:
+            continue
+        created = _parse_time(issue['createdAt'])
+        expires = created + timedelta(hours=CLAIM_HOURS)
+        if expires <= now or match.group(1) in claims:
+            continue
+        claims[match.group(1)] = dict(by=(issue.get('author') or {}).get('login') or 'ghost', number=issue['number'], url=issue['url'],
+                                      created=issue['createdAt'], expires=expires.strftime('%Y-%m-%dT%H:%M:%SZ'))
+    return claims
+
+
+def tasks(limit=20):
+    """可以领的论文：在池里、没体检、没人领，按加入先后排。"""
+    claims = active_claims()
+    return [r for r in entries('queued', claims=claims)][:limit]
+
+
+def claim(ref=None):
+    """领一篇；不给编号就领最早加入、还没人领的那篇。"""
+    me = whoami()
+    claims = active_claims()
+    for p, c in list(claims.items()):
+        if c['by'] == me and worklist(p):  # 体检已入库：关掉自己的领取 issue，不占名额
+            _gh('issue', 'close', str(c['number']), '-R', REPO, '--comment', f'命题清单 forge/data/papers/{p}.json 已入库，领取结束。')
+            del claims[p]
+    mine = sorted(p for p, c in claims.items() if c['by'] == me)
+    if ref is None:
+        free = entries('queued', claims=claims)
+        if not free:
+            return dict(ok=False, reason='empty', detail='本地论文池里没有可以领的论文了；先 git pull 拉别人新加的，或用 forge pool add 加')
+        paper = free[0]['arxiv']
+    else:
+        try:
+            paper = normalise(ref)
+        except ValueError as error:
+            return dict(ok=False, ref=ref, reason='bad_id', detail=str(error))
+    if paper in claims:
+        c = claims[paper]
+        if c['by'] == me:
+            return dict(ok=True, paper=paper, issue=c['url'], expires=c['expires'], detail='你已经领了这篇')
+        return dict(ok=False, paper=paper, reason='claimed', detail=f'{c["by"]} 已领，{c["expires"]} 过期：{c["url"]}')
+    record = _load(POOL / f'{paper}.json') if (POOL / f'{paper}.json').exists() else None
+    if record is None:
+        return dict(ok=False, paper=paper, reason='not_in_pool', detail='本地论文池里没有这篇（或文件损坏）。别人刚加的要先 git pull 拉到本地；没人加过就先 forge pool add')
+    found = worklist(paper)
+    if found:
+        return dict(ok=False, paper=paper, reason='audited', detail=f'已体检过，见 forge/data/papers/{found.name}')
+    if len(mine) >= MAX_CLAIMS:
+        return dict(ok=False, paper=paper, reason='limit', detail=f'每人同时最多领 {MAX_CLAIMS} 篇，你手上有：{",".join(mine)}')
+    body = (f'领取 https://arxiv.org/abs/{paper} 做体检（`forge audit-papers {paper} --run <名字>`）。\n\n'
+            f'{CLAIM_HOURS} 小时内没交（命题清单 forge/data/papers/{paper}.json 没入库）就自动过期。'
+            f'放弃：`forge pool release {paper}`。')
+    url = _gh('issue', 'create', '-R', REPO, '--title', f'claim {paper}', '--body', body).strip()
+    winner = active_claims().get(paper)
+    if winner and winner['by'] != me:
+        _gh('issue', 'close', url, '-R', REPO, '--comment', f'{winner["by"]} 先领了（{winner["url"]}），这条作废。')
+        return dict(ok=False, paper=paper, reason='claimed', detail=f'{winner["by"]} 比你早一步：{winner["url"]}')
+    number = url.rstrip('/').rsplit('/', 1)[-1]
+    return dict(ok=True, paper=paper, issue=url, expires=(winner or {}).get('expires'),
+                next=f'forge audit-papers {paper} --run <名字>，体检完把 forge/data/papers/{paper}.json 开 PR 提交，'
+                     f'PR 描述里写 Closes #{number}')
+
+
+def release(ref):
+    try:
+        paper = normalise(ref)
+    except ValueError as error:
+        return dict(ok=False, ref=ref, reason='bad_id', detail=str(error))
+    me = whoami()
+    c = active_claims().get(paper)
+    if not c or c['by'] != me:
+        return dict(ok=False, paper=paper, reason='not_yours', detail='你没有领这篇（或已过期）')
+    _gh('issue', 'close', str(c['number']), '-R', REPO, '--comment', '放弃领取。')
     return dict(ok=True, paper=paper)

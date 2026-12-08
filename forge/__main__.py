@@ -142,7 +142,12 @@ def main(argv=None):
     q.add_argument('--note', default='', help='为什么值得审，例如"表 2 的数值可疑"')
     q.add_argument('--by', help='加入人（默认 git user.name）')
     q.add_argument('--offline', action='store_true', help='不联网查 DeepMind formal-papers')
-    q = pool_sub.add_parser('list', help='列出池里的论文'); q.add_argument('--status', choices=['queued', 'audited', 'broken'])
+    q = pool_sub.add_parser('list', help='列出池里的论文（--claims 联网看谁领了）')
+    q.add_argument('--status', choices=['queued', 'claimed', 'audited', 'broken']); q.add_argument('--claims', action='store_true')
+    q = pool_sub.add_parser('tasks', help='可以领的论文（没体检、没人领）'); q.add_argument('--limit', type=int, default=20)
+    q = pool_sub.add_parser('claim', help='领一篇来体检（开 GitHub issue 登记；每人最多 3 篇，24 小时过期）；不给编号就领下一篇')
+    q.add_argument('paper', nargs='?')
+    q = pool_sub.add_parser('release', help='放弃自己领的一篇'); q.add_argument('paper')
     q = pool_sub.add_parser('remove', help='从池里移除一篇'); q.add_argument('paper')
     p = sub.add_parser('portfolio', help='组合拆解：每道难题拆成 K 张引理 DAG，各组并行证子引理，先拼完整的算解出')
     p.add_argument('--run', required=True); p.add_argument('--bench', required=True)
@@ -344,10 +349,16 @@ def main(argv=None):
         from .audit import PaperAudit, fetch
         from_pool = args.papers == 'pool'
         if from_pool:
-            from .pool import mark_no_html, ready_for_audit
-            ids, skipped = ready_for_audit()
+            from .pool import active_claims, mark_no_html, ready_for_audit, whoami
+            try:
+                claims, me = active_claims(), whoami()
+            except RuntimeError as error:
+                print(f'读不到领取记录（{error}），不跳过任何人领的论文', flush=True)
+                claims, me = None, None
+            ids, skipped = ready_for_audit(claims, me)
             for s in skipped:
-                print(f'跳过 {s["paper"]}：DeepMind formal-papers 已整篇形式化 {s["detail"]}', flush=True)
+                why = '已被领取' if s['reason'] == 'claimed' else 'DeepMind formal-papers 已整篇形式化'
+                print(f'跳过 {s["paper"]}：{why} {s["detail"]}', flush=True)
         else:
             ids = Path(args.papers).read_text().split() if Path(args.papers).exists() else args.papers.split(',')
         ready = [p for p in ids if fetch(p)]
@@ -367,11 +378,18 @@ def main(argv=None):
             results = [pool.add(ref, note=args.note, by=args.by, check_remote=not args.offline) for ref in args.papers]
             emit(results[0] if len(results) == 1 else results)
             return 0 if all(r['ok'] for r in results) else 1
-        if args.pool_command == 'list':
-            emit(pool.entries(args.status))
-        else:
-            result = pool.remove(args.paper); emit(result)
-            return 0 if result['ok'] else 1
+        try:
+            if args.pool_command == 'list':
+                claims = pool.active_claims() if args.claims or args.status == 'claimed' else None
+                emit(pool.entries(args.status, claims=claims)); return 0
+            if args.pool_command == 'tasks':
+                emit(pool.tasks(args.limit)); return 0
+            result = (pool.claim(args.paper) if args.pool_command == 'claim' else
+                      pool.release(args.paper) if args.pool_command == 'release' else pool.remove(args.paper))
+        except RuntimeError as error:
+            result = dict(ok=False, reason='gh', detail=str(error))
+        emit(result)
+        return 0 if result['ok'] else 1
     elif args.command == 'audit-summary':
         from .audit import summary
         emit(summary(args.paper))
