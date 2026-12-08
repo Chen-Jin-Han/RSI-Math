@@ -27,7 +27,6 @@ git status --short
 - 第一、二轮战役：59 条猜想全部解决；论文 arXiv:2408.15180v2 的 9 条命题形式化、证出、复核。
 
 - 第二篇论文 `s40753-021-00140-1.pdf`：21 条命题（`ab_…`）已全部处理（14 证明、3 证伪、2 自动化、1 Mathlib 已有、1 由其他 agent 证出）。
-- 给数学家的挑选页面：`./forge.sh site` 生成 `forge/data/picker.html`，已发布为私有 Artifact
   https://claude.ai/artifact/CfyQ44CYqVbRpVJZ3d1VqL （库更新后重新生成并用同一路径重新发布即可保持链接不变）。
 - 心跳：会话内的定时任务，每小时第 17、47 分钟在空闲时唤醒；11:00 后只收尾并自删。
 

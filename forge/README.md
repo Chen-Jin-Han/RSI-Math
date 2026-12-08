@@ -360,4 +360,3 @@ FORGE_INTEGRATION=1 .venv/bin/python -m unittest discover -s forge/tests -t .
 | `forge/paper.py` | 论文命题清单与忠实度复核记录 |
 | `forge/data/ledger.jsonl` | 台账：每条定理的命题、来源、完成者、依赖、公理 |
 | `forge/data/tasks/` | 任务队列（`open` / `claimed` / `done`） |
-| `forge/data/CATALOG.md` | 给人读的目录（`forge catalog` 生成） |

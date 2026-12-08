@@ -14,7 +14,7 @@
   python -m forge pattern "_ ∣ _ ^ 2"       按类型模式检索（Loogle）
   python -m forge paper paper.pdf           提取论文里的命题清单
   python -m forge review NAME --agent A --verdict faithful|unfaithful|unsure --note …
-  python -m forge status | dag [NAME] | report
+  python -m forge status | dag [NAME]
 """
 import argparse
 import json
@@ -78,7 +78,6 @@ def main(argv=None):
     p = sub.add_parser('lookup', help='按名称片段查 Mathlib/Mathlib2 里的定理名和类型'); p.add_argument('query')
     p = sub.add_parser('find', help='按内容检索：Mathlib2（本地）+ Mathlib（LeanSearch 语义检索）'); p.add_argument('query')
     p = sub.add_parser('pattern', help='按类型模式检索 Mathlib（Loogle），例如 "_ ∣ _ ^ 2 + _ ^ 2"'); p.add_argument('pattern')
-    p = sub.add_parser('site', help='生成给数学家用的挑选页面（单文件 HTML）'); p.add_argument('--out', type=Path, default=Path('forge/data/picker.html'))
     sub.add_parser('reindex', help='重建辅助引理索引（按命题内容），供检索与查重')
     p = sub.add_parser('bench-import', help='导入固定评测集（JSONL，每行 {name, statement}）；评测题从此不能进库')
     p.add_argument('set'); p.add_argument('file', type=Path)
@@ -117,14 +116,6 @@ def main(argv=None):
     p.add_argument('--model', default='gpt-6.1-sol', help='Codex 模型，默认 gpt-6.1-sol')
     p.add_argument('--effort', default='xhigh', help='Codex 推理强度：low/medium/high/xhigh，默认 xhigh')
     p.add_argument('--dry-run', action='store_true', help='不真的调用 agent，只走一遍流程')
-    p = sub.add_parser('improve', help='改进循环：提出 harness 改动（提示词、推理强度），开发集变好且保留集不变差才采纳')
-    p.add_argument('--bench', required=True); p.add_argument('--iterations', type=int, default=4)
-    p.add_argument('--dev-size', type=int, default=16); p.add_argument('--holdout-size', type=int, default=16)
-    p.add_argument('--seed', type=int, default=2026); p.add_argument('--workers', type=int, default=6)
-    p.add_argument('--task-minutes', type=int, default=20)
-    p.add_argument('--token-budget', type=int, default=6_000_000, help='整个循环最多花这么多 token（含基线）')
-    p.add_argument('--baseline-run', help='用这一轮已跑完的评测记录当基线（配置须为 v2 + xhigh），不再重跑')
-    p.add_argument('--dry-run', action='store_true')
     p = sub.add_parser('check-statement', help='只做类型检查：命题（`<绑定> : <结论>`）能否通过'); p.add_argument('statement')
     p = sub.add_parser('equiv-check', help='论文体检：校验两版命题的等价证明或反例'); p.add_argument('name'); p.add_argument('file', type=Path)
     p = sub.add_parser('audit-papers', help='批量论文体检：两个 agent 独立形式化，内核判定两版是否等价，一致的进队列')
@@ -135,20 +126,6 @@ def main(argv=None):
     p.add_argument('--min-free-memory', type=_percent, default=0, metavar='0-90', help='系统空闲内存低于这个百分比时不派新活（0 = 关闭，最大 90），工人数可以开大')
     p.add_argument('--effort', default='xhigh'); p.add_argument('--dry-run', action='store_true')
     p = sub.add_parser('audit-summary', help='一篇论文的体检结果'); p.add_argument('paper')
-    p = sub.add_parser('portfolio', help='组合拆解：每道难题拆成 K 张引理 DAG，各组并行证子引理，先拼完整的算解出')
-    p.add_argument('--run', required=True); p.add_argument('--bench', required=True)
-    p.add_argument('--problems', required=True, help='题目名，逗号分隔')
-    p.add_argument('--k', type=int, default=6, help='每道题几张 DAG（几个规划者）')
-    p.add_argument('--workers', type=int, default=8); p.add_argument('--task-minutes', type=int, default=40)
-    p.add_argument('--lemma-minutes', type=int, default=40); p.add_argument('--lemma-attempts', type=int, default=2)
-    p.add_argument('--revive', action='store_true', help='接着跑时，把被判没法检查的引理重新开放、只因它们作废的图恢复')
-    p.add_argument('--min-free-memory', type=_percent, default=0, metavar='0-90', help='系统空闲内存低于这个百分比时不派新活（0 = 关闭，最大 90），工人数可以开大')
-    p.add_argument('--split', type=int, default=0, help='子引理试够次数仍没证出时，再拆成这么多张子图（0 = 不拆）')
-    p.add_argument('--depth', type=int, default=1, help='最多再拆几层')
-    p.add_argument('--budget-minutes', type=int, default=720); p.add_argument('--effort', default='xhigh')
-    p = sub.add_parser('portfolio-sketch-check', help='组合拆解：规划者自检骨架'); p.add_argument('run'); p.add_argument('problem'); p.add_argument('file', type=Path)
-    p = sub.add_parser('portfolio-lemma-check', help='组合拆解：证明者自检子引理'); p.add_argument('run'); p.add_argument('lemma'); p.add_argument('file', type=Path)
-    p = sub.add_parser('portfolio-summary', help='组合拆解：每道题的 DAG 与子引理进展'); p.add_argument('run')
     p = sub.add_parser('run-report', help='读回某一轮调度的记账'); p.add_argument('run')
     sub.add_parser('upgrade-migrate-records', help='把经过审核的陈述迁移同步到台账、任务与辅助引理索引')
     sub.add_parser('upgrade-rehash', help='升级后重算评测集、台账、任务的结构哈希（评测题保护与查重依赖它）')
@@ -171,8 +148,6 @@ def main(argv=None):
     p.add_argument('--replay', action='store_true', help='另外把整个库放进只含 Mathlib 的环境让内核重放一遍（约 14 GB 内存）')
     sub.add_parser('status', help='队列与库的概况')
     p = sub.add_parser('dag', help='内核依赖图'); p.add_argument('name', nargs='?')
-    p = sub.add_parser('report', help='供数学家挑选的排序清单'); p.add_argument('--limit', type=int, default=30)
-    p = sub.add_parser('catalog', help='生成给人读的库目录 Markdown'); p.add_argument('--out', type=Path, default=Path('forge/data/CATALOG.md'))
     args = parser.parse_args(argv)
     if getattr(args, 'file', None) and not args.file.is_file():
         emit(dict(ok=False, reason=f'找不到文件：{args.file}')); return 1
@@ -278,10 +253,6 @@ def main(argv=None):
     elif args.command == 'pattern':
         from . import remote
         emit(remote.loogle(args.pattern))
-    elif args.command == 'site':
-        from . import site
-        args.out.write_text(site.build(), encoding='utf-8')
-        emit(dict(ok=True, file=str(args.out)))
     elif args.command == 'reindex':
         from .verify import describe
         wanted = {h: e['name'] for e in library.entries() for h in e.get('helpers', [])}
@@ -343,29 +314,6 @@ def main(argv=None):
     elif args.command == 'audit-summary':
         from .audit import summary
         emit(summary(args.paper))
-    elif args.command == 'portfolio':
-        from .portfolio import Portfolio
-        runner = Portfolio(args.run, workers=args.workers, max_tasks=100000, budget_minutes=args.budget_minutes,
-                           task_minutes=args.task_minutes, max_failures=1000, effort=args.effort, agent_error_limit=5, cooldowns=6,
-                           min_free_memory=args.min_free_memory)
-        emit(runner.run_portfolio(args.bench, args.problems.split(','), k=args.k, lemma_minutes=args.lemma_minutes,
-                                  lemma_attempts=args.lemma_attempts, revive=args.revive,
-                                  split=args.split, depth=args.depth))
-    elif args.command == 'portfolio-sketch-check':
-        from .portfolio import sketch_check
-        emit(sketch_check(args.run, args.problem, args.file))
-    elif args.command == 'portfolio-lemma-check':
-        from .portfolio import lemma_check
-        emit(lemma_check(args.run, args.lemma, args.file))
-    elif args.command == 'portfolio-summary':
-        from .portfolio import summary
-        emit(summary(args.run))
-    elif args.command == 'improve':
-        from . import improve
-        print(json.dumps(improve.run_loop(args.bench, iterations=args.iterations, dev_size=args.dev_size,
-                                          holdout_size=args.holdout_size, seed=args.seed, workers=args.workers,
-                                          minutes=args.task_minutes, token_budget=args.token_budget,
-                                          dry_run=args.dry_run, baseline_run=args.baseline_run), ensure_ascii=False, indent=2))
     elif args.command == 'run-compare':
         from .scheduler import compare
         emit(compare(args.runs, args.problems_from))
@@ -443,11 +391,6 @@ def main(argv=None):
                              known_in_mathlib=sum(t['status'] == 'known' for t in done))))
     elif args.command == 'dag':
         emit(insight.dag(args.name))
-    elif args.command == 'report':
-        emit(insight.report(args.limit))
-    elif args.command == 'catalog':
-        args.out.write_text(insight.catalog(), encoding='utf-8')
-        emit(dict(ok=True, file=str(args.out), theorems=len(library.entries())))
     return 0
 
 
