@@ -128,8 +128,8 @@ def main(argv=None):
     p = sub.add_parser('check-statement', help='只做类型检查：命题（`<绑定> : <结论>`）能否通过'); p.add_argument('statement')
     p = sub.add_parser('equiv-check', help='论文体检：校验两版命题的等价证明或反例'); p.add_argument('name'); p.add_argument('file', type=Path)
     p = sub.add_parser('audit-papers', help='批量论文体检：两个 agent 独立形式化，内核判定两版是否等价，一致的进队列')
-    p.add_argument('papers', help='arXiv 编号，逗号分隔；或一个每行一个编号的文件；或 desk（从论文审计台领没人审过的，按知名度）')
-    p.add_argument('--limit', type=int, default=3, help='desk 模式：这次最多体检几篇（含已领着的；每人同时最多领 3 篇）')
+    p.add_argument('papers', help='arXiv 编号，逗号分隔；或一个每行一个编号的文件；或 desk（从论文审计台领没人审过的，按知名度）；或 leads（审计台 Lean 核实队列里的线索）')
+    p.add_argument('--limit', type=int, default=3, help='desk 模式：这次最多体检几篇（含已领着的；每人同时最多领 3 篇）；leads 模式：这次最多处理几篇论文的线索')
     p.add_argument('--run', required=True); p.add_argument('--workers', type=int, default=4)
     p.add_argument('--budget-minutes', type=int, default=600); p.add_argument('--task-minutes', type=int, default=40)
     p.add_argument('--no-propose', action='store_true', help='只判定忠实度，不把一致的命题放进队列')
@@ -139,6 +139,10 @@ def main(argv=None):
     p.add_argument('--model', default='gpt-6.1-sol')
     p.add_argument('--parts', type=int, default=1, help='把每篇论文按行切成这么多段，各由一个 agent 并行形式化后合并')
     p = sub.add_parser('audit-summary', help='一篇论文的体检结果'); p.add_argument('paper')
+    p = sub.add_parser('leads', help='Lean 核实队列：审计台上两人都判 fail 的线索，用 Lean 终审（见 forge/leads.py）')
+    leads_sub = p.add_subparsers(dest='leads_command', required=True)
+    leads_sub.add_parser('list', help='队列里的线索和本地的 Lean 结论')
+    q = leads_sub.add_parser('export', help='写审计台的 data/lean_results.json'); q.add_argument('desk_dir')
     p = sub.add_parser('desk', help='论文审计台：看没人审过的论文、领一篇（论文池和领取都在审计台）')
     desk_sub = p.add_subparsers(dest='desk_command', required=True)
     q = desk_sub.add_parser('tasks', help='没人审过的待领论文，按引用数排'); q.add_argument('--limit', type=int, default=20)
@@ -341,7 +345,17 @@ def main(argv=None):
         emit(equiv_check(args.name, args.file))
     elif args.command == 'audit-papers':
         from .audit import PaperAudit, fetch
-        if args.papers == 'desk':
+        focus = None
+        if args.papers == 'leads':
+            from . import leads
+            try:
+                focus = leads.plan(leads.queue(), args.limit)
+            except (OSError, ValueError, RuntimeError) as error:
+                emit(dict(ok=False, reason='desk', detail=f'读不到 Lean 核实队列：{error}')); return 1
+            ready = leads.prepare_texts(list(focus), fetch)
+            focus = {p: focus[p] for p in ready}
+            print(f'这次 Lean 终审 {len(focus)} 篇论文、{sum(map(len, focus.values()))} 条线索：{",".join(focus) or "无"}', flush=True)
+        elif args.papers == 'desk':
             from . import desk
             try:
                 snap, me = desk.snapshot(), desk.whoami()
@@ -371,7 +385,19 @@ def main(argv=None):
                             task_minutes=args.task_minutes, max_failures=max(8, len(ready)), effort=args.effort,
                             dry_run=args.dry_run, min_free_memory=args.min_free_memory,
                             agent_cmd=args.agent_cmd, model=args.model)
-        emit(runner.run_audit(ready, propose=not args.no_propose, parts=args.parts))
+        if focus is not None:
+            result = runner.run_audit(list(focus), propose=not args.no_propose, focus=focus)
+            leads.stamp_versions(list(focus))
+            emit(result)
+        else:
+            emit(runner.run_audit(ready, propose=not args.no_propose, parts=args.parts))
+    elif args.command == 'leads':
+        from . import leads
+        try:
+            queue = leads.queue()
+        except (OSError, ValueError) as error:
+            emit(dict(ok=False, reason='desk', detail=str(error))); return 1
+        emit(leads.report(queue) if args.leads_command == 'list' else leads.export(args.desk_dir, queue))
     elif args.command == 'desk':
         from . import desk
         try:

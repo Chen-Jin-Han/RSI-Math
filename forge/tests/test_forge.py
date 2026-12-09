@@ -2029,6 +2029,90 @@ class DeskTests(unittest.TestCase):
         self.assertEqual(new, [])  # 已经领满 3 篇
 
 
+
+class LeadsTests(unittest.TestCase):
+    """Lean 核实队列：线索的取证、选取、L2 判定和重算。不联网、不调用 agent。"""
+
+    def setUp(self):
+        from forge import audit, leads
+        tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        for mod in (audit,):
+            p = mock.patch.object(mod, 'PAPERS', self.root); p.start(); self.addCleanup(p.stop)
+        p = mock.patch.object(leads, 'TEXTS', self.root); p.start(); self.addCleanup(p.stop)
+        self.audit, self.leads = audit, leads
+        self.lead = dict(id='2611.00001#Thm 1', paper='2611.00001', label='Thm 1', aliases=['Thm 1', 'Theorem 1'],
+                         issues=[7, 8], lean=dict(status='queued'))
+
+    def write(self, verdict='equivalent', review=None, version='v2', label='Theorem  1'):
+        fid = dict(verdict=verdict, twin='x')
+        if review is not None:
+            fid['review'] = review
+        data = dict(arxiv_version=version, statements=[dict(name='l2611_00001_t1', label=label, lean='y', fidelity=fid)],
+                    skipped=[dict(label='Thm 9', reason='needs schemes')])
+        self.audit.lead_worklist('2611.00001').write_text(json.dumps(data))
+
+    def test_evidence_takes_quote_and_all_counterexamples_from_both_issues(self):
+        bodies = {7: dict(claims=[dict(label='Thm 1', status='fail', quote='For all n...', counterexample='n=3'),
+                                  dict(label='Thm 2', status='fail', counterexample='other')]),
+                  8: dict(claims=[dict(label='Theorem 1', status='fail', quote='later', counterexample='n=5')])}
+        ev = self.leads.evidence(self.lead, bodies.__getitem__)
+        self.assertEqual(ev, dict(label='Thm 1', quote='For all n...', hint='n=3 | n=5'))
+
+    def test_plan_skips_settled_leads_and_caps_papers(self):
+        mk = lambda paper, st: dict(self.lead, paper=paper, lean=dict(status=st), issues=[])
+        focus = self.leads.plan([mk('a', 'queued'), mk('b', 'lean_confirmed'), mk('c', 'in_progress'), mk('a', 'queued'), mk('d', 'queued')],
+                                2, lambda n: {})
+        self.assertEqual({k: len(v) for k, v in focus.items()}, {'a': 2, 'c': 1})
+
+    def test_status_decision_table(self):
+        st = lambda kinds: self.leads.status(self.lead, kinds)['status']
+        self.assertEqual(st({}), 'queued')
+        self.write(verdict='different'); self.assertEqual(st({}), 'formalisations_disagree')
+        self.write(verdict='pending'); self.assertEqual(st({}), 'in_progress')
+        names = ('l2611_00001_t1', 'l2611_00001_t1_tw')
+        self.write(); self.assertEqual(st({names[0]: 'disproved', names[1]: 'proved'}), 'claim_holds')
+        both = dict.fromkeys(names, 'disproved')
+        self.assertEqual(st({names[0]: 'disproved'}), 'in_progress')
+        self.assertEqual(st(both), 'in_progress')  # 还没复核
+        self.write(review=dict(verdict='genuine', recomputed=False)); self.assertEqual(st(both), 'in_progress')
+        self.write(review=dict(verdict='formalisation_gap', reason='n=0')); self.assertEqual(st(both), 'formalisation_gap')
+        self.write(review=dict(verdict='genuine', recomputed=True, counterexample='n=3'))
+        r = self.leads.status(self.lead, both)
+        self.assertEqual((r['status'], r['detail'], r['checks']), ('lean_confirmed', 'n=3',
+                         dict(lean=True, python=True, version=True, human=False, author=False)))
+        self.write(review=dict(verdict='genuine', recomputed=True), version='?')
+        self.assertFalse(self.leads.status(self.lead, both)['checks']['version'])
+        self.write(label='Thm 4'); self.assertEqual(st({}), 'not_formalised')
+
+    def test_unformalisable_from_skipped(self):
+        self.write()
+        self.assertEqual(self.leads.status(dict(self.lead, label='Thm 9', aliases=['Thm 9']), {})['status'], 'unformalisable')
+
+    def test_recompute_trusts_only_the_exit_code(self):
+        ok, bad = self.root / 'ok.py', self.root / 'bad.py'
+        ok.write_text('print(2, 3)')
+        bad.write_text('import sys; print("claim holds"); sys.exit(1)')
+        self.assertTrue(self.audit.recompute(ok)['recomputed'])
+        self.assertFalse(self.audit.recompute(bad)['recomputed'])
+        self.assertFalse(self.audit.recompute(self.root / 'none.py')['recomputed'])
+
+    def test_focus_accept_queues_both_versions_and_reviews_after_both_disproved(self):
+        runner = self.audit.PaperAudit.__new__(self.audit.PaperAudit)
+        runner.focus = {'2611.00001': [dict(label='Theorem  1', hint='n=3')]}
+        runner.propose, runner.run, runner.file_lock = True, 'r', __import__('threading').Lock()
+        runner.queue, runner.lock = [], __import__('threading').Lock()
+        self.write()
+        sent = []
+        with mock.patch.object(self.audit, 'queue_statement', lambda n, i, src, run, hint='': sent.append((n, i['lean'], hint)) or dict(status='open')), \
+             mock.patch.object(self.audit.tasks, 'load', lambda n: (None, None)):
+            runner._accept('2611.00001', 'l2611_00001_t1')
+        self.assertEqual(sent, [('l2611_00001_t1', 'y', 'n=3'), ('l2611_00001_t1_tw', 'x', 'n=3')])
+        with mock.patch.object(self.audit, 'both_disproved', lambda n: True), mock.patch.object(runner, '_record', lambda r: None):
+            runner._after_worklist('a', '2611.00001', 0, '', 0, False, 0)
+        self.assertEqual(runner.queue, [('review', '2611.00001', 'l2611_00001_t1')])
+
+
 class LockTests(unittest.TestCase):
     def test_lock_is_reentrant_in_one_thread(self):
         from forge import library

@@ -106,6 +106,41 @@ cannot clash with other parts. If your lines hold no suitable claim, write the w
 '''
 
 
+FOCUS_NOTE = '''
+SCOPE: formalise ONLY the claims listed below (they were selected for checking), plus the definitions they need.
+Ignore every other claim in the paper. Use exactly these labels. If one of them cannot be stated, put it in "skipped"
+with the reason. The text you have is the latest arXiv version; if a listed claim no longer appears in it as quoted
+(for example it was corrected), formalise what the latest version says and explain in notes.
+{claims}
+'''
+
+REVIEW_PROMPT = '''In a Lean 4 + Mathlib project at {root} (agent `{agent}`), two independent formalisations of one claim from a
+paper were BOTH disproved by the Lean kernel. Before anyone says the paper is wrong, decide whether the disproof
+refutes the claim as the authors intended, or only a formalisation that misses something the paper intends.
+
+Paper text (latest arXiv version): {text}
+Claim ({label}): {original}
+Version A ({name}): {a}
+Version B ({name}_tw): {b}
+Conditions the formalisers listed as implicit: {assumptions}
+Read the disproofs with `{forge} source {name}` and `{forge} source {name}_tw`.
+
+Check, reading the whole relevant part of the paper (standing assumptions, notation sections, earlier definitions):
+- does the counterexample violate a standing assumption, convention or notation of the paper?
+- is it a degenerate case the paper clearly excludes (empty, trivial, zero, characteristic 2, ...)?
+- is a definition misread (indexing, normalisation, which object a symbol denotes)?
+- is it only a typo, where the paper's own proof or later use shows the intended statement holds?
+Then recompute the counterexample independently of Lean: write a standalone Python 3 script to {script} that
+computes the paper's two sides (or the claimed property) for the concrete instance FROM THE PAPER'S DEFINITIONS, not
+from the Lean code, prints both values, and exits with status 0 only if the claim fails there. Run it.
+Write JSON to {out}:
+{{"verdict": "genuine" | "formalisation_gap" | "misprint" | "unsure", "reason": "<two or three sentences>",
+  "counterexample": "<the counterexample in plain words with the concrete numbers, as a reader would check it>"}}
+Use "genuine" only if you are confident the claim as intended is false. Do not edit any other file.
+End with one line: RESULT: <verdict>.
+'''
+
+
 def split_lines(text, parts):
     """按行把论文切成 parts 段（1 起的闭区间行号），尽量在空行处切；去掉参考文献。"""
     lines = text.splitlines()
@@ -159,6 +194,16 @@ def merge_parts(paper, total):
 
 def prefix_for(paper):
     return 'x' + re.sub(r'[^0-9a-z]+', '_', paper.lower().split('v')[0]).strip('_') + '_'
+
+
+def lead_prefix(paper):
+    """Lean 核实队列里的命题另起前缀，不和整篇体检的命名冲突。"""
+    return 'l' + prefix_for(paper)[1:]
+
+
+def lead_worklist(paper):
+    """线索的命题清单单独存放：它只含被核实的几条，不能算作整篇体检（站点导出只认 <编号>.json）。"""
+    return PAPERS / f'{paper}.leads.json'
 
 
 def equiv_task(name, a, b):
@@ -222,9 +267,11 @@ def _compare(original, twin):
 class PaperAudit(Scheduler):
     """在调度器上加三种工作项。工作项放在一个共享队列里，前一步完成后把下一步放进去。"""
 
-    def run_audit(self, papers, propose=True, parts=1):
+    def run_audit(self, papers, propose=True, parts=1, focus=None):
+        """focus: {论文: [{label, quote, hint}]}，只形式化这些条目（Lean 核实队列）；这时 parts 不起作用。"""
         self.propose = propose
-        self.parts = max(1, parts)
+        self.focus = focus or {}
+        self.parts = 1 if self.focus else max(1, parts)
         self.parts_left = {}
         self.queue = [('formalise', p) for p in papers]
         self.busy = 0
@@ -264,10 +311,16 @@ class PaperAudit(Scheduler):
                 with self.lock:
                     self.busy -= 1
 
+    def _wl(self, paper):
+        return lead_worklist(paper) if paper in getattr(self, 'focus', {}) else PAPERS / f'{paper}.json'
+
+    def _prefix(self, paper):
+        return lead_prefix(paper) if paper in getattr(self, 'focus', {}) else prefix_for(paper)
+
     # ---- 三种工作项 ----
     def _formalise(self, agent, paper):
         text = TEXTS / f'{paper}.txt'
-        worklist = PAPERS / f'{paper}.json'
+        worklist = self._wl(paper)
         began = time.time()
         if not worklist.exists() and getattr(self, 'parts', 1) > 1:
             # 分段并行：每段一个 agent，各写一份部分清单，最后一段做完时合并
@@ -278,7 +331,10 @@ class PaperAudit(Scheduler):
             return
         if not worklist.exists():
             prompt = FORMALISE_PROMPT.format(root=ROOT, agent=agent, text=text, paper=paper, worklist=worklist,
-                                             prefix=prefix_for(paper), forge=FORGE, scratch=self.scratch / agent)
+                                             prefix=self._prefix(paper), forge=FORGE, scratch=self.scratch / agent)
+            if paper in self.focus:
+                prompt += FOCUS_NOTE.format(claims='\n'.join(f'- {c["label"]}: {c.get("quote") or "(see the paper)"}'
+                                                              for c in self.focus[paper]))
             code, message, used, slow = self._invoke(prompt, agent)
         else:
             code, message, used, slow = 0, 'worklist already exists', 0, False
@@ -318,12 +374,12 @@ class PaperAudit(Scheduler):
         self._after_worklist(agent, paper, 0, 'merged parts', 0, False, time.time())
 
     def _after_worklist(self, agent, paper, code, message, used, slow, began):
-        worklist = PAPERS / f'{paper}.json'
+        worklist = self._wl(paper)
         statements = []
         if worklist.exists():
             try:
                 statements = [s for s in json.loads(worklist.read_text(encoding='utf-8')).get('statements', [])
-                              if s.get('name', '').startswith(prefix_for(paper)) and s.get('lean')]
+                              if s.get('name', '').startswith(self._prefix(paper)) and s.get('lean')]
             except json.JSONDecodeError:
                 message = 'worklist is not valid JSON'
         self._record(dict(mode='audit-formalise', task=paper, worker=agent, outcome=f'{len(statements)} statements',
@@ -339,14 +395,19 @@ class PaperAudit(Scheduler):
             elif fidelity.get('verdict') == 'pending' or (fidelity.get('verdict') == 'unknown' and fidelity.get('equiv_attempts', 1) < 2):
                 # 判不出等价的再给一次机会（第一次可能赶上服务中断）；两次都判不出才留给人
                 self._push(('equiv', paper, s['name']))
+            elif paper in self.focus and fidelity.get('verdict') in ('same', 'equivalent'):
+                if not fidelity.get('queued'):
+                    self._accept(paper, s['name'])
+                elif not fidelity.get('review') and both_disproved(s['name']):
+                    self._push(('review', paper, s['name']))
 
     def _statement(self, paper, name):
-        data = json.loads((PAPERS / f'{paper}.json').read_text(encoding='utf-8'))
+        data = json.loads(self._wl(paper).read_text(encoding='utf-8'))
         return data, next(s for s in data['statements'] if s['name'] == name)
 
     def _update(self, paper, name, **fields):
         with self.file_lock:
-            path = PAPERS / f'{paper}.json'
+            path = self._wl(paper)
             data = json.loads(path.read_text(encoding='utf-8'))
             for s in data['statements']:
                 if s['name'] == name:
@@ -429,18 +490,82 @@ class PaperAudit(Scheduler):
             self._accept(paper, name)
 
     def _accept(self, paper, name):
-        """两版一致：把第一版提交到任务队列，之后由清队列的 agent 证明或证伪。"""
+        """两版一致：把第一版提交到任务队列，之后由清队列的 agent 证明或证伪。
+        Lean 核实队列的条目两版都进队列：只有两版各自被内核证伪，才算 Lean 确认（AUDIT_STANDARD L2）。"""
         if not self.propose or tasks.load(name)[0]:
             return
         data, item = self._statement(paper, name)
-        self._update(paper, name, queued=queue_statement(name, item, data.get('url', paper), self.run).get('status'))
+        source = data.get('url', paper)
+        if paper not in self.focus:
+            self._update(paper, name, queued=queue_statement(name, item, source, self.run).get('status'))
+            return
+        hint = next((c.get('hint') for c in self.focus[paper] if c['label'] == item.get('label')), '')
+        first = queue_statement(name, item, source, self.run, hint=hint).get('status')
+        twin = dict(item, lean=item['fidelity']['twin'])
+        second = queue_statement(f'{name}_tw', twin, source, self.run, hint=hint).get('status')
+        self._update(paper, name, queued=first, twin_queued=second)
+
+    def _review(self, agent, paper, name):
+        """两版都被证伪后，复核反例是否落在论文本意之内（排除形式化错误，AUDIT_STANDARD L2 第 5 项）。"""
+        _, item = self._statement(paper, name)
+        out = self.scratch / agent / f'{name}.review.json'
+        script = self.scratch / agent / f'{name}.recompute.py'
+        out.unlink(missing_ok=True)
+        script.unlink(missing_ok=True)
+        fid = item.get('fidelity') or {}
+        listed = (item.get('implicit_assumptions') or []) + (fid.get('twin_assumptions') or [])
+        prompt = REVIEW_PROMPT.format(root=ROOT, agent=agent, text=TEXTS / f'{paper}.txt', label=item.get('label', ''),
+                                      original=item.get('original', ''), name=name, a=item['lean'], b=fid.get('twin', ''),
+                                      assumptions='; '.join(listed) or '(none)', forge=FORGE, out=out, script=script)
+        began = time.time()
+        code, message, used, slow = self._invoke(prompt, agent)
+        review = {}
+        try:
+            review = json.loads(out.read_text(encoding='utf-8')) if out.exists() else {}
+        except json.JSONDecodeError:
+            pass
+        if review.get('verdict') not in ('genuine', 'formalisation_gap', 'misprint', 'unsure'):
+            review = {}
+        if review:
+            review.update(recompute(script), by=agent, at=time.strftime('%Y-%m-%dT%H:%M:%S%z'))
+            self._update(paper, name, review=review)
+        self._record(dict(mode='audit-review', task=name, worker=agent, outcome=review.get('verdict', 'no verdict'),
+                          progress=bool(review), seconds=round(time.time() - began), tokens=used, exit=code,
+                          timed_out=slow, message=message[-500:]))
 
 
-def queue_statement(name, item, source, run):
+def recompute(script):
+    """由我们自己重跑复核 agent 写的 Python 重算脚本（不信 agent 的自述）：退出码 0 才算重算出反例。"""
+    import subprocess
+    import sys
+    if not script.exists():
+        return dict(recomputed=False, recompute_output='没有重算脚本')
+    try:
+        run = subprocess.run([sys.executable, '-I', str(script)], capture_output=True, text=True, timeout=600,
+                             cwd=script.parent)
+    except subprocess.TimeoutExpired:
+        return dict(recomputed=False, recompute_output='重算超时（600 秒）', recompute_script=script.read_text(encoding='utf-8'))
+    return dict(recomputed=run.returncode == 0, recompute_output=(run.stdout + run.stderr)[-1500:],
+                recompute_script=script.read_text(encoding='utf-8'))
+
+
+def both_disproved(name):
+    """两版（name 与 name_tw）都已被内核证伪入库。"""
+    from .library import entries
+    kinds = {e['name']: e.get('kind') for e in entries() if e.get('name') in (name, f'{name}_tw')}
+    return kinds.get(name) == 'disproved' and kinds.get(f'{name}_tw') == 'disproved'
+
+
+def queue_statement(name, item, source, run, hint=''):
     """把一条命题放进任务队列。类型检查没过时持入库锁再试一次：别的进程正在重建库时 Mathlib2 的 .olean 会短暂消失，
-    已判等价的命题会被误判为无效、永远进不了队列（2026-12-07 一晚丢了 51 条）。"""
+    已判等价的命题会被误判为无效、永远进不了队列（2026-12-07 一晚丢了 51 条）。
+    hint：参与者报告的反例，只作提示给证明者看；是否成立由内核判定。"""
+    informal = item.get('label', '')
+    if hint:
+        informal += f'. Participants reported a possible counterexample (unverified, may be wrong): {hint[:600]}'
+
     def go():
-        return tasks.propose(name, item['lean'], informal=item.get('label', ''), origin='paper', source=source,
+        return tasks.propose(name, item['lean'], informal=informal, origin='paper', source=source,
                              proposed_by=run, original=item.get('original', ''))
     result = go()
     if result.get('status') in ('invalid', 'busy') and result.get('reason') != '名称已被占用，换一个':

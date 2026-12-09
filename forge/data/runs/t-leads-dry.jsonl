@@ -1,0 +1,2 @@
+{"mode": "audit-formalise", "task": "1908.06587", "worker": "t-leads-dry-w0", "outcome": "0 statements", "progress": false, "seconds": 0, "tokens": 0, "exit": 0, "timed_out": false, "message": "RESULT: dry-run", "run": "t-leads-dry", "at": "2026-12-10T01:53:23+0800"}
+{"mode": "audit-formalise", "task": "1509.07256", "worker": "t-leads-dry-w2", "outcome": "0 statements", "progress": false, "seconds": 0, "tokens": 0, "exit": 0, "timed_out": false, "message": "RESULT: dry-run", "run": "t-leads-dry", "at": "2026-12-10T01:53:23+0800"}
