@@ -256,7 +256,8 @@ def submit(name, body, agent, disproof=False):
         return result
     task.update(status=check['kind'], closed_by=agent, finished_at=_now())
     save('done', task)
-    (_dir(state) / f'{name}.json').unlink(missing_ok=True)
+    for other in ('open', 'claimed'):  # 校验期间任务可能被回收或归还到别的状态：入库后别处的副本一律删掉，否则会被再领一次
+        (_dir(other) / f'{name}.json').unlink(missing_ok=True)
     out = dict(ok=True, kind=check['kind'], reason='已入库', entry=result['entry']['name'],
                library_deps=check['library_deps'])
     helpers = check.get('helper_info', {})

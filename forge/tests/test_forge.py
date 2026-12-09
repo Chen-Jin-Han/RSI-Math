@@ -128,6 +128,19 @@ class QueueTests(unittest.TestCase):
         self.assertTrue(tasks.retire('alpha', 'owner', '命题有误')['ok'])
         self.assertEqual(tasks.load('alpha')[1]['status'], 'retired')
 
+    def test_a_task_released_during_the_check_does_not_stay_open_after_submit(self):
+        self._task('alpha')
+        tasks.claim('owner')
+        def check(task, body, disproof=False):
+            tasks.release('alpha', 'owner', '调度器在校验期间代为归还')  # 例如进程被停、领取被回收
+            return dict(ok=True, kind='proved', hash='h', helper_info={}, library_deps=[])
+        with mock.patch.object(tasks, 'check_submission', side_effect=check), \
+             mock.patch.object(tasks.library, 'commit', return_value=dict(ok=True, entry=dict(name='alpha'))), \
+             mock.patch.object(tasks.bench, 'reserved', return_value={}):
+            self.assertTrue(tasks.submit('alpha', 'theorem alpha : True := trivial\n', 'owner')['ok'])
+        self.assertEqual(tasks.load('alpha')[0], 'done')
+        self.assertIsNone(tasks.claim('again'))
+
     def test_prefix_filter_and_queue_listing(self):
         self._task('ab_one')
         self._task('r3_one')
