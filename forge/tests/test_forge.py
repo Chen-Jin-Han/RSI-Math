@@ -2504,6 +2504,29 @@ class MemoryGateTests(unittest.TestCase):
             passed = [runner._may_start() for _ in range(6)]
         self.assertEqual(passed, [True] * 5 + [False])
 
+    def test_a_released_slot_lets_the_next_worker_start(self):
+        from forge import scheduler
+        runner = scheduler.Scheduler('t-mem5', workers=6, max_tasks=10, dry_run=True, min_free_memory=30)
+        # 同上：五个放行后第六个要等；第一个任务做完退回预留后，第六个就能放行
+        with mock.patch.object(scheduler, 'free_memory_percent', return_value=55), \
+             mock.patch.object(scheduler.time, 'sleep', side_effect=lambda _: setattr(runner, 'stop_reason', 'x')):
+            self.assertEqual([runner._may_start() for _ in range(5)], [True] * 5)
+            runner._release_memory_slot()
+            self.assertTrue(runner._may_start())
+
+    def test_release_only_returns_the_workers_own_reservation(self):
+        from forge import scheduler
+        runner = scheduler.Scheduler('t-mem6', workers=2, max_tasks=10, dry_run=True, min_free_memory=30)
+        with mock.patch.object(scheduler, 'free_memory_percent', return_value=90):
+            other = threading.Thread(target=runner._may_start); other.start(); other.join()
+            self.assertEqual(len(runner.recent_starts), 1)
+            runner._release_memory_slot()  # 这个线程没占过：别的工人的预留不动
+            self.assertEqual(len(runner.recent_starts), 1)
+            runner._may_start()
+            runner.recent_starts.remove(runner.own_slot.at)  # 自己的预留已过期
+            runner._release_memory_slot()
+            self.assertEqual(len(runner.recent_starts), 1)
+
     def test_out_of_range_gate_is_rejected(self):
         from forge import scheduler
         with self.assertRaises(ValueError):

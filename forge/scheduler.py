@@ -33,7 +33,7 @@ MAC_CODEX = '/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex'
 FORGE = 'forge.cmd' if os.name == 'nt' else './forge.sh'
 
 
-MEMORY_TASK_PERCENT = 6  # 一个新任务稍后大约会占的内存：实测一个 FC 导入的 Lean 进程只多占 0.5–3 GB（.olean 是多进程共享的 mmap），约 32 GB 的 2–9%
+MEMORY_TASK_PERCENT = int(os.environ.get("FORGE_MEMORY_TASK_PERCENT", 6))  # 一个新任务稍后大约会占的内存：实测一个 FC 导入的 Lean 进程只多占 0.5–3 GB（.olean 是多进程共享的 mmap），约 32 GB 的 2–9%
 MEMORY_WINDOW = 300  # 新任务的 Lean 进程通常几分钟内起来：这段时间内开始的任务按“还没显出来的占用”预留
 _memory_cache = [0.0, None]
 _memory_cache_lock = threading.Lock()
@@ -136,6 +136,12 @@ You have about {minutes} minutes. If you cannot finish, run
 `{forge} release {name} --agent {agent} --note "<what you tried and where it got stuck>"` before stopping.
 End with one line: RESULT: proved | disproved | sketched | released, plus a one-sentence summary.
 '''
+
+PAPER_PROVE_NOTE = """
+NOTE: this is a claim from a published paper; two independent formalisations agreed on it, so the Lean statement is
+believed faithful. Papers do contain errors. Before a long proof attempt, test small instances by computation
+(Lean `#eval`/`decide` in a scratch file, or a short Python script). If an instance fails, submit a disproof whose
+witnesses are explicit concrete values, and put one comment line `-- counterexample: <the values>` above it."""
 
 QUEUE_PROMPTS = {'v1': QUEUE_PROMPT, 'v2': QUEUE_PROMPT_V2}
 
@@ -297,6 +303,7 @@ class Scheduler:
             raise ValueError('min_free_memory 是百分比，取 0（关闭）到 90')
         self.min_free_memory = min_free_memory
         self.memory_lock, self.recent_starts = threading.Lock(), []
+        self.own_slot = threading.local()  # 每个工人线程自己最近一次占的预留，做完时只退它
         self.scratch = SCRATCH / 'agents' / run
         self.began = time.time()  # 抄写检测只把这之前就存在的文件当作来源：本轮自己写的草稿不算
         RUNS.mkdir(parents=True, exist_ok=True)
@@ -388,12 +395,21 @@ class Scheduler:
                 free = free_memory_percent()
                 if free is None or free - MEMORY_TASK_PERCENT * len(self.recent_starts) >= self.min_free_memory:
                     self.recent_starts.append(now)
+                    self.own_slot.at = now
                     break
             if not waited:
                 waited = True
                 with self.lock:
                     self.events.append(dict(at=time.strftime('%Y-%m-%dT%H:%M:%S%z'), event='memory_wait', free=free))
             time.sleep(poll)
+
+    def _release_memory_slot(self):
+        """任务做完了：退回这个工人线程自己占的预留（已过期的不动，也不碰别的工人的）。"""
+        at = getattr(self.own_slot, 'at', None)
+        self.own_slot.at = None
+        with self.memory_lock:
+            if at is not None and at in self.recent_starts:
+                self.recent_starts.remove(at)
 
     def _wait_out_cooldown(self):
         """冷却期内不派新活；冷却结束后由一个工人探测 agent 是否恢复，没恢复就整体停下。"""
@@ -456,6 +472,8 @@ class Scheduler:
             informal = (task.get('informal') or '')[:1500] or 'none'
             if task.get('warnings'):  # 形式化可疑提醒：提示 agent 先想清楚这条 Lean 写法到底说了什么
                 informal += '\nWARNING about the Lean statement: ' + ' '.join(task['warnings'])
+            if task.get('origin') == 'paper':  # 论文命题：论文可能写错，先算小例子；反驳要给出具体反例
+                informal += PAPER_PROVE_NOTE
             prompt = QUEUE_PROMPTS.get(self.prompt, QUEUE_PROMPT_V2).format(forge=FORGE, root=ROOT, agent=agent, name=task['name'], statement=task['statement'],
                                          informal=informal, attempts=attempts,
                                          scratch=scratch, minutes=self.task_seconds // 60)
