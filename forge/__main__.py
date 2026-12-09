@@ -134,6 +134,9 @@ def main(argv=None):
     p.add_argument('--no-propose', action='store_true', help='只判定忠实度，不把一致的命题放进队列')
     p.add_argument('--min-free-memory', type=_percent, default=0, metavar='0-90', help='系统空闲内存低于这个百分比时不派新活（0 = 关闭，最大 90），工人数可以开大')
     p.add_argument('--effort', default='xhigh'); p.add_argument('--dry-run', action='store_true')
+    p.add_argument('--agent-cmd', help='custom agent command (prompt on stdin); default codex exec')
+    p.add_argument('--model', default='gpt-6.1-sol')
+    p.add_argument('--parts', type=int, default=1, help='把每篇论文按行切成这么多段，各由一个 agent 并行形式化后合并')
     p = sub.add_parser('audit-summary', help='一篇论文的体检结果'); p.add_argument('paper')
     p = sub.add_parser('pool', help='论文池：加入等待体检的 arXiv 论文（已有人做过的不收）、列出、移除')
     pool_sub = p.add_subparsers(dest='pool_command', required=True)
@@ -370,8 +373,9 @@ def main(argv=None):
                 mark_no_html(missing)
         runner = PaperAudit(args.run, workers=args.workers, max_tasks=100000, budget_minutes=args.budget_minutes,
                             task_minutes=args.task_minutes, max_failures=max(8, len(ready)), effort=args.effort,
-                            dry_run=args.dry_run, min_free_memory=args.min_free_memory)
-        emit(runner.run_audit(ready, propose=not args.no_propose))
+                            dry_run=args.dry_run, min_free_memory=args.min_free_memory,
+                            agent_cmd=args.agent_cmd, model=args.model)
+        emit(runner.run_audit(ready, propose=not args.no_propose, parts=args.parts))
     elif args.command == 'pool':
         from . import pool
         if args.pool_command == 'add':

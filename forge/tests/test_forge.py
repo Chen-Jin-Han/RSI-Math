@@ -1841,6 +1841,167 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(len(set(seen)), len(seen))
 
 
+    def test_split_lines_cuts_at_blank_lines_and_drops_references(self):
+        from forge import audit
+        body = []
+        for k in range(8):
+            body += [f'para {k} line {i}' for i in range(19)] + ['']
+        text = '\n'.join(body + ['References'] + [f'[{i}] ref' for i in range(50)])
+        ranges = audit.split_lines(text, 4)
+        lines = text.splitlines()
+        self.assertEqual(len(ranges), 4)
+        self.assertEqual(ranges[0][0], 1)
+        self.assertEqual(ranges[-1][1], len(body))  # 参考文献不进任何一段
+        for (_, b), (a, _) in zip(ranges, ranges[1:]):
+            self.assertEqual(a, b + 1)  # 首尾相接，不漏行
+            self.assertEqual(lines[a - 1], '')  # 在空行处切：下一段从空行开始
+        self.assertEqual(audit.split_lines('short\ntext', 4), [(1, 2)])  # 太短不切
+
+    def test_merge_parts_keeps_first_of_each_name_and_all_skipped(self):
+        from forge import audit
+        tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        parts = [dict(title='T', definitions=[dict(name='d0')], statements=[dict(name='x_a', lean='1'), dict(name='x_b', lean='2')],
+                      skipped=[dict(label='Remark 1', reason='vague')]),
+                 dict(definitions=[], statements=[dict(name='x_b', lean='dup'), dict(name='x_c', lean='3')], skipped=[])]
+        for i, d in enumerate(parts):
+            (root / f'p.part{i}.json').write_text(json.dumps(d))
+        with mock.patch.object(audit, 'PAPERS', root):
+            self.assertEqual(audit.merge_parts('p', 3), [2])  # 缺一段：不合并、不删
+            self.assertFalse((root / 'p.json').exists())
+            self.assertEqual(audit.merge_parts('p', 2), [])
+        merged = json.loads((root / 'p.json').read_text())
+        self.assertEqual([(x['name'], x['lean']) for x in merged['statements']], [('x_a', '1'), ('x_b', '2'), ('x_c', '3')])
+        self.assertEqual(merged['skipped'], [dict(label='Remark 1', reason='vague')])
+        self.assertEqual(merged['title'], 'T')
+        self.assertEqual(sorted(f.name for f in root.iterdir()), ['p.json'])
+
+    def test_merge_parts_keeps_every_file_when_a_part_is_not_valid_json(self):
+        from forge import audit
+        tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        (root / 'p.part0.json').write_text(json.dumps(dict(statements=[dict(name='x_a', lean='1')])))
+        (root / 'p.part1.json').write_text('{"statements": [')  # agent 写到一半
+        with mock.patch.object(audit, 'PAPERS', root):
+            self.assertEqual(audit.merge_parts('p', 2), [1])
+        self.assertEqual(sorted(f.name for f in root.iterdir()), ['p.part0.json', 'p.part1.json'])
+
+    def test_parts_mode_formalises_each_part_and_merges_once(self):
+        import re
+        from forge import audit
+        tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        (root / 'texts').mkdir(); (root / 'papers').mkdir()
+        (root / 'texts' / 'p.txt').write_text('\n'.join((['claim'] * 39 + ['']) * 4))
+        after, prompts = [], []
+        with mock.patch.object(audit, 'TEXTS', root / 'texts'), mock.patch.object(audit, 'PAPERS', root / 'papers'), \
+             mock.patch('forge.scheduler.RUNS', root / 'runs'), mock.patch('forge.scheduler.DATA', root):
+            runner = audit.PaperAudit('t-parts', workers=3, max_tasks=1000, dry_run=True)
+            def invoke(prompt, agent):
+                prompts.append(prompt)
+                out = re.search(r'to (\S+\.part(\d)\.json)', prompt)
+                Path(out.group(1)).write_text(json.dumps(dict(statements=[dict(name=f'xp_s{out.group(2)}', lean='x')])))
+                return 0, 'ok', 1, False
+            runner._invoke = invoke
+            runner._after_worklist = lambda agent, paper, *a: after.append(json.loads((root / 'papers' / f'{paper}.json').read_text()))
+            runner.run_audit(['p'], parts=2)
+        self.assertEqual(len(prompts), 2)
+        self.assertTrue(all('no upper limit' in p for p in prompts))
+        self.assertEqual(len(after), 1)
+        self.assertEqual(sorted(s['name'] for s in after[0]['statements']), ['xp_s0', 'xp_s1'])
+
+    def test_a_failed_part_is_not_merged_and_the_rerun_fills_only_the_gap(self):
+        import re
+        from forge import audit
+        tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        (root / 'texts').mkdir(); (root / 'papers').mkdir()
+        (root / 'texts' / 'p.txt').write_text('\n'.join((['claim'] * 39 + ['']) * 4))
+        after, prompts, fail = [], [], {'1'}
+        def invoke(prompt, agent):
+            out = re.search(r'to (\S+\.part(\d)\.json)', prompt)
+            prompts.append(out.group(2))
+            if out.group(2) not in fail:
+                Path(out.group(1)).write_text(json.dumps(dict(statements=[dict(name=f'xp_s{out.group(2)}', lean='x')])))
+            return 0, 'ok', 1, False
+        with mock.patch.object(audit, 'TEXTS', root / 'texts'), mock.patch.object(audit, 'PAPERS', root / 'papers'), \
+             mock.patch('forge.scheduler.RUNS', root / 'runs'), mock.patch('forge.scheduler.DATA', root):
+            for run in ('t-gap1', 't-gap2'):
+                runner = audit.PaperAudit(run, workers=2, max_tasks=1000, dry_run=True)
+                runner._invoke = invoke
+                runner._after_worklist = lambda agent, paper, *a: after.append(paper)
+                runner.run_audit(['p'], parts=2)
+                if run == 't-gap1':
+                    self.assertEqual(after, [])
+                    self.assertTrue((root / 'papers' / 'p.part0.json').exists())
+                    self.assertFalse((root / 'papers' / 'p.json').exists())
+                    fail.clear()
+        self.assertEqual(sorted(prompts), ['0', '1', '1'])  # 第二轮只重做失败的第 1 段
+        self.assertEqual(after, ['p'])
+        merged = json.loads((root / 'papers' / 'p.json').read_text())
+        self.assertEqual(sorted(s['name'] for s in merged['statements']), ['xp_s0', 'xp_s1'])
+
+    def test_prompts_ask_for_implicit_assumptions_and_the_twin_keeps_them(self):
+        import re
+        from forge import audit
+        self.assertIn('implicit_assumptions', audit.FORMALISE_PROMPT)
+        self.assertIn('q/2 means q even', audit.FORMALISE_PROMPT)
+        tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        (root / 'papers').mkdir(); (root / 'texts').mkdir()
+        (root / 'papers' / 'p.json').write_text(json.dumps(dict(definitions=[], statements=[
+            dict(name='x_a', label='Thm 1', original='claim', lean='(q : ℕ) (hq : Even q) : q = q')])))
+        with mock.patch.object(audit, 'PAPERS', root / 'papers'), mock.patch.object(audit, 'TEXTS', root / 'texts'), \
+             mock.patch('forge.scheduler.RUNS', root / 'runs'), mock.patch('forge.scheduler.DATA', root):
+            runner = audit.PaperAudit('t-assume', workers=1, max_tasks=10, dry_run=True)
+            runner.scratch = root / 'scratch'
+            import threading
+            runner.file_lock = threading.Lock()
+            def invoke(prompt, agent, effort=None):
+                self.assertIn('q/2 means q even', prompt)
+                out = Path(re.search(r'one line `<binders> : <conclusion>` to (\S+)\.', prompt).group(1))
+                listed = Path(re.search(r'where it comes from, in (\S+)\.', prompt).group(1))
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_text('(q : ℕ) (hq : Even q) : q = q')
+                listed.write_text('- q even (the formula uses q/2)\n')
+                return 0, 'ok', 1, False
+            runner._invoke = invoke
+            runner._after_compare = lambda *a: None
+            with mock.patch.object(audit, '_compare', return_value='same'):
+                runner._twin('w', 'p', 'x_a')
+        fid = json.loads((root / 'papers' / 'p.json').read_text())['statements'][0]['fidelity']
+        self.assertEqual(fid['twin_assumptions'], ['q even (the formula uses q/2)'])
+
+    def test_a_statement_rejected_during_a_library_rebuild_is_retried_under_the_lock(self):
+        from forge import audit, library
+        calls = []
+        def propose(name, statement, **kw):
+            calls.append(getattr(library._held, 'depth', 0))
+            return dict(status='invalid', reason='命题无法通过 Lean 的类型检查') if len(calls) == 1 else dict(status='open')
+        tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup)
+        with mock.patch.object(audit.tasks, 'propose', side_effect=propose), \
+             mock.patch.object(library, 'DATA', Path(tmp.name)), mock.patch.object(library, 'LOCK', Path(tmp.name) / 'l.lock'):
+            r = audit.queue_statement('x_a', dict(lean='(n : ℕ) : n = n'), 'src', 'run')
+        self.assertEqual(r['status'], 'open')
+        self.assertEqual(calls, [0, 1])  # 第二次在入库锁内
+        with mock.patch.object(audit.tasks, 'propose', return_value=dict(status='invalid', reason='名称已被占用，换一个')) as p:
+            audit.queue_statement('x_a', dict(lean='x'), 'src', 'run')
+        self.assertEqual(p.call_count, 1)  # 名称冲突不是重建造成的，不重试
+
+    def test_audit_cli_passes_agent_command_model_and_parts(self):
+        from forge import __main__ as cli, audit
+        seen = {}
+        class Fake(audit.PaperAudit):
+            def run_audit(self, papers, propose=True, parts=1):
+                seen.update(cmd=self.agent_cmd, model=self.model, parts=parts, papers=papers)
+                return {}
+        with mock.patch.object(audit, 'PaperAudit', Fake), mock.patch.object(audit, 'fetch', return_value=True), \
+             mock.patch.object(cli, 'emit'):
+            cli.main(['audit-papers', '2611.00001', '--run', 't-cli', '--dry-run', '--agent-cmd', 'my-agent --x',
+                      '--model', 'm1', '--parts', '3'])
+        self.assertEqual(seen, dict(cmd=['my-agent', '--x'], model='m1', parts=3, papers=['2611.00001']))
+
+
 class PoolTests(unittest.TestCase):
     """论文池：认编号、做过的不收（池里已有、本项目已体检、DeepMind 已形式化），不联网。"""
 
