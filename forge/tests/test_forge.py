@@ -670,6 +670,239 @@ with mock.patch.object(library, 'lake_build', side_effect=hang):
             verify.triage('t', ': 1 = 1')
             self.assertFalse(any(l.startswith('vac:') for l in ran['labels']))
 
+    def test_ladder_run_rejects_all_probes_on_preamble_postamble_or_global_error(self):
+        from forge import leanrun, verify
+        probes = [('vac:omega', '(n : ℕ) (h : 2 ≤ n) : False', 'omega'),
+                  ('vac:simp_all', '(n : ℕ) (h : 2 ≤ n) : False', 'simp_all')]
+
+        def _sentinel_msg(source, nonce, **overrides):
+            lines = source.splitlines()
+            self.assertIn('theorem _forge_ladder_done : _root_.True := _root_.True.intro', lines)
+            info_line = lines.index(f'#forge_info "{nonce}" ForgeTriage._forge_ladder_done') + 1
+            payload = dict(nonce=nonce, name='ForgeTriage._forge_ladder_done', kind='theorem', axioms=[], deps=[])
+            payload.update(overrides)
+            return dict(severity='information', line=info_line, column=0, data='FORGE_INFO ' + json.dumps(payload))
+
+        def import_error(source, timeout=180, nonce=None, keep=False):
+            msgs = [dict(severity='error', line=2, column=0, data="failed to read file 'IndepFun.olean.private'")]
+            return leanrun.Result(1, msgs, '', 0.1, False, nonce)
+
+        with mock.patch.object(verify, 'run_source', side_effect=import_error):
+            passed, _, inconclusive = verify._ladder_run('(n : ℕ) : True', probes, 60)
+            self.assertEqual(passed, set())
+            self.assertTrue(inconclusive)
+            passed_n, _, inconclusive_n, deps = verify._ladder_run('(n : ℕ) : True', probes, 60, named=True)
+            self.assertEqual(passed_n, set())
+            self.assertTrue(inconclusive_n)
+            self.assertEqual(deps, {})
+
+        # 全局报错（line=0）、哨兵行报错（last_end+1）和 `end ForgeTriage` 报错（未闭合 section），即使哨兵输出了也必须整批拒判
+        for bad_line_fn in (
+            lambda lines: 0,
+            lambda lines: lines.index('theorem _forge_ladder_done : _root_.True := _root_.True.intro') + 1,
+            lambda lines: lines.index('end ForgeTriage') + 1,
+        ):
+            def error_with_sentinel(source, timeout=180, nonce=None, keep=False, _fn=bad_line_fn):
+                lines = source.splitlines()
+                msgs = [dict(severity='error', line=_fn(lines), column=0, data='structural error'),
+                        _sentinel_msg(source, nonce)]
+                return leanrun.Result(1, msgs, '', 0.1, False, nonce)
+
+            with mock.patch.object(verify, 'run_source', side_effect=error_with_sentinel):
+                passed, _, inconclusive = verify._ladder_run('(n : ℕ) : True', probes, 60)
+                self.assertEqual(passed, set())
+                self.assertTrue(inconclusive)
+
+    def test_ladder_run_rejects_all_probes_on_silent_or_mid_file_crash(self):
+        from forge import leanrun, verify
+        probes = [('omega', '(n : ℕ) : n = 0', 'omega'), ('grind', '(n : ℕ) : n = 0', 'grind')]
+
+        def silent_crash(source, timeout=180, nonce=None, keep=False):
+            return leanrun.Result(137, [], '', 0.1, False, nonce)
+
+        with mock.patch.object(verify, 'run_source', side_effect=silent_crash):
+            passed, _, inconclusive = verify._ladder_run('(n : ℕ) : n = 0', probes, 60)
+            self.assertEqual(passed, set())
+            self.assertTrue(inconclusive)
+
+        def mid_file_crash(source, timeout=180, nonce=None, keep=False):
+            # 第一个探针报错后 Lean 异常退出，第二个探针从未执行、哨兵也未输出
+            first_probe_line = next(i for i, line in enumerate(source.splitlines(), 1) if line.startswith('example '))
+            msgs = [dict(severity='error', line=first_probe_line + 1, column=2, data='omega failed')]
+            return leanrun.Result(137, msgs, '', 0.1, False, nonce)
+
+        with mock.patch.object(verify, 'run_source', side_effect=mid_file_crash):
+            passed, _, inconclusive = verify._ladder_run('(n : ℕ) : n = 0', probes, 60)
+            self.assertEqual(passed, set())
+            self.assertTrue(inconclusive)
+
+    def test_ladder_run_validates_sentinel_sorry_warnings_and_named_probes(self):
+        from forge import leanrun, verify
+        probes = [
+            ('vac:omega', '(n : ℕ) (h : n < 0) : False', 'omega'),
+            ('vac:sorry', '(n : ℕ) (h : n < 0) : False', 'aesop'),
+            ('lib:0:missing', '(n : ℕ) : n = n', 'simp_all [Mathlib2.a]'),
+            ('lib:1:err', '(n : ℕ) : n = n', 'grind [Mathlib2.b]'),
+            ('lib:2:badkind', '(n : ℕ) : n = n', 'rfl'),
+            ('lib:3:noaxioms', '(n : ℕ) : n = n', 'rfl'),
+        ]
+
+        def fake_named(source, timeout=180, nonce=None, keep=False):
+            lines = source.splitlines()
+            probe_lines = [i for i, line in enumerate(lines, 1) if line.startswith('theorem probe')]
+            sentinel_info_line = lines.index(f'#forge_info "{nonce}" ForgeTriage._forge_ladder_done') + 1
+            for i in range(len(probes)):
+                self.assertIn(f'#forge_info "{nonce}" ForgeTriage.probe{i}', lines)
+            msgs = [
+                # 探针 3 既有块内报错又有干净 FORGE_INFO，仍必须拒判
+                dict(severity='error', line=probe_lines[3] + 1, column=2, data='grind failed'),
+                dict(severity='information', line=sentinel_info_line - 6, column=0, data='FORGE_INFO ' + json.dumps(
+                    dict(nonce=nonce, name='ForgeTriage.probe0', kind='theorem', axioms=['propext'], deps=['Nat.add_comm']))),
+                dict(severity='information', line=sentinel_info_line - 5, column=0, data='FORGE_INFO ' + json.dumps(
+                    dict(nonce=nonce, name='ForgeTriage.probe1', kind='theorem', axioms=['sorryAx'], deps=[]))),
+                dict(severity='information', line=sentinel_info_line - 3, column=0, data='FORGE_INFO ' + json.dumps(
+                    dict(nonce=nonce, name='ForgeTriage.probe3', kind='theorem', axioms=[], deps=['Mathlib2.b']))),
+                dict(severity='information', line=sentinel_info_line - 2, column=0, data='FORGE_INFO ' + json.dumps(
+                    dict(nonce=nonce, name='ForgeTriage.probe4', kind='axiom', axioms=[], deps=[]))),
+                dict(severity='information', line=sentinel_info_line - 1, column=0, data='FORGE_INFO ' + json.dumps(
+                    dict(nonce=nonce, name='ForgeTriage.probe5', kind='theorem', deps=[]))),
+                dict(severity='information', line=sentinel_info_line, column=0, data='FORGE_INFO ' + json.dumps(
+                    dict(nonce=nonce, name='ForgeTriage._forge_ladder_done', kind='theorem', axioms=[], deps=[]))),
+            ]
+            return leanrun.Result(1, msgs, '', 0.1, False, nonce)
+
+        with mock.patch.object(verify, 'run_source', side_effect=fake_named):
+            passed, _, inconclusive, deps = verify._ladder_run('(n : ℕ) : n = n', probes, 60, named=True)
+        self.assertFalse(inconclusive)
+        self.assertEqual(passed, {'vac:omega'})
+        self.assertEqual(deps['vac:omega'], {'Nat.add_comm'})
+        self.assertEqual(deps['lib:0:missing'], set())
+
+        # 伪造 nonce、带 sorryAx、错误 kind 或缺少 axioms 的哨兵都必须整批拒判
+        for bad_sentinel in (
+            dict(nonce='wrong-nonce', name='ForgeTriage._forge_ladder_done', kind='theorem', axioms=[], deps=[]),
+            dict(name='ForgeTriage._forge_ladder_done', kind='theorem', axioms=['sorryAx'], deps=[]),
+            dict(name='ForgeTriage._forge_ladder_done', kind='axiom', axioms=[], deps=[]),
+            dict(name='ForgeTriage._forge_ladder_done', kind='theorem', deps=[]),
+        ):
+            def bad_sentinel_run(source, timeout=180, nonce=None, keep=False, _bad=bad_sentinel):
+                lines = source.splitlines()
+                info_line = lines.index(f'#forge_info "{nonce}" ForgeTriage._forge_ladder_done') + 1
+                payload = dict(_bad)
+                payload.setdefault('nonce', nonce)
+                return leanrun.Result(0, [dict(severity='information', line=info_line, column=0,
+                                               data='FORGE_INFO ' + json.dumps(payload))], '', 0.1, False, nonce)
+
+            with mock.patch.object(verify, 'run_source', side_effect=bad_sentinel_run):
+                passed, _, inconclusive = verify._ladder_run(': True', [('rfl', ': True', 'rfl')], 60)
+                self.assertEqual(passed, set())
+                self.assertTrue(inconclusive)
+
+        # named=False 正常场景：探针 0 报错、探针 1 带 sorry 警告、探针 2 干净通过且哨兵到位
+        def fake_unnamed(source, timeout=180, nonce=None, keep=False):
+            lines = source.splitlines()
+            probe_lines = [i for i, line in enumerate(lines, 1) if line.startswith('example ')]
+            sentinel_info_line = lines.index(f'#forge_info "{nonce}" ForgeTriage._forge_ladder_done') + 1
+            msgs = [
+                dict(severity='error', line=probe_lines[0] + 1, column=2, data='rfl failed'),
+                dict(severity='warning', line=probe_lines[1], column=0, data="declaration uses 'sorry'"),
+                dict(severity='information', line=sentinel_info_line, column=0, data='FORGE_INFO ' + json.dumps(
+                    dict(nonce=nonce, name='ForgeTriage._forge_ladder_done', kind='theorem', axioms=[], deps=[]))),
+            ]
+            return leanrun.Result(1, msgs, '', 0.1, False, nonce)
+
+        with mock.patch.object(verify, 'run_source', side_effect=fake_unnamed):
+            passed, _, inconclusive = verify._ladder_run(
+                ': True', [('rfl', ': True', 'rfl'), ('exact?', ': True', 'exact?'), ('omega', ': True', 'omega')], 60)
+        self.assertFalse(inconclusive)
+        self.assertEqual(passed, {'omega'})
+        # 空探针列表不调用 Lean
+        with mock.patch.object(verify, 'run_source', side_effect=AssertionError('should not run')):
+            self.assertEqual(verify._ladder_run(': True', [], 60), (set(), {}, False))
+            self.assertEqual(verify._ladder_run(': True', [], 60, named=True), (set(), {}, False, {}))
+
+    def test_triage_does_not_report_false_vacuity_when_relations_import_fails(self):
+        from forge import leanrun, verify
+
+        def fake_run(source, timeout=180, nonce=None, keep=False):
+            lines = source.splitlines()
+            if 'theorem t ' in source:
+                info_line = lines.index(f'#forge_info "{nonce}" ForgeTriage.t') + 1
+                info = json.dumps(dict(nonce=nonce, name='ForgeTriage.t', kind='theorem', type='T', hash='h', axioms=['sorryAx'], deps=[]))
+                return leanrun.Result(0, [dict(severity='information', line=info_line, column=0, data='FORGE_INFO ' + info)], '', 0.1, False, nonce)
+            if 'theorem probe0 ' in source:
+                return leanrun.Result(1, [dict(severity='error', line=2, column=0, data="failed to read file 'x.olean.private'")], '', 0.1, False, nonce)
+            # symbolic / evaluating 正常结束但无一关闭目标
+            sentinel_info_line = lines.index(f'#forge_info "{nonce}" ForgeTriage._forge_ladder_done') + 1
+            msgs = [dict(severity='error', line=i + 1, column=2, data='failed')
+                    for i, line in enumerate(lines, 1) if line.startswith('example ')]
+            msgs.append(dict(severity='information', line=sentinel_info_line, column=0, data='FORGE_INFO ' + json.dumps(
+                dict(nonce=nonce, name='ForgeTriage._forge_ladder_done', kind='theorem', axioms=[], deps=[]))))
+            return leanrun.Result(1, msgs, '', 0.1, False, nonce)
+
+        with mock.patch.object(verify, 'run_source', side_effect=fake_run), \
+                mock.patch('forge.insight.search', return_value=[]):
+            out = verify.triage('t', '(n : ℕ) (h : 2 ≤ n) : ¬ (n ^ 2 = 2)')
+        self.assertTrue(out['valid'])
+        self.assertNotIn('vacuous', out)
+        self.assertIn('relations', out['inconclusive'])
+
+    def test_validate_statements_and_statement_hashes_fail_closed(self):
+        from forge import leanrun, verify
+        with mock.patch.object(verify, 'run_source', side_effect=AssertionError('should not run')):
+            self.assertEqual(verify.validate_statements([]), [])
+            self.assertEqual(verify.statement_hashes([]), [])
+
+        # 导入报错与静默崩溃：validate_statements 不得把命题误判为 None（通过）
+        for result_fn in (
+            lambda s, n: leanrun.Result(1, [dict(severity='error', line=2, column=0, data="failed to read file 'x.olean'")], '', 0.1, False, n),
+            lambda s, n: leanrun.Result(137, [], '', 0.1, False, n),
+        ):
+            with mock.patch.object(verify, 'run_source', side_effect=lambda s, timeout=180, nonce=None, keep=False, _f=result_fn: _f(s, nonce)):
+                problems = verify.validate_statements(['True', '1 = 1'])
+                self.assertEqual(len(problems), 2)
+                self.assertTrue(all(problems))
+                self.assertEqual(verify.statement_hashes([': True', ': 1 = 1']), [None, None])
+
+        # 正常批处理：v0 通过、v1 缺失 FORGE_INFO、v2 块内报错
+        def fake_validate(source, timeout=180, nonce=None, keep=False):
+            lines = source.splitlines()
+            v_lines = [i for i, line in enumerate(lines, 1) if line.startswith('theorem v')]
+            sentinel_line = lines.index(f'#forge_info "{nonce}" ForgeValidate._forge_validate_done') + 1
+            for i in range(3):
+                self.assertIn(f'#forge_info "{nonce}" ForgeValidate.v{i}', lines)
+            msgs = [
+                dict(severity='error', line=v_lines[2], column=0, data='unknown identifier'),
+                dict(severity='information', line=sentinel_line - 3, column=0, data='FORGE_INFO ' + json.dumps(
+                    dict(nonce=nonce, name='ForgeValidate.v0', kind='theorem', axioms=['sorryAx'], deps=[]))),
+                dict(severity='information', line=sentinel_line, column=0, data='FORGE_INFO ' + json.dumps(
+                    dict(nonce=nonce, name='ForgeValidate._forge_validate_done', kind='theorem', axioms=[], deps=[]))),
+            ]
+            return leanrun.Result(1, msgs, '', 0.1, False, nonce)
+
+        with mock.patch.object(verify, 'run_source', side_effect=fake_validate):
+            problems = verify.validate_statements(['True', '1 = 1', 'bad'])
+        self.assertIsNone(problems[0])
+        self.assertIsNotNone(problems[1])
+        self.assertEqual(problems[2], 'unknown identifier')
+
+        # statement_hashes 在 end ForgeBench 报错时即使有 FORGE_INFO 也整批返回 None
+        def fake_hashes_end_err(source, timeout=180, nonce=None, keep=False):
+            lines = source.splitlines()
+            end_line = lines.index('end ForgeBench') + 1
+            sentinel_line = lines.index(f'#forge_info "{nonce}" ForgeBench._forge_bench_done') + 1
+            msgs = [
+                dict(severity='error', line=end_line, column=0, data="expected 'ForgeBench'"),
+                dict(severity='information', line=sentinel_line - 1, column=0, data='FORGE_INFO ' + json.dumps(
+                    dict(nonce=nonce, name='ForgeBench.b0', kind='theorem', hash='h0', axioms=['sorryAx'], deps=[]))),
+                dict(severity='information', line=sentinel_line, column=0, data='FORGE_INFO ' + json.dumps(
+                    dict(nonce=nonce, name='ForgeBench._forge_bench_done', kind='theorem', axioms=[], deps=[]))),
+            ]
+            return leanrun.Result(1, msgs, '', 0.1, False, nonce)
+
+        with mock.patch.object(verify, 'run_source', side_effect=fake_hashes_end_err):
+            self.assertEqual(verify.statement_hashes([': True']), [None])
+
 
 class ImporterTests(unittest.TestCase):
     def test_big_operator_bodies_keep_their_old_scope(self):

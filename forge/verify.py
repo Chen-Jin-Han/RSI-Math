@@ -103,10 +103,27 @@ def check_submission(task, body, disproof=False, timeout=300, closed=None):
 EVALUATING = {'decide', 'rfl', 'plausible', 'plausible_rat'}  # 会真的去算值，遇到天文数字可能跑不完
 
 
-def _ladder_run(decl, labelled, timeout, named=False):
-    """跑一组互相独立的 `example … := by tactic`，返回 (哪些没报错, 各块消息, 是否超时)。
+def _sentinel_ok(infos, name):
+    """确认批处理末尾哨兵定理确实通过了内核检查且不依赖禁用公理。"""
+    info = infos.get(name)
+    return (info is not None and info.get('kind') == 'theorem'
+            and 'axioms' in info and not (set(info['axioms']) - ALLOWED_AXIOMS))
 
-    named=True 时每块写成有名字的定理，并额外返回 {标签: 证明项直接引用的常量}，用来确认某条引理是否真的被用到。"""
+
+def _structural_errors(messages, first_start, sentinel_line, end_line, sentinel_info_line):
+    """批处理前置、哨兵定理、命名空间闭合或哨兵查询行上的报错（不涵盖单个条目自己的 #forge_info 行）。"""
+    return [m for m in messages if m['severity'] == 'error'
+            and (m['line'] < first_start or m['line'] in (sentinel_line, end_line) or m['line'] >= sentinel_info_line)]
+
+
+def _ladder_run(decl, labelled, timeout, named=False):
+    """跑一组互相独立的 `example … := by tactic`，返回 (哪些没报错, 各块消息, 是否未得出可靠结论)。
+
+    named=True 时每块写成有名字的定理，并额外返回 {标签: 证明项直接引用的常量}，用来确认某条引理是否真的被用到。
+    末尾附带一个由 `#forge_info` 检查的哨兵定理：若 Lean 在导入/前置/闭合阶段报错、超时或中途异常退出而未执行到末尾，
+    整批记为未定论且不把任何探针记为通过。"""
+    if not labelled:
+        return (set(), {}, False, {}) if named else (set(), {}, False)
     lines = HEADER.rstrip('\n').split('\n') + ['namespace ForgeTriage', 'open Mathlib2', 'set_option maxHeartbeats 100000',
                                                  'set_option pp.deepTerms true', 'set_option pp.maxSteps 100000']
     blocks = []
@@ -116,18 +133,30 @@ def _ladder_run(decl, labelled, timeout, named=False):
         head = f'theorem probe{index}' if named else 'example'
         lines.extend(f'{head} {text} := by\n  {tactic}'.split('\n'))
         blocks.append((label, start, len(lines)))
+    sentinel = '_forge_ladder_done'
+    sentinel_line = len(lines) + 1
+    lines.append(f'theorem {sentinel} : _root_.True := _root_.True.intro')
+    end_line = len(lines) + 1
     lines.append('end ForgeTriage')
     if named:
         lines += [f'#forge_info "{nonce}" ForgeTriage.probe{index}' for index in range(len(labelled))]
+    sentinel_info_line = len(lines) + 1
+    lines.append(f'#forge_info "{nonce}" ForgeTriage.{sentinel}')
     result = run_source('\n'.join(lines) + '\n', timeout=timeout, nonce=nonce)
     per_block = {label: [m for m in result.messages if start <= m['line'] <= end] for label, start, end in blocks}
-    if result.timed_out:
+    infos = {i['name']: i for i in result.tagged('FORGE_INFO')}
+    bad_structure = _structural_errors(result.messages, blocks[0][1], sentinel_line, end_line, sentinel_info_line)
+    if result.timed_out or bad_structure or not _sentinel_ok(infos, f'ForgeTriage.{sentinel}'):
         return (set(), per_block, True, {}) if named else (set(), per_block, True)
-    passed = {label for label, messages in per_block.items() if not any(m['severity'] == 'error' for m in messages)}
+    passed = {label for label, messages in per_block.items()
+              if not any(m['severity'] == 'error' or (not named and m['severity'] == 'warning' and 'sorry' in m['data'])
+                         for m in messages)}
     if not named:
         return passed, per_block, False
-    infos = {i['name']: set(i.get('deps', [])) for i in result.tagged('FORGE_INFO')}
-    deps = {label: infos.get(f'ForgeTriage.probe{index}', set()) for index, (label, _, _) in enumerate(labelled)}
+    passed = {label for index, (label, _, _) in enumerate(labelled)
+              if label in passed and _sentinel_ok(infos, f'ForgeTriage.probe{index}')}
+    deps = {label: set(infos.get(f'ForgeTriage.probe{index}', {}).get('deps', ()))
+            for index, (label, _, _) in enumerate(labelled)}
     return passed, per_block, False, deps
 
 
@@ -344,20 +373,41 @@ def check_definition(name, body, timeout=120):
 
 def validate_statements(statements, timeout=180):
     """一次 Lean 运行里检查若干闭命题能否各自作为独立命题通过类型检查。返回与输入等长的错误信息列表（None 表示通过）。"""
+    if not statements:
+        return []
+    nonce = uuid.uuid4().hex
     lines = HEADER.rstrip('\n').split('\n') + ['namespace ForgeValidate', 'open Mathlib2']
     spans = []
     for index, statement in enumerate(statements):
         start = len(lines) + 1
         lines.extend(f'theorem v{index} : {statement} := by\n  sorry'.split('\n'))
         spans.append((start, len(lines)))
+    sentinel = '_forge_validate_done'
+    sentinel_line = len(lines) + 1
+    lines.append(f'theorem {sentinel} : _root_.True := _root_.True.intro')
+    end_line = len(lines) + 1
     lines.append('end ForgeValidate')
-    result = run_source('\n'.join(lines) + '\n', timeout=timeout)
+    lines += [f'#forge_info "{nonce}" ForgeValidate.v{index}' for index in range(len(statements))]
+    sentinel_info_line = len(lines) + 1
+    lines.append(f'#forge_info "{nonce}" ForgeValidate.{sentinel}')
+    result = run_source('\n'.join(lines) + '\n', timeout=timeout, nonce=nonce)
     if result.timed_out:
         return ['类型检查超时'] * len(statements)
+    infos = {i['name']: i for i in result.tagged('FORGE_INFO')}
+    bad_structure = _structural_errors(result.messages, spans[0][0], sentinel_line, end_line, sentinel_info_line)
+    if bad_structure or not _sentinel_ok(infos, f'ForgeValidate.{sentinel}'):
+        reason = (bad_structure[0]['data'].strip()[:600] or 'Lean 报错') if bad_structure else 'Lean 未正常完成类型检查'
+        return [reason] * len(statements)
     out = []
-    for start, end in spans:
+    for index, (start, end) in enumerate(spans):
         errors = [m['data'].strip()[:600] for m in result.errors() if start <= m['line'] <= end]
-        out.append(errors[0] if errors else None)
+        info = infos.get(f'ForgeValidate.v{index}')
+        if errors:
+            out.append(errors[0] or 'Lean 报错')
+        elif info is None or info.get('kind') != 'theorem':
+            out.append('未能从 Lean 内核确认该命题')
+        else:
+            out.append(None)
     return out
 
 
@@ -366,6 +416,8 @@ def statement_hashes(statements, opens='', timeout=900, preambles=None, imports=
 
     `opens` 只影响记号解析；哈希取自内核里的命题，所以与不带 open 写出的同一命题一致。
     """
+    if not statements:
+        return []
     nonce = uuid.uuid4().hex
     # opens 可以是全体共用的一个字符串，也可以是与 statements 等长的列表（每题各自的记号设置）
     per_item = opens if isinstance(opens, list) else [opens] * len(statements)
@@ -381,15 +433,25 @@ def statement_hashes(statements, opens='', timeout=900, preambles=None, imports=
             body = f'namespace P{index}\n{item_pre.rstrip()}\n{body}\nend P{index}'
         lines.extend(body.split('\n'))
         spans.append((start, len(lines)))
+    sentinel = '_forge_bench_done'
+    sentinel_line = len(lines) + 1
+    lines.append(f'theorem {sentinel} : _root_.True := _root_.True.intro')
+    end_line = len(lines) + 1
     lines.append('end ForgeBench')
     names = [f'ForgeBench.P{i}.b{i}' if (pre[i] if i < len(pre) else '') else f'ForgeBench.b{i}' for i in range(len(statements))]
     lines += [f'#forge_info "{nonce}" {name}' for name in names]
+    sentinel_info_line = len(lines) + 1
+    lines.append(f'#forge_info "{nonce}" ForgeBench.{sentinel}')
     result = run_source('\n'.join(lines) + '\n', timeout=timeout, nonce=nonce)
-    infos = {i['name']: i['hash'] for i in result.tagged('FORGE_INFO')}
+    infos = {i['name']: i for i in result.tagged('FORGE_INFO')}
+    bad_structure = _structural_errors(result.messages, spans[0][0], sentinel_line, end_line, sentinel_info_line)
+    if result.timed_out or bad_structure or not _sentinel_ok(infos, f'ForgeBench.{sentinel}'):
+        return [None] * len(statements)
     out = []
     for index, (start, end) in enumerate(spans):
         broken = any(start <= m['line'] <= end for m in result.errors())
-        out.append(None if broken else infos.get(names[index]))
+        info = infos.get(names[index])
+        out.append(None if broken or info is None or info.get('kind') != 'theorem' else info.get('hash'))
     return out
 
 
