@@ -4,7 +4,7 @@
 
 开始任何论文审计或证明实验之前，先读 [.claude/skills/project-lessons/SKILL.md](.claude/skills/project-lessons/SKILL.md)（过去的真实结果与教训）。先让直接 Agent 试，它做不到时才用本项目的流水线。
 
-论文从[论文审计台](https://lizaixi01.github.io/paper-audit-desk/)领（`forge desk tasks` / `forge audit-papers desk`），本仓库不再有自己的论文池；推荐论文也去审计台。
+论文从[论文审计台](https://lizaixi01.github.io/paper-audit-desk/)领（`forge desk tasks` / `forge audit-papers desk`），本仓库不再有自己的论文池；推荐论文也去审计台。报告任何论文错误之前，按审计台的 [审计标准](https://github.com/lizaixi01/paper-audit-desk/blob/main/AUDIT_STANDARD.md) 分级，L2 以下不叫「确认」。
 
 ## 开发流程
 

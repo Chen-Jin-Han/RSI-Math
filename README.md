@@ -88,6 +88,7 @@ Windows 用 `forge.cmd` 代替 `./forge.sh`，步骤见 [forge/WINDOWS.md](forge
 
 - 想推荐论文：在审计台开标题为 `add <arXiv 编号>` 的 issue，不要往本仓库加。
 - 领取走审计台的机器人（`claim <编号>` issue），规则和参与者一样：每人同时最多 3 篇，24 小时没交就释放。
+- 审计结论的分级、证据要求和公开规则以审计台的 [审计标准](https://github.com/lizaixi01/paper-audit-desk/blob/main/AUDIT_STANDARD.md) 为准：只有满足 L2（双人形式化、内核判定等价且用到前提、Lean 证伪、独立重算、排除形式化错误、核对最新版）才叫「确认」。
 
 ## 目录
 
