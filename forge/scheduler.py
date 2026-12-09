@@ -678,8 +678,12 @@ class Scheduler:
         outcomes = {}
         for row in self.records:
             outcomes[row['outcome']] = outcomes.get(row['outcome'], 0) + 1
+        try:
+            log = os.path.relpath(self.log, ROOT)
+        except ValueError:
+            log = str(self.log)
         return dict(run=self.run, calls=len(self.records), outcomes=outcomes, tokens=self.tokens,
-                    stopped=self.stop_reason, events=self.events, log=os.path.relpath(self.log, ROOT))
+                    stopped=self.stop_reason, events=self.events, log=log)
 
 
 def report(run):

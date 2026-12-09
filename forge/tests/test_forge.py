@@ -3,6 +3,8 @@ import contextlib
 import hashlib
 import json
 import os
+import shlex
+import sys
 import tempfile
 import threading
 import time
@@ -164,6 +166,68 @@ class QueueTests(unittest.TestCase):
                                 sketches=[dict(children=[dict(task='child')])]))
         self.assertEqual(tasks.claim('a')['name'], 'child')
         self.assertIsNone(tasks.claim('b'))  # 子任务还在进行，父任务不发出
+
+    def test_all_tasks_skips_files_locked_during_rename(self):
+        self._task('alpha')
+        self._task('beta')
+        orig_read = Path.read_text
+
+        def flaky_read(path, *args, **kwargs):
+            if path.name == 'alpha.json':
+                raise PermissionError('locked during concurrent rename')
+            return orig_read(path, *args, **kwargs)
+
+        with mock.patch.object(Path, 'read_text', flaky_read), mock.patch.object(tasks.os, 'name', 'nt'):
+            self.assertEqual([t['name'] for t in tasks.all_tasks('open')], ['beta'])
+        with mock.patch.object(Path, 'read_text', flaky_read), mock.patch.object(tasks.os, 'name', 'posix'):
+            with self.assertRaises(PermissionError):
+                tasks.all_tasks('open')
+
+    def test_save_retries_transient_permission_error_and_cleans_tmp_on_failure(self):
+        orig_replace = os.replace
+        calls = [0]
+
+        def flaky_replace(src, dst):
+            calls[0] += 1
+            if calls[0] < 3:
+                raise PermissionError('transient lock')
+            return orig_replace(src, dst)
+
+        with mock.patch.object(tasks.os, 'name', 'nt'), mock.patch.object(tasks.os, 'replace', flaky_replace), \
+                mock.patch.object(tasks.time, 'sleep'):
+            self._task('retried')
+        self.assertEqual(calls[0], 3)
+        self.assertEqual(tasks.load('retried')[0], 'open')
+
+        with mock.patch.object(tasks.os, 'name', 'nt'), mock.patch.object(tasks.os, 'replace', side_effect=PermissionError('stuck')), \
+                mock.patch.object(tasks.time, 'sleep'):
+            with self.assertRaises(PermissionError):
+                self._task('doomed')
+        self.assertEqual(list((tasks.TASKS / 'open').glob('doomed.*.tmp')), [])
+
+    def test_claim_lock_retries_contention_and_propagates_other_oserror(self):
+        import errno
+        import types
+        calls = [0]
+
+        def flaky_lock(fd, mode, nbytes):
+            calls[0] += 1
+            if mode == 2 and calls[0] < 3:
+                raise OSError(errno.EACCES, 'busy')
+
+        fake_msvcrt = types.SimpleNamespace(LK_NBLCK=2, LK_UNLCK=0, locking=flaky_lock)
+        with mock.patch.object(tasks.os, 'name', 'nt'), mock.patch.dict(sys.modules, {'msvcrt': fake_msvcrt}), \
+                mock.patch.object(tasks.time, 'sleep'):
+            with tasks._claim_locked():
+                pass
+        self.assertEqual(calls[0], 4)  # 2 retries + 1 lock + 1 unlock
+
+        bad_msvcrt = types.SimpleNamespace(LK_NBLCK=2, LK_UNLCK=0, locking=mock.Mock(side_effect=OSError(errno.EINVAL, 'bad')))
+        with mock.patch.object(tasks.os, 'name', 'nt'), mock.patch.dict(sys.modules, {'msvcrt': bad_msvcrt}):
+            with self.assertRaises(OSError) as caught:
+                with tasks._claim_locked():
+                    pass
+        self.assertEqual(caught.exception.errno, errno.EINVAL)
 
 
 class InsightTests(unittest.TestCase):
@@ -1098,7 +1162,7 @@ class SchedulerTests(unittest.TestCase):
 
     def test_invoke_creates_its_scratch_directory(self):
         # 事故：并行修复给每个分片建了新的调度器，临时目录不存在，Codex 写不了最后一条消息就直接退出
-        s = self.scheduler.Scheduler('fresh-dir', workers=1, agent_cmd='true')
+        s = self.scheduler.Scheduler('fresh-dir', workers=1, agent_cmd=f'{shlex.quote(Path(sys.executable).as_posix())} -c pass')
         self.assertFalse(s.scratch.exists())
         code, _, _, _ = s._invoke('hello', 'worker')
         self.assertEqual(code, 0)
@@ -1107,6 +1171,11 @@ class SchedulerTests(unittest.TestCase):
     def test_token_count_is_read_from_agent_output(self):
         self.assertEqual(self.scheduler._tokens('...\ntokens used\n18,291\n684'), 18291)
         self.assertIsNone(self.scheduler._tokens('no usage here'))
+
+    def test_summary_handles_log_on_different_drive(self):
+        s = self.scheduler.Scheduler('cross-drive', workers=1)
+        with mock.patch('forge.scheduler.os.path.relpath', side_effect=ValueError('different mount')):
+            self.assertEqual(s.summary()['log'], str(s.log))
 
     def test_unfinished_tasks_are_released_and_the_breaker_trips(self):
         s = self.scheduler.Scheduler('t1', workers=1, max_tasks=10, max_failures=2)
@@ -1194,7 +1263,7 @@ class SchedulerTests(unittest.TestCase):
                 mock.patch('forge.bench.load', return_value=items):
             s.run_bench('demo', only_unsolved=False)
         self.assertIn('FormalConjectures.ErdosProblems.«9»', prompts[0])
-        self.assertIn('formal_conjectures/FormalConjectures/ErdosProblems/9.lean', prompts[0])
+        self.assertIn(os.path.join('formal_conjectures', 'FormalConjectures', 'ErdosProblems', '9.lean'), prompts[0])
         self.assertIn('sorryAx', prompts[0])
 
     def test_ladder_escalates_only_when_unsolved_and_passes_the_draft_on(self):
@@ -1450,7 +1519,13 @@ class CopyIsolationTests(unittest.TestCase):
         os.utime(old, (time.time() - 2 * leanrun.CHECK_MAX_AGE,) * 2)
         with mock.patch.object(leanrun, 'CHECKS', checks), mock.patch.object(leanrun, '_swept', [0.0]):
             leanrun._sweep_checks()
-        self.assertEqual(sorted(p.name for p in checks.iterdir()), sorted([live.name, new.name] + [p.name for p in odd]))
+        expected = [live.name, new.name] + ([dead.name] if os.name == 'nt' else []) + [p.name for p in odd]
+        self.assertEqual(sorted(p.name for p in checks.iterdir()), sorted(expected))
+        if os.name == 'nt':
+            os.utime(dead, (time.time() - 2 * leanrun.CHECK_MAX_AGE,) * 2)
+            with mock.patch.object(leanrun, 'CHECKS', checks), mock.patch.object(leanrun, '_swept', [0.0]):
+                leanrun._sweep_checks()
+            self.assertEqual(sorted(p.name for p in checks.iterdir()), sorted([live.name, new.name] + [p.name for p in odd]))
 
     def test_lean_check_files_are_not_copy_sources(self):
         from forge import provenance
@@ -2163,9 +2238,9 @@ class SnapshotPublishTests(unittest.TestCase):
 import json, sys
 from pathlib import Path
 store, log = Path(sys.argv[0]).with_name('prs.json'), Path(sys.argv[0]).with_name('gh.log')
-with open(log, 'a') as f:
+with open(log, 'a', encoding='utf-8') as f:
     f.write(' '.join(sys.argv[1:]) + '\n')
-prs = json.loads(store.read_text()) if store.exists() else {}
+prs = json.loads(store.read_text(encoding='utf-8')) if store.exists() else {}
 args = sys.argv[1:]
 if args[:2] == ['pr', 'create']:
     head = args[args.index('--head') + 1]
@@ -2186,7 +2261,7 @@ elif args[:2] == ['pr', 'merge']:
     for pr in prs.values():
         if pr['url'] == args[2]:
             pr['autoMergeRequest'] = dict(mergeMethod='SQUASH')
-store.write_text(json.dumps(prs))
+store.write_text(json.dumps(prs), encoding='utf-8')
 """
 
     def setUp(self):
@@ -2206,13 +2281,18 @@ store.write_text(json.dumps(prs))
         git('add', '-A'); git('commit', '-q', '-m', 'init'); git('push', '-q', 'origin', 'main')
         bin_dir.mkdir()
         gh = bin_dir / 'gh'
-        gh.write_text(self.GH); gh.chmod(0o755)
+        gh.write_text(self.GH, encoding='utf-8'); gh.chmod(0o755)
         self.prs, self.log = bin_dir / 'prs.json', bin_dir / 'gh.log'
         from forge import leanrun, library
         self.root_patch = mock.patch.object(leanrun, 'ROOT', self.root)
         self.patches = [self.root_patch, mock.patch.object(library, 'LOCK', self.base / 'lock'),
                         mock.patch('forge.regressions.consistency', return_value=dict(missing_in_shards=[], missing_in_ledger=[])),
                         mock.patch.dict(os.environ, PATH=f'{bin_dir}{os.pathsep}{os.environ["PATH"]}')]
+        if os.name == 'nt':
+            def fake_gh(*args):
+                return subprocess.run([sys.executable, str(gh), *args], cwd=leanrun.ROOT,
+                                      capture_output=True, text=True, encoding='utf-8', errors='replace')
+            self.patches.append(mock.patch.object(library, '_gh', side_effect=fake_gh))
         for p in self.patches:
             p.start()
         self.library = library
@@ -2264,7 +2344,7 @@ store.write_text(json.dumps(prs))
         self.assertEqual(self._show(result['branch'], 'forge/data/ledger.jsonl'), 'a\nb\n')
         self.assertEqual(self._show(result['branch'], 'app.py'), 'x = 1\n')  # 代码改动没被带进快照
         self.assertEqual(self.git('rev-parse', 'main', cwd=self.origin), self.git('rev-parse', 'HEAD~1'))  # main 没被直接推
-        self.assertIn('--auto --squash', self.log.read_text())
+        self.assertIn('--auto --squash', self.log.read_text(encoding='utf-8'))
 
     def test_snapshot_refuses_when_local_main_has_unreviewed_code(self):
         self._write('app.py', 'x = 3\n')
@@ -2289,7 +2369,7 @@ store.write_text(json.dumps(prs))
         self._write('forge/data/ledger.jsonl', 'a\nb\nc\n'); second = self.library.snapshot('two')
         self.assertTrue(second['updated_existing_pr'], second)
         self.assertEqual(first['branch'], second['branch'])
-        self.assertEqual(self.log.read_text().count('pr create'), 1)
+        self.assertEqual(self.log.read_text(encoding='utf-8').count('pr create'), 1)
         self.assertEqual(self._show(second['branch'], 'forge/data/ledger.jsonl'), 'a\nb\nc\n')
 
     def test_after_its_pr_merges_the_next_snapshot_opens_a_new_one(self):
@@ -2345,7 +2425,7 @@ store.write_text(json.dumps(prs))
         self._set_pr(first['branch'], autoMergeRequest=None)  # 自动合并被取消或当初没开成
         self._write('forge/data/ledger.jsonl', 'a\nb\nc\n'); second = self.library.snapshot('two')
         self.assertTrue(second['auto_merge'], second)
-        self.assertEqual(self.log.read_text().count('--auto --squash'), 2)
+        self.assertEqual(self.log.read_text(encoding='utf-8').count('--auto --squash'), 2)
 
     def test_push_refuses_to_overwrite_a_branch_changed_by_someone_else(self):
         self._write('forge/data/ledger.jsonl', 'a\nb\n'); first = self.library.snapshot('one')

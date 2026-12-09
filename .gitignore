@@ -37,6 +37,7 @@ phase2/library.local.json
 # forge 运行时文件
 forge/data/staging/
 forge/data/library.lock
+forge/data/tasks.lock
 forge/data/pending/
 forge/data/admit-journal*
 setup-windows-ssh.ps1

@@ -3,6 +3,8 @@
 领取用原子的 rename 实现，多个 agent 并行时同一任务只会被一个领到；
 放弃时把失败思路写回任务，下一个 agent 能看到，不重复踩坑。
 """
+import contextlib
+import errno
 import json
 import os
 import threading
@@ -16,6 +18,39 @@ from .verify import HOLE, check_definition, check_sketch, check_submission, tria
 TASKS = DATA / 'tasks'
 STATES = ('open', 'claimed', 'done')
 STALE_SECONDS = 3600
+_CLAIM_LOCK = threading.Lock()
+
+
+@contextlib.contextmanager
+def _claim_locked():
+    """串行化任务领取：线程锁保证进程内互斥，文件锁保证跨进程互斥（Windows 上并发 rename/读文件会触发 PermissionError）。"""
+    lock_path = TASKS.parent / 'tasks.lock'
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    with _CLAIM_LOCK:
+        with open(lock_path, 'a+b') as handle:
+            if os.name == 'nt':
+                import msvcrt
+                while True:
+                    try:
+                        handle.seek(0)
+                        msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                        break
+                    except OSError as exc:
+                        if exc.errno not in (errno.EACCES, errno.EDEADLK):
+                            raise
+                        time.sleep(0.05)
+                try:
+                    yield
+                finally:
+                    handle.seek(0)
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(handle, fcntl.LOCK_EX)
+                try:
+                    yield
+                finally:
+                    fcntl.flock(handle, fcntl.LOCK_UN)
 
 
 def _dir(state):
@@ -41,7 +76,15 @@ def save(state, task):
     # 每个写入者用自己的临时文件名：多个调度器进程同时写同一任务时，固定的 .tmp 会被别人抢先改名而报错
     temporary = path.with_name(f'{path.stem}.{os.getpid()}.{threading.get_ident()}.tmp')
     temporary.write_text(json.dumps(task, ensure_ascii=False, indent=2), encoding='utf-8')
-    os.replace(temporary, path)
+    for attempt in range(5):
+        try:
+            os.replace(temporary, path)
+            return
+        except PermissionError:
+            if os.name != 'nt' or attempt == 4:
+                temporary.unlink(missing_ok=True)
+                raise
+            time.sleep(0.02 * (attempt + 1))
 
 
 def all_tasks(state):
@@ -51,6 +94,10 @@ def all_tasks(state):
             out.append(json.loads(path.read_text(encoding='utf-8')))
         except FileNotFoundError:
             continue  # 列目录之后被别的 agent 领走或归还了
+        except PermissionError:
+            if os.name != 'nt':
+                raise
+            continue  # Windows 上并发改名时会报 PermissionError
     return out
 
 
@@ -159,39 +206,44 @@ def waiting_on(task):
 
 def claim(agent, name=None, prefix=None, parity=None):
     """领取一个任务（原子操作）。优先尝试次数少的；超时未归还的领取会被回收。"""
-    now = time.time()
-    for path in _dir('claimed').glob('*.json'):
-        try:
-            stale = now - path.stat().st_mtime > STALE_SECONDS
-            task = json.loads(path.read_text(encoding='utf-8')) if stale else None
-        except FileNotFoundError:
-            continue
-        if stale:
-            task['attempts'].append(dict(agent=task.get('claimed_by', ''), note='领取超时，自动回收', at=_now()))
-            task['status'] = 'open'
-            save('open', task)
-            path.unlink(missing_ok=True)
-    candidates = sorted(all_tasks('open'), key=lambda t: (len(t['attempts']), t['created_at'], t['name']))
-    if name:
-        candidates = [t for t in candidates if t['name'] == name]
-    else:
-        candidates = [t for t in candidates if not waiting_on(t)]  # 等子任务的父任务先不发出去
-    if prefix:
-        candidates = [t for t in candidates if t['name'].startswith(prefix)]
-    if parity is not None:  # A/B 对比：按名称的 crc32 奇偶把任务确定地分成两组
-        import zlib
-        candidates = [t for t in candidates if zlib.crc32(t['name'].encode()) % 2 == parity]
-    for task in candidates:
-        source = _dir('open') / f'{task["name"]}.json'
-        target = _dir('claimed') / f'{task["name"]}.json'
-        try:
-            os.rename(source, target)
-        except (FileNotFoundError, PermissionError):
-            continue  # 被别的 agent 抢先领走（Windows 上文件被占用时是 PermissionError）
-        task.update(status='claimed', claimed_by=agent, claimed_at=_now())
-        save('claimed', task)
-        return task
-    return None
+    with _claim_locked():
+        now = time.time()
+        for path in _dir('claimed').glob('*.json'):
+            try:
+                stale = now - path.stat().st_mtime > STALE_SECONDS
+                task = json.loads(path.read_text(encoding='utf-8')) if stale else None
+            except FileNotFoundError:
+                continue
+            except PermissionError:
+                if os.name != 'nt':
+                    raise
+                continue
+            if stale:
+                task['attempts'].append(dict(agent=task.get('claimed_by', ''), note='领取超时，自动回收', at=_now()))
+                task['status'] = 'open'
+                save('open', task)
+                path.unlink(missing_ok=True)
+        candidates = sorted(all_tasks('open'), key=lambda t: (len(t['attempts']), t['created_at'], t['name']))
+        if name:
+            candidates = [t for t in candidates if t['name'] == name]
+        else:
+            candidates = [t for t in candidates if not waiting_on(t)]  # 等子任务的父任务先不发出去
+        if prefix:
+            candidates = [t for t in candidates if t['name'].startswith(prefix)]
+        if parity is not None:  # A/B 对比：按名称的 crc32 奇偶把任务确定地分成两组
+            import zlib
+            candidates = [t for t in candidates if zlib.crc32(t['name'].encode()) % 2 == parity]
+        for task in candidates:
+            source = _dir('open') / f'{task["name"]}.json'
+            target = _dir('claimed') / f'{task["name"]}.json'
+            try:
+                os.rename(source, target)
+            except (FileNotFoundError, FileExistsError, PermissionError):
+                continue  # 被别的 agent 抢先领走（Windows 上文件被占用时是 PermissionError）
+            task.update(status='claimed', claimed_by=agent, claimed_at=_now())
+            save('claimed', task)
+            return task
+        return None
 
 
 def _held_by_other(state, task, agent):
