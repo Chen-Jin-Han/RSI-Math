@@ -4,6 +4,8 @@
 
 开始任何论文审计或证明实验之前，先读 [.claude/skills/project-lessons/SKILL.md](.claude/skills/project-lessons/SKILL.md)（过去的真实结果与教训）。先让直接 Agent 试，它做不到时才用本项目的流水线。
 
+论文从[论文审计台](https://lizaixi01.github.io/paper-audit-desk/)领（`forge desk tasks` / `forge audit-papers desk`），本仓库不再有自己的论文池；推荐论文也去审计台。
+
 ## 开发流程
 
 按 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) 做。要点：

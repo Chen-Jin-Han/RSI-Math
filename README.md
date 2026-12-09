@@ -76,15 +76,18 @@ Windows 用 `forge.cmd` 代替 `./forge.sh`，步骤见 [forge/WINDOWS.md](forge
 | `./forge.sh run --run 名字 --workers 3` | 让 Codex 清队列（需要本机装好并登录 Codex） |
 | `./forge.sh audit --replay` | 用 Lean 内核把整个库从头检查一遍 |
 | `./forge.sh regress` | 跑事故回归集 |
-| `./forge.sh pool add 2611.07141 --note "为什么值得审"` | 往论文池加一篇 arXiv 论文（编号或链接都行）。已在池里、本项目体检过、或 DeepMind formal-papers 已形式化的不收 |
-| `./forge.sh pool list` | 看论文池（`--status queued` 只看还没体检的） |
-| `./forge.sh pool tasks` | 看可以领的论文（没体检、没人领） |
-| `./forge.sh pool claim` | 领下一篇来体检（也可以 `pool claim 2611.07141` 指定一篇）；`pool release 编号` 放弃 |
-| `./forge.sh audit-papers pool --run 名字` | 体检论文池里还没体检、也没被别人领的论文 |
+| `./forge.sh desk tasks` | 论文审计台上没人审过的论文，按引用数排（知名论文优先） |
+| `./forge.sh desk claim` | 在审计台领最知名的一篇（也可以 `desk claim 2611.07141` 指定一篇） |
+| `./forge.sh audit-papers desk --run 名字` | 从审计台领没人审过的论文（先做自己领着的，每人同时最多 3 篇），用 Lean 体检 |
 
-**领取**（照哥德巴赫台）：`pool claim` 在本仓库开一个标题为 `claim <编号>` 的 issue 登记，需要装好并登录 `gh`。每人同时最多 3 篇，24 小时没交就过期；同一篇多人领，最早开 issue 的人算数。体检完把 `forge/data/papers/<编号>.json` 开 PR 提交就算交了，PR 描述里写 `Closes #<领取 issue 号>`（忘了写，下次 `pool claim` 时也会自动关掉）。领取和 `pool tasks` 只看本地的论文池，别人新加的论文先 `git pull`。
+## 和论文审计台的分工
 
-**任何人都可以往论文池加论文：** 运行 `pool add` 后，把新增的 `forge/data/pool/<编号>.json` 开 PR 提交（属低风险，CI 通过即合）。一篇一个文件，两人同时加同一篇会在合并时冲突，不会重复做。
+[论文审计台](https://lizaixi01.github.io/paper-audit-desk/)（仓库 [lizaixi01/paper-audit-desk](https://github.com/lizaixi01/paper-audit-desk)）是 AI 数学论文审计的入口：论文池、推荐论文、领取、提交、计分、展示和定理库浏览都在那里。
+
+本仓库只做 Lean：从审计台领论文，两个 agent 独立形式化、内核判定两版是否等价、证明或证伪，结果进 Mathlib2。审计台维护者用审计台仓库里的 `tools/export_from_forge.py`（体检结果）和 `tools/export_library.py`（定理库）导出到站点。
+
+- 想推荐论文：在审计台开标题为 `add <arXiv 编号>` 的 issue，不要往本仓库加。
+- 领取走审计台的机器人（`claim <编号>` issue），规则和参与者一样：每人同时最多 3 篇，24 小时没交就释放。
 
 ## 目录
 
