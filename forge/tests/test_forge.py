@@ -2706,3 +2706,23 @@ class PaperIngestTests(unittest.TestCase):
             self.assertEqual(ingest(str(path))['stages']['text'], 'needs_ocr')
             path.write_bytes(b'not a pdf')
             self.assertEqual(ingest(str(path))['stages']['text'], 'failed')
+
+
+class LeanSlotTests(unittest.TestCase):
+    def test_at_most_n_checks_run_at_once_and_a_slot_is_freed_on_exit(self):
+        from forge import leanrun
+        tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup)
+        active, peak, lock = [0], [0], threading.Lock()
+        def check():
+            with leanrun.lean_slot():
+                with lock:
+                    active[0] += 1; peak[0] = max(peak[0], active[0])
+                time.sleep(0.3)
+                with lock:
+                    active[0] -= 1
+        with mock.patch.object(leanrun, 'LEAN_SLOTS', 2), mock.patch.object(leanrun, 'LEAN_SLOT_DIR', Path(tmp.name)):
+            threads = [threading.Thread(target=check) for _ in range(5)]
+            for t in threads: t.start()
+            for t in threads: t.join(10)
+        self.assertEqual(peak[0], 2)
+        self.assertEqual(active[0], 0)

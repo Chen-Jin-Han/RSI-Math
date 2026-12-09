@@ -100,6 +100,47 @@ def _sweep_checks(now=None):
             pass
 
 
+def _default_lean_slots():
+    """每次检查（import 整个 Mathlib + 库）实测占 3–5 GB：留 8 GB 给系统和 agent，其余按 4 GB 一个。"""
+    try:
+        total = os.sysconf('SC_PAGE_SIZE') * os.sysconf('SC_PHYS_PAGES') / 2 ** 30
+    except (ValueError, OSError, AttributeError):
+        return 4
+    return max(2, int((total - 8) // 4))
+
+
+LEAN_SLOTS = int(os.environ.get('FORGE_LEAN_SLOTS') or _default_lean_slots())
+LEAN_SLOT_DIR = Path(os.environ.get('FORGE_LEAN_SLOT_DIR') or Path.home() / '.rsi-math' / 'lean-slots')
+
+
+class lean_slot:
+    """全机共享的 Lean 检查名额（所有 forge 进程、所有工作树共用一组锁文件）：同时最多 LEAN_SLOTS 个检查，
+    其余排队。用 flock，进程死掉时系统自动释放，不会留下占着的名额。等待不计入检查的超时。"""
+
+    def __enter__(self):
+        if os.name == 'nt' or LEAN_SLOTS <= 0:
+            self.handle = None
+            return self
+        import fcntl
+        LEAN_SLOT_DIR.mkdir(parents=True, exist_ok=True)
+        while True:
+            for i in range(LEAN_SLOTS):
+                handle = open(LEAN_SLOT_DIR / f'slot{i}.lock', 'a+')
+                try:
+                    fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except OSError:
+                    handle.close()
+                    continue
+                self.handle = handle
+                return self
+            time.sleep(0.5)
+
+    def __exit__(self, *exc):
+        if self.handle is not None:
+            self.handle.close()  # 关闭即释放 flock
+        return False
+
+
 def run_source(source, timeout=180, nonce=None, keep=False):
     """把 source 写成临时文件，在固定的 Lean 工程环境里编译。"""
     CHECKS.mkdir(parents=True, exist_ok=True)
@@ -114,6 +155,11 @@ def run_source(source, timeout=180, nonce=None, keep=False):
 
 
 def _run_file(path, timeout, nonce):
+    with lean_slot():
+        return _run_file_now(path, timeout, nonce)
+
+
+def _run_file_now(path, timeout, nonce):
     command = [find_lake(), 'env', 'lean', '--json', str(path)]
     start = time.perf_counter()
     timed_out = False
