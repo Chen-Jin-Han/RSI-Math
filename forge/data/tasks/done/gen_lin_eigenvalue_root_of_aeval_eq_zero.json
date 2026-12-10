@@ -7,7 +7,7 @@
   "source": "generalization of Mathlib2.lin_involution_eigenvalue",
   "original": "",
   "proposed_by": "generalizer_1",
-  "hash": "1893831678",
+  "hash": "3327878821",
   "type": "∀ (R : Type u_1) [inst : CommRing R] (V : Type u_2) [inst_1 : AddCommGroup V] [inst_2 : Module R V] [NoZeroSMulDivisors R V] (f : Module.End R V) (p : Polynomial R), (Polynomial.aeval f) p = 0 → ∀ (μ : R), f.HasEigenvalue μ → p.IsRoot μ",
   "attempts": [],
   "created_at": "2026-11-15T02:06:54+0800",

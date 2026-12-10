@@ -7,7 +7,7 @@
   "source": "https://arxiv.org/abs/2611.15505",
   "original": "Metric cuts include rational consequences\nof the span bound\n\n $\\spanop(f^{\\prime})\\geq\\sqrt{\\frac{m-2}{m}}\\,\\spanop(f)$ \n\n(8)\n\nof Meir–Sharma [5].",
   "proposed_by": "audit-b1-resume",
-  "hash": "1037718448",
+  "hash": "2874042579",
   "type": "∀ (m : ℕ), 3 ≤ m → ∀ (f : Polynomial ℝ) (x y : ℕ → ℝ), (Mathlib2.x2611_15505_ordered_roots f m fun i => x ↑i) → (Mathlib2.x2611_15505_ordered_roots (Polynomial.derivative f) (m - 1) fun i => y ↑i) → √((↑m - 2) / ↑m) * (x (m - 1) - x 0) ≤ y (m - 2) - y 0",
   "attempts": [
     {

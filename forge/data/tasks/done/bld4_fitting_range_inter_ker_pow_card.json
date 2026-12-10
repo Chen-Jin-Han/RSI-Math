@@ -7,7 +7,7 @@
   "source": "builds on Mathlib2.bld3_rank_pow_card_stabilizes, Mathlib2.bld2_rank_pow_convex",
   "original": "",
   "proposed_by": "conj_build4",
-  "hash": "1023376604",
+  "hash": "1070000118",
   "type": "∀ (K : Type u_1) [inst : Field K] (ι : Type u_2) [inst_1 : Fintype ι] [inst_2 : DecidableEq ι] (A : Matrix ι ι K) (v : ι → K), (A ^ Fintype.card ι).mulVec ((A ^ Fintype.card ι).mulVec v) = 0 → (A ^ Fintype.card ι).mulVec v = 0",
   "attempts": [],
   "created_at": "2026-11-15T06:57:44+0800",

@@ -7,7 +7,7 @@
   "source": "https://arxiv.org/abs/2611.15210",
   "original": "Let $k\\geq 1$ be odd, let $F=\\mathbb{F}_{3^{k}}$ , and put\n\n $T=\\{(x,x^{2},x^{4}):x\\in F\\}\\subset F^{3}.$ \n\nEvery six-term zero-sum sequence supported on $T$ consists either of one\nelement taken six times or of two distinct elements taken three times each.\nConsequently, since $F^{3}\\cong C_{3}^{3k}$ as groups,\n\n $A_{6}(C_{3}^{3k})\\ \\geq\\ 2\\cdot 3^{k}.$",
   "proposed_by": "audit-b1",
-  "hash": "3123333601",
+  "hash": "3518366577",
   "type": "∀ (k : ℕ), 1 ≤ k → Odd k → ∀ (F : Type u_1) [inst : Field F] [inst_1 : Fintype F] [inst_2 : DecidableEq F], Fintype.card F = 3 ^ k → (∀ (x : Fin 6 → F), ∑ i, x i = 0 → ∑ i, x i ^ 2 = 0 → ∑ i, x i ^ 4 = 0 → (∃ a, ∀ (i : Fin 6), x i = a) ∨ ∃ a b, a ≠ b ∧ {i | x i = a}.card = 3 ∧ {i | x i = b}.card = 3 ∧ ∀ (i : Fin 6), x i = a ∨ x i = b) ∧ 2 * 3 ^ k ≤ Mathlib2.x2611_15210_A 6 (Fin (3 * k) → ZMod 3)",
   "attempts": [],
   "created_at": "2026-11-16T03:21:57+0800",

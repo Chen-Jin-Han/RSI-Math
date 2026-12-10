@@ -23,7 +23,7 @@
           "hole": 1,
           "task": "x2611_15512_thm2_1_s1h1",
           "status": "open",
-          "statement": "∀ {α : Type*} [inst : Fintype α] (N : Matroid α), x2611_15512_simple N → N.eRank = 3 → ∀ (u v : α), u ∈ N.E → v ∈ N.E → u ≠ v → N.closure {u, v} = {u, v} → ∃ (c : MvPolynomial α ℝ) (q : α → MvPolynomial α ℝ), (∀ (d : α →₀ ℕ), 0 ≤ MvPolynomial.coeff d c) ∧ (∀ a ∈ c.vars, a ∈ N.E) ∧ x2611_15512_rayleigh_difference (x2611_15512_set_polynomial N.IsBase) u v = c + ∑ a : α, q a ^ 2",
+          "statement": "∀ {α : Type*} [inst : Fintype α] (N : Matroid α), x2611_15512_simple N → N.eRank = 3 → ∀ (u v : α), u ∈ N.E → v ∈ N.E → u ≠ v → N.closure {u, v} = {u, v} → ∃ (c : MvPolynomial α ℝ) (q : α → MvPolynomial α ℝ), (∀ (d : α →₀ ℕ), 0 ≤ c.coeff d) ∧ (∀ a ∈ c.vars, a ∈ N.E) ∧ x2611_15512_rayleigh_difference (x2611_15512_set_polynomial N.IsBase) u v = c + ∑ a : α, q a ^ 2",
           "args": [
             "α",
             "_"

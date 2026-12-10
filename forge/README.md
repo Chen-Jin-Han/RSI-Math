@@ -206,6 +206,24 @@ Millin 级数 ∑ 1/F_{2ⁿ} = (7 − √5)/2；e 的无理性；素数 p ≡ 1 
 - 补上无穷远情形的 3 条命题（2 条 Codex 证出、1 条自动化证出），复核（`review-p6-c`）全部忠实。
 - 结论：论文的全部命题成立，没有发现错误。论文为 CC BY 4.0 许可。
 
+### 升级到 Lean/Mathlib v4.36.0（2026-12-10）
+
+负责人要求尽量用最新正式版。v4.36.0 是 2026-11-16 发布的最新正式版，Mathlib 固定在官方 v4.36.0 标签（提交 `fc4f59e5`），
+与论文审计台、哥德巴赫台完全一致。
+
+- 修库：`forge upgrade-repair --parallel 4 --agent-cmd ~/.rsi-math/bin/claude-agent`（Claude Opus 5.5，effort high；
+  Codex 登录过期，改用 Claude）。26 个分片的 107 条证明编不过，先打桩再并行修，**26/26 一次修好**，约 1320 万 token；
+  最后按顺序完整编译，无 `sorry`。
+- 两处工具问题：Lean 每次只报一部分错误，打桩轮数从 6 改为最多 50（S0059 一个分片要 9 轮）；`upgrade-repair` 加了 `--agent-cmd`。
+- 审核过的陈述迁移：Mathlib 2026-07 的 MonoidAlgebra 重构删掉了 `MvPolynomial.coeff`，系数改为字段 `AddMonoidAlgebra.coeff`，
+  `MvPolynomial.coeff m p` 写作 `p.coeff m`（定义上逐点相同）。按括号配对改写，包括 `open MvPolynomial` 下的裸写 `coeff m p`；
+  3 个分片 40 处，台账 4 条、任务 26 份同步改写（`upgrade-migrate-records`）。
+- 验收：内核重放审计 1334/1334、7101 个常量；事故回归全部通过；台账与分片一致；单元测试通过。
+- **Formal Conjectures 暂不可用**：DeepMind 的 formal-conjectures 仍在 v4.33.1，它的辅助库 `FormalConjecturesForMathlib`
+  有 19 个文件在 v4.36.0 上编不过（含引用 Batteries 已删除的模块），评测集 `fc_pilot` 的 37 题因此都无法检查。
+  它升到 v4.34 的 PR（#6425）自 2026-09 未合并。以前的实验记录不受影响；需要时再决定是否自己维护一份修好的副本。
+- 升级哈希：`forge upgrade-rehash` 跳过哥德巴赫台题集（存的是完整定理文本，不走结构哈希）。
+
 ### 升级到 Lean/Mathlib v4.33.1（2026-11-15 晚）
 
 为接入 PutnamBench 最新版、Formal Conjectures 等用新版 Lean 写的评测集，把 v4.24 升到 v4.33.1。下载新版只要几分钟，

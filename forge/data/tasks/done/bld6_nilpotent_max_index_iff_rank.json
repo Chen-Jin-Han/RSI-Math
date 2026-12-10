@@ -7,7 +7,7 @@
   "source": "builds on Mathlib2.bld5_nilpotent_max_index_rank, Mathlib2.bld4_nilpotent_corank_one_rank_pow",
   "original": "",
   "proposed_by": "conj_build6",
-  "hash": "3629217385",
+  "hash": "1362400571",
   "type": "∀ (K : Type u_1) [inst : Field K] (ι : Type u_2) [inst_1 : Fintype ι] [inst_2 : DecidableEq ι] (A : Matrix ι ι K), IsNilpotent A → (A ^ (Fintype.card ι - 1) ≠ 0 ↔ A.rank + 1 = Fintype.card ι)",
   "attempts": [],
   "created_at": "2026-11-15T08:21:37+0800",

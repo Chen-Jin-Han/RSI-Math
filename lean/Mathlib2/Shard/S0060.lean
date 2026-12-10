@@ -1974,7 +1974,7 @@ lemma x2611_16338_relabel_one_counts_aux1
   · intro a ha b hb hab
     exact Sym2.congr_right.mp hab
   · intro e he
-    have hei := (G.mem_incidenceFinset u e).mp he
+    have hei := G.mem_incidenceFinset.mp he
     obtain ⟨v, rfl⟩ := Sym2.mem_iff_exists.mp hei.2
     refine ⟨v, ?_, rfl⟩
     simpa using he

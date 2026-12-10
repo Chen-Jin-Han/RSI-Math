@@ -7,7 +7,7 @@
   "source": "",
   "original": "",
   "proposed_by": "conj_poly",
-  "hash": "1022150032",
+  "hash": "412289263",
   "type": "∀ {k : Type u_1} [inst : Field k] [DecidableEq k] [CharZero k] (f : Polynomial k), (∀ (p : Polynomial k), Irreducible p → p ∣ f → p ^ 2 ∣ f) → (∀ (p : Polynomial k), Irreducible p → p ∣ f + 1 → p ^ 2 ∣ f + 1) → f.natDegree = 0",
   "attempts": [],
   "created_at": "2026-11-15T07:15:48+0800",

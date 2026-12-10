@@ -7,7 +7,7 @@
   "source": "https://arxiv.org/abs/2108.09428",
   "original": "",
   "proposed_by": "replay-goldbach-bench",
-  "hash": "1903559818",
+  "hash": "2838371709",
   "type": "∀ (F : Type) [inst : Field F] [inst_1 : Fintype F] [inst_2 : DecidableEq F] (n k d : ℕ) (C : Submodule F (Fin n → F)), 1 < k → Module.finrank F ↥C = k → Mathlib2.x2108_09428_p0_minDist C = d → n - 1 = Mathlib2.x2108_09428_p0_griesmer (Fintype.card F) k d → (Fintype.card F ∣ d → Mathlib2.x2108_09428_p0_isDistOptimal C) ∧ (¬Fintype.card F ∣ d → Mathlib2.x2108_09428_p0_isAlmostDistOptimal C)",
   "attempts": [],
   "created_at": "2026-12-08T00:08:52+0800",

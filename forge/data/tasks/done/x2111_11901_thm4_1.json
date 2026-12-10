@@ -7,7 +7,7 @@
   "source": "https://arxiv.org/abs/2111.11901",
   "original": "",
   "proposed_by": "replay-goldbach-bench",
-  "hash": "48727016",
+  "hash": "2049009211",
   "type": "∀ (F : Type) [inst : Field F] [Fintype F] (n k t h : ℕ), n = 2 * k → 4 ≤ k → 1 ≤ t → k - 1 + t ≤ n → h < k → ∀ (α v : Fin n → F), Function.Injective α → (∀ (i : Fin n), v i ≠ 0) → ∀ (η : F), η ≠ 0 → (h + t = k ∧ (∃ lam, lam ≠ 0 ∧ ∀ (i : Fin n), v i ^ 2 / Mathlib2.x2111_11901_u α i = lam) ∧ (∀ (m : ℕ), 1 ≤ m → m ≤ t - 1 → Mathlib2.x2111_11901_sigma α (n - m) = 0) ∧ 2 - η * Mathlib2.x2111_11901_sigma α (n - (2 * t - 1)) = 0 → Mathlib2.x2111_11901_tgrsCode k α v t h η = Mathlib2.x2111_11901_dualCode (Mathlib2.x2111_11901_tgrsCode k α v t h η)) ∧ (t ≤ h → Mathlib2.x2111_11901_tgrsCode k α v t h η = Mathlib2.x2111_11901_dualCode (Mathlib2.x2111_11901_tgrsCode k α v t h η) → h + t = k ∧ (∃ lam, lam ≠ 0 ∧ ∀ (i : Fin n), v i ^ 2 / Mathlib2.x2111_11901_u α i = lam) ∧ (∀ (m : ℕ), 1 ≤ m → m ≤ t - 1 → Mathlib2.x2111_11901_sigma α (n - m) = 0) ∧ 2 - η * Mathlib2.x2111_11901_sigma α (n - (2 * t - 1)) = 0)",
   "attempts": [],
   "created_at": "2026-12-08T00:04:19+0800",

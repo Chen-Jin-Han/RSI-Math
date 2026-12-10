@@ -7,7 +7,7 @@
   "source": "https://arxiv.org/abs/2611.15505",
   "original": "For completeness, two root inequalities used in these systems are recorded\nhere. If $x_{1}<\\cdots<x_{m}$ are the roots of $f$ and\n $y_{1}<\\cdots<y_{m-1}$ those of $f^{\\prime}$ , then, for $m\\geq 3$ ,\n\n $\\frac{(m-k)x_{k}+x_{k+1}}{m-k+1}<y_{k}<\\frac{x_{k}+kx_{k+1}}{k+1}\\quad(1\\leq k<m).$ \n\n(5)",
   "proposed_by": "audit-b1-resume",
-  "hash": "2568163438",
+  "hash": "872417559",
   "type": "∀ (m : ℕ), 3 ≤ m → ∀ (f : Polynomial ℝ) (x y : ℕ → ℝ), (Mathlib2.x2611_15505_ordered_roots f m fun i => x ↑i) → (Mathlib2.x2611_15505_ordered_roots (Polynomial.derivative f) (m - 1) fun i => y ↑i) → ∀ (k : ℕ), 1 ≤ k → k < m → ((↑m - ↑k) * x (k - 1) + x k) / (↑m - ↑k + 1) < y (k - 1) ∧ y (k - 1) < (x (k - 1) + ↑k * x k) / (↑k + 1)",
   "attempts": [
     {

@@ -7,7 +7,7 @@
   "source": "",
   "original": "",
   "proposed_by": "conj_top",
-  "hash": "3991995567",
+  "hash": "1944971249",
   "type": "∀ {X : Type u_1} [inst : TopologicalSpace X] (U A : Set X), IsOpen U → closure (U ∩ closure A) = closure (U ∩ A)",
   "attempts": [],
   "created_at": "2026-11-15T02:18:58+0800",

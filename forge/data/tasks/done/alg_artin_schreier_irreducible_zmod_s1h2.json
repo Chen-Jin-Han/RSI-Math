@@ -7,7 +7,7 @@
   "source": "alg_artin_schreier_irreducible_zmod",
   "original": "",
   "proposed_by": "r4_prover_10",
-  "hash": "1207689527",
+  "hash": "2512331429",
   "type": "∀ (p : ℕ) [inst : Fact (Nat.Prime p)] (g : Polynomial (ZMod p)), Irreducible g → AdjoinRoot.root g ^ p ^ g.natDegree = AdjoinRoot.root g",
   "attempts": [],
   "created_at": "2026-11-15T02:12:22+0800",

@@ -59,10 +59,10 @@ theorem poly_x4_x_1_irreducible_zmod2 : Irreducible (Polynomial.X ^ 4 + Polynomi
       simp only [map_add, map_mul, map_one]
       ring
     rw [e] at hfg
-    have c0 := congrArg (fun q => coeff q 0) hfg
-    have c1 := congrArg (fun q => coeff q 1) hfg
-    have c2 := congrArg (fun q => coeff q 2) hfg
-    have c3 := congrArg (fun q => coeff q 3) hfg
+    have c0 := congrArg (fun q : (ZMod 2)[X] => q.coeff 0) hfg
+    have c1 := congrArg (fun q : (ZMod 2)[X] => q.coeff 1) hfg
+    have c2 := congrArg (fun q : (ZMod 2)[X] => q.coeff 2) hfg
+    have c3 := congrArg (fun q : (ZMod 2)[X] => q.coeff 3) hfg
     simp only [coeff_add, coeff_X_pow, coeff_C_mul, coeff_C, coeff_X, coeff_one] at c0 c1 c2 c3
     norm_num at c0 c1 c2 c3
     clear hfg e hfq hgq
@@ -117,10 +117,10 @@ theorem poly_x4_sub_10x2_add_1_irreducible_int : Irreducible (Polynomial.X ^ 4 -
       simp only [map_add, map_mul, map_one]
       ring
     rw [e] at hfg
-    have c0 := congrArg (fun q => coeff q 0) hfg
-    have c1 := congrArg (fun q => coeff q 1) hfg
-    have c2 := congrArg (fun q => coeff q 2) hfg
-    have c3 := congrArg (fun q => coeff q 3) hfg
+    have c0 := congrArg (fun q : ℤ[X] => q.coeff 0) hfg
+    have c1 := congrArg (fun q : ℤ[X] => q.coeff 1) hfg
+    have c2 := congrArg (fun q : ℤ[X] => q.coeff 2) hfg
+    have c3 := congrArg (fun q : ℤ[X] => q.coeff 3) hfg
     simp only [coeff_add, coeff_X_pow, coeff_C_mul, coeff_C, coeff_X] at c0 c1 c2 c3
     norm_num at c0 c1 c2 c3
     have hca : c = -a := by linarith
@@ -202,12 +202,12 @@ theorem poly_trinomial_3k2_not_irreducible_int (k : ℕ) (hk : 1 ≤ k) : ¬ Irr
   obtain ⟨q, hq⟩ := hdvd
   rcases h.isUnit_or_isUnit hq with hu | hu
   · obtain ⟨r, -, hr⟩ := Polynomial.isUnit_iff.mp hu
-    have := congrArg (fun q => Polynomial.coeff q 2) hr
+    have := congrArg (fun q : ℤ[X] => q.coeff 2) hr
     simp only [coeff_add, coeff_X_pow, coeff_C, coeff_X, coeff_one] at this
     norm_num at this
   · obtain ⟨r, -, hr⟩ := Polynomial.isUnit_iff.mp hu
     rw [← hr] at hq
-    have := congrArg (fun q => Polynomial.coeff q (3 * k + 2)) hq
+    have := congrArg (fun q : ℤ[X] => q.coeff (3 * k + 2)) hq
     simp only [coeff_mul_C, coeff_add, coeff_X_pow, coeff_X, coeff_one] at this
     have h1 : 3 * k + 2 ≠ 2 := by omega
     have h2 : 1 ≠ 3 * k + 2 := by omega

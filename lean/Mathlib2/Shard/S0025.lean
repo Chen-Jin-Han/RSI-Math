@@ -319,11 +319,11 @@ theorem poly_sophie_germain_not_irreducible (a : ℤ) : ¬ Irreducible (Polynomi
     ring
   rcases h.isUnit_or_isUnit e with hu | hu
   · obtain ⟨r, -, hr⟩ := Polynomial.isUnit_iff.mp hu
-    have := congrArg (fun q => Polynomial.coeff q 2) hr
+    have := congrArg (fun q => q.coeff 2) hr
     simp only [coeff_add, coeff_sub, coeff_X_pow, coeff_C_mul, coeff_C, coeff_X] at this
     norm_num at this
   · obtain ⟨r, -, hr⟩ := Polynomial.isUnit_iff.mp hu
-    have := congrArg (fun q => Polynomial.coeff q 2) hr
+    have := congrArg (fun q => q.coeff 2) hr
     simp only [coeff_add, coeff_sub, coeff_X_pow, coeff_C_mul, coeff_C, coeff_X] at this
     norm_num at this
 end
@@ -500,8 +500,8 @@ theorem poly_cubic_real_roots_newton (a b c : ℝ) (h : (Polynomial.X ^ 3 + Poly
     simp only [Multiset.insert_eq_cons, Multiset.map_cons, Multiset.prod_cons, Multiset.map_singleton, Multiset.prod_singleton, map_add, map_mul, map_neg, map_one]
     ring
   rw [e] at hp
-  have c1 := congrArg (fun q => coeff q 1) hp
-  have c2 := congrArg (fun q => coeff q 2) hp
+  have c1 := congrArg (fun q : ℝ[X] => q.coeff 1) hp
+  have c2 := congrArg (fun q : ℝ[X] => q.coeff 2) hp
   simp only [coeff_add, coeff_X_pow, coeff_C_mul, coeff_C, coeff_X] at c1 c2
   norm_num at c1 c2
   rw [← c1, ← c2]

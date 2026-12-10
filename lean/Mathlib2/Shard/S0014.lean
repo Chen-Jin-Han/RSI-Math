@@ -121,13 +121,14 @@ end
 section
 /- A compact set and a disjoint closed set in a metric space are a positive distance apart — transfer EMetric.exists_pos_forall_lt_edist to dist, or minimize infDist · C over K. -/
 theorem top_compact_closed_disjoint_dist_pos {X : Type*} [MetricSpace X] (K C : Set X) (hK : IsCompact K) (hC : IsClosed C) (hd : Disjoint K C) : ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ y ∈ C, δ ≤ dist x y := by
-  obtain ⟨r, hr, h⟩ := EMetric.exists_pos_forall_lt_edist hK hC hd
+  obtain ⟨r, hr, h⟩ := Metric.exists_pos_forall_lt_edist hK hC hd
   refine ⟨r, by exact_mod_cast hr, fun x hx y hy => ?_⟩
   have h1 := h x hx y hy
   rw [edist_nndist, ENNReal.coe_lt_coe] at h1
   have h2 : (r : ℝ) < nndist x y := by exact_mod_cast h1
   rw [coe_nndist] at h2
   exact h2.le
+
 end
 
 -- forge:entry geo_sum_cos_two_pi_mul_div kind=proved origin=conjecture

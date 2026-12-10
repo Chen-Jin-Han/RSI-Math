@@ -302,7 +302,7 @@ theorem p5_cited_atanassov (n : ℕ) (hn : 2 ≤ n) : n ^ 3 + n ^ 2 ≤ n.totien
     · have ih' := ih ha
       by_cases hd : p ∣ a
       · have hs := Mathlib2.p5_sigma_prime_mul_of_dvd p a hp hd (by omega)
-        rw [Mathlib2.p5_psi_prime_mul_of_dvd p a hp hd (by omega), Nat.totient_mul_of_prime_of_dvd hp hd]
+        rw [Mathlib2.p5_psi_prime_mul_of_dvd p a hp hd (by omega), Nat.totient_mul_of_dvd hd]
         have hx : 1 ≤ a.totient := Nat.totient_pos.2 (by omega)
         have hy := Mathlib2.p5_psi_ge_succ a ha
         have hpa : p ≤ a := Nat.le_of_dvd (by omega) hd

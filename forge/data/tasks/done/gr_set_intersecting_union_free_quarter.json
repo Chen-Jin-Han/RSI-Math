@@ -7,7 +7,7 @@
   "source": "",
   "original": "",
   "proposed_by": "conj_graph",
-  "hash": "476762302",
+  "hash": "2916261050",
   "type": "∀ (n : ℕ) (𝒜 : Finset (Finset (Fin n))), (∀ A ∈ 𝒜, ∀ B ∈ 𝒜, (A ∩ B).Nonempty) → (∀ A ∈ 𝒜, ∀ B ∈ 𝒜, A ∪ B ≠ Finset.univ) → 4 * 𝒜.card ≤ 2 ^ n",
   "attempts": [],
   "created_at": "2026-11-15T08:49:49+0800",

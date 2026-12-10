@@ -276,7 +276,7 @@ section
 /- The minimal polynomial of √2 over ℚ is X^2 - 2 — it is monic, annihilates √2, and is irreducible over ℚ (degree 2 without rational root since √2 is irrational); conclude with minpoly.eq_of_irreducible_of_monic. -/
 theorem fld_minpoly_sqrt_two : minpoly ℚ (Real.sqrt 2) = Polynomial.X ^ 2 - 2 := by
   have hmonic : (Polynomial.X ^ 2 - Polynomial.C 2 : Polynomial ℚ).Monic := Polynomial.monic_X_pow_sub_C 2 (by norm_num)
-  have hdeg : (Polynomial.X ^ 2 - Polynomial.C 2 : Polynomial ℚ).natDegree = 2 := Polynomial.natDegree_X_pow_sub_C
+  have hdeg : (Polynomial.X ^ 2 - Polynomial.C 2 : Polynomial ℚ).natDegree = 2 := Polynomial.natDegree_X_pow_sub_C _
   have hirr : Irreducible (Polynomial.X ^ 2 - Polynomial.C 2 : Polynomial ℚ) := by
     rw [Polynomial.irreducible_iff_roots_eq_zero_of_degree_le_three (by omega) (by omega)]
     apply Multiset.eq_zero_of_forall_notMem
@@ -287,6 +287,7 @@ theorem fld_minpoly_sqrt_two : minpoly ℚ (Real.sqrt 2) = Polynomial.X ^ 2 - 2 
   have h := minpoly.eq_of_irreducible_of_monic hirr (x := Real.sqrt 2)
     (by rw [map_sub, map_pow, Polynomial.aeval_X, Polynomial.aeval_C, Real.sq_sqrt (by norm_num)]; simp) hmonic
   rw [← h]; congr 1
+
 end
 
 -- forge:entry fld_sum_quadraticChar_sq_add kind=proved origin=conjecture

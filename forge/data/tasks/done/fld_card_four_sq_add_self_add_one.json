@@ -7,7 +7,7 @@
   "source": "",
   "original": "",
   "proposed_by": "conj_field",
-  "hash": "99134263",
+  "hash": "644338801",
   "type": "∀ (K : Type) [inst : Field K] [inst_1 : Fintype K], Fintype.card K = 4 → ∀ (x : K), x ≠ 0 → x ≠ 1 → x ^ 2 + x + 1 = 0",
   "attempts": [],
   "created_at": "2026-11-15T08:23:06+0800",

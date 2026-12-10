@@ -350,8 +350,8 @@ theorem lw_50334_aux1 {ι : Type*} (s : Finset ι) (f : ι → ℝ) :
     (∏ i ∈ s, Real.sin (f i)) ≤ 1 := by
   calc
     (∏ i ∈ s, Real.sin (f i)) ≤ |∏ i ∈ s, Real.sin (f i)| := le_abs_self _
-    _ = ∏ i ∈ s, |Real.sin (f i)| := Finset.abs_prod _ _
-    _ ≤ 1 := Finset.prod_le_one (fun _ _ => abs_nonneg _) (fun _ _ => Real.abs_sin_le_one _)
+    _ = ∏ i ∈ s, |Real.sin (f i)| := by rw [Finset.abs_prod]
+    _ ≤ 1 := Finset.prod_le_one₀ (fun _ _ => abs_nonneg _) (fun _ _ => Real.abs_sin_le_one _)
 
 theorem lw_50334_aux2 (n : ℕ) : (n : ℝ) * (1 / 2 : ℝ) ^ n < 1 := by
   have hn : (n : ℝ) < (2 : ℝ) ^ n := by exact_mod_cast (Nat.lt_two_pow_self (n := n))

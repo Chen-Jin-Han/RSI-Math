@@ -203,15 +203,15 @@ end
 section
 /- Uses Mathlib2.bld2_rat_sq_add_sq_ne_prime_mul_coprime: write n = p^(2k+1) m with p ∤ m; if x^2 + y^2 = n then (x/p^k)^2 + (y/p^k)^2 = p m, contradicting the library theorem (rational form of the two-squares obstruction). -/
 theorem bld3_rat_sq_add_sq_ne_of_odd_padicValNat (p n : ℕ) (hp : p.Prime) (hp4 : p % 4 = 3) (hodd : Odd (padicValNat p n)) (x y : ℚ) : x ^ 2 + y ^ 2 ≠ (n : ℚ) := by
-  haveI := Fact.mk hp
+  have := Fact.mk hp
+  rw [Nat.padicValNat_def] at hodd
   have hn : n ≠ 0 := by
     rintro rfl
     simp at hodd
   obtain ⟨e, m, hm, rfl⟩ := Nat.exists_eq_pow_mul_and_not_dvd hn p hp.ne_one
   have hm0 : m ≠ 0 := by rintro rfl; simp at hm
-  have he : padicValNat p (p ^ e * m) = e := by
-    rw [padicValNat.mul (pow_ne_zero _ hp.ne_zero) hm0, padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd hm, add_zero]
+  have he : multiplicity p (p ^ e * m) = e := by
+    rw [multiplicity_base_pow_mul hp.one_lt hm0, multiplicity_eq_zero_of_not_dvd hm, zero_add]
   rw [he] at hodd
   obtain ⟨k, rfl⟩ := hodd
   intro hxy
@@ -221,6 +221,7 @@ theorem bld3_rat_sq_add_sq_ne_of_odd_padicValNat (p n : ℕ) (hp : p.Prime) (hp4
   push_cast
   field_simp
   ring
+
 end
 
 -- forge:entry bld3_pisano_dvd_of_period kind=proved origin=conjecture

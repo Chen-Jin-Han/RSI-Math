@@ -7,7 +7,7 @@
   "source": "https://arxiv.org/abs/2210.12249",
   "original": "",
   "proposed_by": "replay-goldbach-bench",
-  "hash": "2792607216",
+  "hash": "3231412247",
   "type": "∀ (p n : ℕ), Nat.Prime p → p ≠ 2 → 1 ≤ n → ∀ (F : Type u_1) [inst : Field F] [inst_1 : Fintype F] [inst_2 : DecidableEq F], Fintype.card F = p ^ n → ∀ (c : F), c ^ 2 = -1 → p % 4 = 1 → ∀ (a b : ℤ), ↑p = a ^ 2 + b ^ 2 → Even b → a + b ≡ 1 [ZMOD 4] → p % 8 = 1 ∨ p % 8 = 5 ∧ Even n → ↑(Mathlib2.x2210_12249_omega (fun x => x ^ ((p ^ n + 1) / 2)) c 0) = (↑p ^ n + ↑({ re := a, im := b } ^ n + { re := a, im := -b } ^ n).re + 5) / 8 ∧ ↑(Mathlib2.x2210_12249_omega (fun x => x ^ ((p ^ n + 1) / 2)) c 1) = (3 * ↑p ^ n - ↑({ re := a, im := b } ^ n + { re := a, im := -b } ^ n).re - 5) / 4 ∧ ↑(Mathlib2.x2210_12249_omega (fun x => x ^ ((p ^ n + 1) / 2)) c 2) = (↑p ^ n + ↑({ re := a, im := b } ^ n + { re := a, im := -b } ^ n).re + 5) / 8 ∧ (∀ (i : ℕ), i ≠ 0 → i ≠ 1 → i ≠ 2 → Mathlib2.x2210_12249_omega (fun x => x ^ ((p ^ n + 1) / 2)) c i = 0) ∧ Mathlib2.x2210_12249_cDiffUniformity (fun x => x ^ ((p ^ n + 1) / 2)) c = 2",
   "attempts": [],
   "created_at": "2026-12-08T00:11:26+0800",

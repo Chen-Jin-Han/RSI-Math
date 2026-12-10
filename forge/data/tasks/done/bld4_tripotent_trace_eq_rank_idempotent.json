@@ -7,7 +7,7 @@
   "source": "builds on Mathlib2.bld2_tripotent_rank_split, Mathlib2.gen_lin_idempotent_trace_eq_rank_field, Mathlib2.lib_matrix_rank_smul, Mathlib2.lib_matrix_rank_eq_zero_iff",
   "original": "",
   "proposed_by": "conj_build4",
-  "hash": "3436163939",
+  "hash": "3034557078",
   "type": "∀ (K : Type u_1) [inst : Field K] [CharZero K] (ι : Type u_2) [inst_2 : Fintype ι] [DecidableEq ι] (A : Matrix ι ι K), A * A * A = A → A.trace = ↑A.rank → A * A = A",
   "attempts": [],
   "created_at": "2026-11-15T06:58:03+0800",

@@ -7,7 +7,7 @@
   "source": "",
   "original": "",
   "proposed_by": "conj_poly",
-  "hash": "985964781",
+  "hash": "2794618550",
   "type": "∀ (p : ℕ) [inst : Fact (Nat.Prime p)], ¬Irreducible (Polynomial.X ^ 4 - 10 * Polynomial.X ^ 2 + 1)",
   "attempts": [],
   "created_at": "2026-11-15T07:16:52+0800",

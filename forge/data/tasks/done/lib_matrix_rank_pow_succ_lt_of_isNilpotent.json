@@ -7,7 +7,7 @@
   "source": "",
   "original": "",
   "proposed_by": "curator_3",
-  "hash": "203288507",
+  "hash": "3938379202",
   "type": "∀ (K : Type u_1) [inst : Field K] (ι : Type u_2) [inst_1 : Fintype ι] [inst_2 : DecidableEq ι] (A : Matrix ι ι K), IsNilpotent A → ∀ (k : ℕ), (A ^ k).rank ≠ 0 → (A ^ (k + 1)).rank < (A ^ k).rank",
   "attempts": [],
   "created_at": "2026-11-15T07:48:52+0800",

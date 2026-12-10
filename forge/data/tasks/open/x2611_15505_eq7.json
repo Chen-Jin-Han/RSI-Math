@@ -7,7 +7,7 @@
   "source": "https://arxiv.org/abs/2611.15505",
   "original": "If the roots are centered at their common mean and $S_{m}$ denotes their\nsum of squares, coefficient comparison gives\n\n $S_{m-1}=\\frac{m-2}{m}S_{m},\\qquad\\frac{S_{m}}{m(m-1)}=\\frac{S_{2}}{2}.$ \n\n(7)",
   "proposed_by": "audit-b1-resume",
-  "hash": "2767562001",
+  "hash": "761430837",
   "type": "∀ (m : ℕ), 2 ≤ m → ∀ (f : Polynomial ℝ) (x : Fin m → ℝ) (y : Fin (m - 1) → ℝ) (z : Fin 2 → ℝ) (μ : ℝ), Mathlib2.x2611_15505_ordered_roots f m x → Mathlib2.x2611_15505_ordered_roots (Polynomial.derivative f) (m - 1) y → Mathlib2.x2611_15505_ordered_roots ((⇑Polynomial.derivative)^[m - 2] f) 2 z → ∑ i, x i = ↑m * μ → ∑ i, (y i - μ) ^ 2 = (↑m - 2) / ↑m * ∑ i, (x i - μ) ^ 2 ∧ (∑ i, (x i - μ) ^ 2) / (↑m * (↑m - 1)) = (∑ i, (z i - μ) ^ 2) / 2",
   "attempts": [
     {

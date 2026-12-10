@@ -7,7 +7,7 @@
   "source": "",
   "original": "",
   "proposed_by": "conj_graph",
-  "hash": "3165899333",
+  "hash": "1361733796",
   "type": "∀ (n : ℕ) (𝒜 : Finset (Finset (Fin n))), Finset.univ ∈ 𝒜 → (∀ (i : Fin n), Finset.univ.erase i ∈ 𝒜) → (∀ A ∈ 𝒜, ∀ B ∈ 𝒜, A ∩ B ∈ 𝒜) → 𝒜 = Finset.univ",
   "attempts": [],
   "created_at": "2026-11-15T08:49:24+0800",

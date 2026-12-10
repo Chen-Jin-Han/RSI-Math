@@ -262,10 +262,10 @@ theorem x2210_12249_thm2_3_i_disproof :
     (fun hm1 => h2_ne_m1 (by simpa using congrArg ULift.down hm1))
     ((quadraticChar_one_iff_isSquare
       (fun hz => hm1_ne_0 (by simpa using congrArg ULift.down hz))).mpr
-      ⟨5, ULift.ext _ _ (by simpa using hm1_sq)⟩)
+      ⟨5, ULift.ext (by simpa using hm1_sq)⟩)
     ((quadraticChar_one_iff_isSquare
       (fun hz => hc2_ne_0 (by simpa using congrArg ULift.down hz))).mpr
-      ⟨6, ULift.ext _ _ (by simpa using hc2_sq)⟩)
+      ⟨6, ULift.ext (by simpa using hc2_sq)⟩)
   have h0 := h13.1
   have hcd : ∀ b : ULift (ZMod 13),
       x2210_12249_cDDT (fun x : ULift (ZMod 13) => x ^ 7) 2 1 b =
@@ -277,12 +277,12 @@ theorem x2210_12249_thm2_3_i_disproof :
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
       simpa using congrArg ULift.down hx
     · intro x₁ _ x₂ _ heq
-      exact ULift.ext _ _ heq
+      exact ULift.ext heq
     · intro x hx
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
       refine ⟨ULift.up x, ?_, rfl⟩
       simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      exact ULift.ext _ _ (by simpa using hx)
+      exact ULift.ext (by simpa using hx)
   have h_omega :
       x2210_12249_omega (fun x : ULift (ZMod 13) => x ^ ((13 ^ 1 + 1) / 2)) 2 0 = 2 := by
     have hpow : (13 ^ 1 + 1) / 2 = 7 := by norm_num
@@ -294,7 +294,7 @@ theorem x2210_12249_thm2_3_i_disproof :
       rw [← hcd b]
       exact hb
     · intro b₁ _ b₂ _ heq
-      exact ULift.ext _ _ heq
+      exact ULift.ext heq
     · intro b hb
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hb
       refine ⟨ULift.up b, ?_, rfl⟩
@@ -314,13 +314,13 @@ theorem x2210_12249_thm2_3_i_disproof :
         simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp ⊢
         simpa using congrArg ULift.down hp
       · intro p₁ _ p₂ _ heq
-        exact Prod.ext (ULift.ext _ _ (congrArg Prod.fst heq))
-          (ULift.ext _ _ (congrArg Prod.snd heq))
+        exact Prod.ext (ULift.ext (congrArg Prod.fst heq))
+          (ULift.ext (congrArg Prod.snd heq))
       · intro p hp
         simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp
         refine ⟨(ULift.up p.1, ULift.up p.2), ?_, rfl⟩
         simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        exact ULift.ext _ _ (by simpa using hp)
+        exact ULift.ext (by simpa using hp)
     rw [hpts, hcard_eq]
     norm_num
   rw [h_omega, h_trace] at h0

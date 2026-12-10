@@ -605,7 +605,7 @@ lemma x2611_15505_lem3_1_aux1 (p : Polynomial ℝ) (a b : ℝ)
 
 lemma x2611_15505_lem3_1_aux2 (w : List ℕ) (j : ℕ) :
     (Finset.univ.filter (fun i : Fin w.length => w.get i = j)).card = w.count j := by
-  exact Fin.card_filter_univ_eq_vector_get_eq_count j ⟨w, rfl⟩
+  exact (List.Vector.count_toList j ⟨w, rfl⟩).symm
 
 lemma x2611_15505_lem3_1_aux3 {m : ℕ} (p : Polynomial ℝ)
     (x : Fin m → ℝ) (hx : Function.Injective x) (S : Finset (Fin m))
@@ -1650,7 +1650,7 @@ lemma x2611_16458_lem2_2_aux5 {V : Type*} [Finite V] (P N : SimpleGraph V) :
   rw [hgood] at hie
   have hpoly : (x2611_16458_zeroFree P N).eval 2 =
       ∑ F ∈ E.powerset, (-1 : ℤ) ^ F.card * ((F.inf S).card : ℤ) := by
-    simp only [x2611_16458_zeroFree, Polynomial.eval_finset_sum]
+    simp only [x2611_16458_zeroFree, Polynomial.eval_finsetSum]
     apply Finset.sum_congr rfl
     intro F hF
     rw [hcount F (Finset.mem_powerset.mp hF)]
@@ -1763,7 +1763,7 @@ lemma x2611_16899_thm1_eq2_s1h1_s1h1_aux4 (n a : ℕ) :
   rw [Fintype.sum_prod_type]
   simp [Finsupp.single_apply, Finset.sum_ite, Finset.filter_gt_eq_Iio, mul_comm]
 
-theorem x2611_16899_thm1_eq2_s1h1_s1h1 : ∀ (n : ℕ) (τ : RatFunc ℚ), MvPolynomial.coeff ((Finsupp.equivFunOnFinite.symm : (Fin n → ℕ) → Fin n →₀ ℕ) fun (i : Fin n) => (n + 1) * (↑i : ℕ)) (∏ ij : Fin n × Fin n, if ij.1 < ij.2 then (MvPolynomial.X ij.2 - MvPolynomial.X ij.1) * ∑ k ∈ Finset.range (n + 1), (MvPolynomial.C : RatFunc ℚ → MvPolynomial (Fin n) (RatFunc ℚ)) (τ ^ k) * MvPolynomial.X ij.1 ^ k * MvPolynomial.X ij.2 ^ (n - k) else 1) = 1 := by
+theorem x2611_16899_thm1_eq2_s1h1_s1h1 : ∀ (n : ℕ) (τ : RatFunc ℚ), (∏ ij : Fin n × Fin n, if ij.1 < ij.2 then (MvPolynomial.X ij.2 - MvPolynomial.X ij.1) * ∑ k ∈ Finset.range (n + 1), (MvPolynomial.C : RatFunc ℚ → MvPolynomial (Fin n) (RatFunc ℚ)) (τ ^ k) * MvPolynomial.X ij.1 ^ k * MvPolynomial.X ij.2 ^ (n - k) else 1).coeff ((Finsupp.equivFunOnFinite.symm : (Fin n → ℕ) → Fin n →₀ ℕ) fun (i : Fin n) => (n + 1) * (↑i : ℕ)) = 1 := by
   classical
   intro n τ
   let m : MonomialOrder (Fin n) :=
@@ -2451,10 +2451,10 @@ lemma x2611_15512_lem2_4_s1h1_aux1 {α S : Type*} [CommSemiring S]
 
 lemma x2611_15512_lem2_4_s1h1_aux2 {α S : Type*} [CommSemiring S]
     (P Q : MvPolynomial α S) (a b : ℕ)
-    (hP : ∀ d : α →₀ ℕ, Finsupp.degree d < a → MvPolynomial.coeff d P = 0)
-    (hQ : ∀ d : α →₀ ℕ, Finsupp.degree d < b → MvPolynomial.coeff d Q = 0)
+    (hP : ∀ d : α →₀ ℕ, Finsupp.degree d < a → P.coeff d = 0)
+    (hQ : ∀ d : α →₀ ℕ, Finsupp.degree d < b → Q.coeff d = 0)
     (d : α →₀ ℕ) (hd : Finsupp.degree d < a + b) :
-    MvPolynomial.coeff d (P * Q) = 0 := by
+    (P * Q).coeff d = 0 := by
   classical
   rw [MvPolynomial.coeff_mul]
   apply Finset.sum_eq_zero
@@ -2468,9 +2468,9 @@ lemma x2611_15512_lem2_4_s1h1_aux2 {α S : Type*} [CommSemiring S]
 
 lemma x2611_15512_lem2_4_s1h1_aux3 {α S : Type*} [CommSemiring S]
     (E : Finset α) (d : α →₀ ℕ) :
-    MvPolynomial.coeff d (∏ a ∈ E, (1 + MvPolynomial.X a : MvPolynomial α S)) =
-      MvPolynomial.coeff d (∑ A ∈ E.powersetCard (Finsupp.degree d),
-        ∏ a ∈ A, MvPolynomial.X a : MvPolynomial α S) := by
+    (∏ a ∈ E, (1 + MvPolynomial.X a : MvPolynomial α S)).coeff d =
+      (∑ A ∈ E.powersetCard (Finsupp.degree d),
+        ∏ a ∈ A, MvPolynomial.X a : MvPolynomial α S).coeff d := by
   classical
   rw [Finset.prod_one_add, MvPolynomial.coeff_sum, MvPolynomial.coeff_sum]
   symm
@@ -2485,10 +2485,9 @@ lemma x2611_15512_lem2_4_s1h1_aux3 {α S : Type*} [CommSemiring S]
 
 lemma x2611_15512_lem2_4_s1h1_aux4 {α S : Type*} [CommRing S]
     (E : Finset α) (d : α →₀ ℕ) (hd : Finsupp.degree d < 3) :
-    MvPolynomial.coeff d
-      ((∏ a ∈ E, (1 + MvPolynomial.X a : MvPolynomial α S)) - 1 -
+    ((∏ a ∈ E, (1 + MvPolynomial.X a : MvPolynomial α S)) - 1 -
         (∑ a ∈ E, MvPolynomial.X a) -
-        (∑ A ∈ E.powersetCard 2, ∏ a ∈ A, MvPolynomial.X a)) = 0 := by
+        (∑ A ∈ E.powersetCard 2, ∏ a ∈ A, MvPolynomial.X a)).coeff d = 0 := by
   classical
   have hS : MvPolynomial.IsHomogeneous
       (∑ a ∈ E, MvPolynomial.X a : MvPolynomial α S) 1 :=
@@ -2584,13 +2583,13 @@ lemma x2611_15512_lem2_4_s1h1_aux7 {α : Type*}
     (S A B P H : MvPolynomial α ℝ)
     (hS : MvPolynomial.IsHomogeneous S 1)
     (hH : MvPolynomial.IsHomogeneous H 2)
-    (hA : ∀ d : α →₀ ℕ, Finsupp.degree d < 2 → MvPolynomial.coeff d (A - S) = 0)
-    (hB : ∀ d : α →₀ ℕ, Finsupp.degree d < 2 → MvPolynomial.coeff d (B - S) = 0)
-    (hP : ∀ d : α →₀ ℕ, Finsupp.degree d < 2 → MvPolynomial.coeff d (P - S) = 0)
+    (hA : ∀ d : α →₀ ℕ, Finsupp.degree d < 2 → (A - S).coeff d = 0)
+    (hB : ∀ d : α →₀ ℕ, Finsupp.degree d < 2 → (B - S).coeff d = 0)
+    (hP : ∀ d : α →₀ ℕ, Finsupp.degree d < 2 → (P - S).coeff d = 0)
     (hW : ∀ d : α →₀ ℕ, Finsupp.degree d < 3 →
-      MvPolynomial.coeff d ((A - S) + (B - S) + H - (P - S)) = 0)
+      ((A - S) + (B - S) + H - (P - S)).coeff d = 0)
     (d : α →₀ ℕ) (hd : Finsupp.degree d < 4) :
-    MvPolynomial.coeff d (A * B + P * (H - S)) = 0 := by
+    (A * B + P * (H - S)).coeff d = 0 := by
   have h₁ := x2611_15512_lem2_4_s1h1_aux2 (A - S) (B - S) 2 2 hA hB d hd
   have h₂ := x2611_15512_lem2_4_s1h1_aux2 S ((A - S) + (B - S) + H - (P - S)) 1 3
     (fun e he => hS.coeff_eq_zero (d := e) (by omega)) hW d hd
@@ -2604,10 +2603,9 @@ lemma x2611_15512_lem2_4_s1h1_aux7 {α : Type*}
 lemma x2611_15512_lem2_4_s1h1_aux8 {α β : Type*} [Fintype β]
     (E : Finset α) (p : α → β)
     (d : α →₀ ℕ) (hd : Finsupp.degree d < 3) :
-    MvPolynomial.coeff d
-      (x2611_15512_graph_star E p - (∑ a ∈ E, MvPolynomial.X a) -
+    (x2611_15512_graph_star E p - (∑ a ∈ E, MvPolynomial.X a) -
         (∑ v : β, ∑ A ∈ (E.filter (fun a => p a = v)).powersetCard 2,
-          ∏ a ∈ A, MvPolynomial.X a)) = 0 := by
+          ∏ a ∈ A, MvPolynomial.X a)).coeff d = 0 := by
   classical
   have hlin := Finset.sum_fiberwise E p (fun a => (MvPolynomial.X a : MvPolynomial α ℝ))
   have heq :
@@ -2631,7 +2629,7 @@ theorem x2611_15512_lem2_4_s1h1 {α L R : Type*} [Fintype L] [Fintype R]
     (E : Finset α) (l : α → L) (r : α → R)
     (hsimple : Set.InjOn (fun a => (l a, r a)) (↑E : Set α))
     (d : α →₀ ℕ) (hd : Finsupp.degree d < 4) :
-    MvPolynomial.coeff d (x2611_15512_graph_d E l r) = 0 := by
+    (x2611_15512_graph_d E l r).coeff d = 0 := by
   classical
   let S : MvPolynomial α ℝ := ∑ a ∈ E, MvPolynomial.X a
   let P : MvPolynomial α ℝ := (∏ a ∈ E, (1 + MvPolynomial.X a)) - 1
@@ -2664,24 +2662,23 @@ theorem x2611_15512_lem2_4_s1h1 {α L R : Type*} [Fintype L] [Fintype R]
   have hS : MvPolynomial.IsHomogeneous S 1 :=
     MvPolynomial.IsHomogeneous.sum _ _ 1 (fun a _ => MvPolynomial.isHomogeneous_X ℝ a)
   have hleft : ∀ e : α →₀ ℕ, Finsupp.degree e < 3 →
-      MvPolynomial.coeff e (x2611_15512_graph_star E l - S - U) = 0 :=
+      (x2611_15512_graph_star E l - S - U).coeff e = 0 :=
     x2611_15512_lem2_4_s1h1_aux8 E l
   have hright : ∀ e : α →₀ ℕ, Finsupp.degree e < 3 →
-      MvPolynomial.coeff e (x2611_15512_graph_star E r - S - V) = 0 :=
+      (x2611_15512_graph_star E r - S - V).coeff e = 0 :=
     x2611_15512_lem2_4_s1h1_aux8 E r
   have hwhole : ∀ e : α →₀ ℕ, Finsupp.degree e < 3 →
-      MvPolynomial.coeff e (P - S - T) = 0 := x2611_15512_lem2_4_s1h1_aux4 E
+      (P - S - T).coeff e = 0 := x2611_15512_lem2_4_s1h1_aux4 E
   have hremove (A B Q : MvPolynomial α ℝ)
-      (hrem : ∀ e : α →₀ ℕ, Finsupp.degree e < 3 → MvPolynomial.coeff e (A - B - Q) = 0)
+      (hrem : ∀ e : α →₀ ℕ, Finsupp.degree e < 3 → (A - B - Q).coeff e = 0)
       (hQ : MvPolynomial.IsHomogeneous Q 2) :
-      ∀ e : α →₀ ℕ, Finsupp.degree e < 2 → MvPolynomial.coeff e (A - B) = 0 := by
+      ∀ e : α →₀ ℕ, Finsupp.degree e < 2 → (A - B).coeff e = 0 := by
     intro e he
     have h := hrem e (by omega)
     rw [MvPolynomial.coeff_sub, hQ.coeff_eq_zero (by omega), sub_zero] at h
     exact h
   unfold x2611_15512_graph_d
-  change MvPolynomial.coeff d
-    (x2611_15512_graph_star E l * x2611_15512_graph_star E r + P * (H - S)) = 0
+  change (x2611_15512_graph_star E l * x2611_15512_graph_star E r + P * (H - S)).coeff d = 0
   apply x2611_15512_lem2_4_s1h1_aux7 S _ _ P H hS hH
     (hremove _ _ _ hleft hU) (hremove _ _ _ hright hV) (hremove _ _ _ hwhole hT) _ d hd
   intro e he
@@ -2922,7 +2919,7 @@ theorem x2611_16458_ex4_4 (P N : SimpleGraph (Fin 5)) (Z h : Polynomial ℤ)
         · letI : DecidableRel ((x2611_16458_edges 5 []) ⊔
               (x2611_16458_edges 5 [])).Adj := by
             unfold x2611_16458_edges
-            infer_instance
+            exact SimpleGraph.Sup.adjDecidable _ _ _
           rw [Nat.card_eq_fintype_card]
           decide
       · dsimp only
@@ -2948,7 +2945,7 @@ theorem x2611_16458_ex4_4 (P N : SimpleGraph (Fin 5)) (Z h : Polynomial ℤ)
         · letI : DecidableRel ((x2611_16458_edges 5 [(1,2)]) ⊔
               (x2611_16458_edges 5 [])).Adj := by
             unfold x2611_16458_edges
-            infer_instance
+            exact SimpleGraph.Sup.adjDecidable _ _ _
           rw [Nat.card_eq_fintype_card]
           decide
       · dsimp only
@@ -2974,7 +2971,7 @@ theorem x2611_16458_ex4_4 (P N : SimpleGraph (Fin 5)) (Z h : Polynomial ℤ)
         · letI : DecidableRel ((x2611_16458_edges 5 [(2,3)]) ⊔
               (x2611_16458_edges 5 [])).Adj := by
             unfold x2611_16458_edges
-            infer_instance
+            exact SimpleGraph.Sup.adjDecidable _ _ _
           rw [Nat.card_eq_fintype_card]
           decide
       · dsimp only
@@ -3000,7 +2997,7 @@ theorem x2611_16458_ex4_4 (P N : SimpleGraph (Fin 5)) (Z h : Polynomial ℤ)
         · letI : DecidableRel ((x2611_16458_edges 5 []) ⊔
               (x2611_16458_edges 5 [(1,3)])).Adj := by
             unfold x2611_16458_edges
-            infer_instance
+            exact SimpleGraph.Sup.adjDecidable _ _ _
           rw [Nat.card_eq_fintype_card]
           decide
       · dsimp only
@@ -3026,7 +3023,7 @@ theorem x2611_16458_ex4_4 (P N : SimpleGraph (Fin 5)) (Z h : Polynomial ℤ)
         · letI : DecidableRel ((x2611_16458_edges 5 [(1,2),(2,3)]) ⊔
               (x2611_16458_edges 5 [])).Adj := by
             unfold x2611_16458_edges
-            infer_instance
+            exact SimpleGraph.Sup.adjDecidable _ _ _
           rw [Nat.card_eq_fintype_card]
           decide
       · dsimp only
@@ -3052,7 +3049,7 @@ theorem x2611_16458_ex4_4 (P N : SimpleGraph (Fin 5)) (Z h : Polynomial ℤ)
         · letI : DecidableRel ((x2611_16458_edges 5 [(1,2)]) ⊔
               (x2611_16458_edges 5 [(1,3)])).Adj := by
             unfold x2611_16458_edges
-            infer_instance
+            exact SimpleGraph.Sup.adjDecidable _ _ _
           rw [Nat.card_eq_fintype_card]
           decide
       · dsimp only
@@ -3078,7 +3075,7 @@ theorem x2611_16458_ex4_4 (P N : SimpleGraph (Fin 5)) (Z h : Polynomial ℤ)
         · letI : DecidableRel ((x2611_16458_edges 5 [(2,3)]) ⊔
               (x2611_16458_edges 5 [(1,3)])).Adj := by
             unfold x2611_16458_edges
-            infer_instance
+            exact SimpleGraph.Sup.adjDecidable _ _ _
           rw [Nat.card_eq_fintype_card]
           decide
       · dsimp only
@@ -3101,7 +3098,7 @@ theorem x2611_16458_ex4_4 (P N : SimpleGraph (Fin 5)) (Z h : Polynomial ℤ)
         · letI : DecidableRel ((x2611_16458_edges 5 [(1,2),(2,3)]) ⊔
               (x2611_16458_edges 5 [(1,3)])).Adj := by
             unfold x2611_16458_edges
-            infer_instance
+            exact SimpleGraph.Sup.adjDecidable _ _ _
           rw [Nat.card_eq_fintype_card]
           decide
     calc
@@ -3616,12 +3613,12 @@ open MvPolynomial
 lemma x2611_16899_thm1_eq2_s1h1_s1h2_aux1
     {σ R : Type*} [CommSemiring R] (w : σ → ℕ)
     (p q : MvPolynomial σ R) (D : ℕ) (hp : p.IsWeightedHomogeneous w D)
-    (m : σ →₀ ℕ) (hm : Finsupp.weight w m < D) : coeff m (p * q) = 0 := by
+    (m : σ →₀ ℕ) (hm : Finsupp.weight w m < D) : (p * q).coeff m = 0 := by
   classical
   rw [coeff_mul]
   apply Finset.sum_eq_zero
   intro ab hab
-  by_cases h : coeff ab.1 p = 0
+  by_cases h : p.coeff ab.1 = 0
   · simp [h]
   · have he := hp h
     have hs := Finset.HasAntidiagonal.mem_antidiagonal.mp hab
@@ -3672,7 +3669,7 @@ lemma x2611_16899_thm1_eq2_s1h1_s1h2_aux3
 lemma x2611_16899_thm1_eq2_s1h1_s1h2_aux4
     {σ R : Type*} [DecidableEq σ] [CommRing R] [IsAddTorsionFree R]
     (i j : σ) (m : σ →₀ ℕ) (hm : m i = m j)
-    (p : MvPolynomial σ R) (hp : rename (Equiv.swap i j) p = -p) : coeff m p = 0 := by
+    (p : MvPolynomial σ R) (hp : rename (Equiv.swap i j) p = -p) : p.coeff m = 0 := by
   have he : m.mapDomain (Equiv.swap i j) = m := by
     ext k
     rw [Finsupp.mapDomain_equiv_apply]
@@ -3683,10 +3680,14 @@ lemma x2611_16899_thm1_eq2_s1h1_s1h2_aux4
     simp [Equiv.swap_apply_of_ne_of_ne hki hkj]
   have hc := coeff_rename_mapDomain (Equiv.swap i j) (Equiv.swap i j).injective p m
   rw [he, hp, coeff_neg] at hc
-  have : (2 : ℕ) • coeff m p = (2 : ℕ) • (0 : R) := by
-    simp only [two_nsmul, add_zero]
-    linear_combination -hc
-  exact nsmul_right_injective (by decide : (2 : ℕ) ≠ 0) this
+  have : (2 : ℕ) • p.coeff m = 0 := by
+    simp only [two_nsmul]
+    first
+      | (nth_rw 1 [hc]; exact neg_add_cancel _)
+      | (nth_rw 1 [← hc]; exact neg_add_cancel _)
+      | (nth_rw 2 [hc]; exact add_neg_cancel _)
+      | (nth_rw 2 [← hc]; exact add_neg_cancel _)
+  exact (nsmul_eq_zero_iff_right (by decide : (2 : ℕ) ≠ 0)).mp this
 
 lemma x2611_16899_thm1_eq2_s1h1_s1h2_aux5
     (n : ℕ) (i j : Fin n) (hij : j.val = i.val + 1) (a b : Fin n) :
@@ -3750,11 +3751,10 @@ lemma x2611_16899_thm1_eq2_s1h1_s1h2_aux7
 lemma x2611_16899_thm1_eq2_s1h1_s1h2_aux8
     (n : ℕ) (t : RatFunc ℚ) (i j : Fin n) (hij : j.val = i.val + 1)
     (h : MvPolynomial (Fin n) (RatFunc ℚ)) :
-    coeff (Finsupp.equivFunOnFinite.symm (fun b : Fin n => 1 + (n+1) * b.val))
-      (X i ^ (n+1) *
+    (X i ^ (n+1) *
         (∏ ab : Fin n × Fin n, if ab.1 < ab.2 ∧ ab ≠ (i,j) then
           (X ab.2 - X ab.1) * ∑ k ∈ Finset.range (n+1),
-            C (t^k) * X ab.1^k * X ab.2^(n-k) else 1) * h) = 0 := by
+            C (t^k) * X ab.1^k * X ab.2^(n-k) else 1) * h).coeff (Finsupp.equivFunOnFinite.symm (fun b : Fin n => 1 + (n+1) * b.val)) = 0 := by
   classical
   let w : Fin n → ℕ := fun b => if b ≤ i then 1 else 0
   let F : Fin n × Fin n → MvPolynomial (Fin n) (RatFunc ℚ) := fun ab =>
@@ -3785,7 +3785,7 @@ lemma x2611_16899_thm1_eq2_s1h1_s1h2_aux8
     · exact one_dvd _
     · exact one_dvd _
   obtain ⟨r, hr⟩ := hdvd
-  change coeff _ (X i ^ (n+1) * R * h) = 0
+  change (X i ^ (n+1) * R * h).coeff _ = 0
   rw [hr]
   have hx : IsWeightedHomogeneous w (X i ^ (n+1) : MvPolynomial (Fin n) (RatFunc ℚ)) (n+1) := by
     simpa [w] using (isWeightedHomogeneous_X (R := RatFunc ℚ) w i).pow (n+1)
@@ -3804,8 +3804,7 @@ lemma x2611_16899_thm1_eq2_s1h1_s1h2_aux9
     (n : ℕ) (i j : Fin n) (hij : j.val = i.val + 1)
     (R f : MvPolynomial (Fin n) (RatFunc ℚ))
     (hR : rename (Equiv.swap i j) R = R) :
-    coeff (Finsupp.equivFunOnFinite.symm (fun b : Fin n => 1 + (n+1) * b.val))
-      (X j ^ (n+1) * R * (f - rename (Equiv.swap i j) f)) = 0 := by
+    (X j ^ (n+1) * R * (f - rename (Equiv.swap i j) f)).coeff (Finsupp.equivFunOnFinite.symm (fun b : Fin n => 1 + (n+1) * b.val)) = 0 := by
   classical
   let m := Finsupp.equivFunOnFinite.symm (fun b : Fin n => 1 + (n+1) * b.val)
   have hne : i ≠ j := by intro he; subst j; omega
@@ -3856,7 +3855,7 @@ lemma x2611_16899_thm1_eq2_s1h1_s1h2_aux11
   simpa [mul_pow] using hg
 
 
-theorem x2611_16899_thm1_eq2_s1h1_s1h2 : ∀ (n : ℕ) (τ : RatFunc ℚ) (i j : Fin n) (f g : MvPolynomial (Fin n) (RatFunc ℚ)), (↑j : ℕ) = (↑i : ℕ) + 1 → f.totalDegree ≤ n → (MvPolynomial.X i - MvPolynomial.X j) * g = (MvPolynomial.C : RatFunc ℚ → MvPolynomial (Fin n) (RatFunc ℚ)) (1 - τ) * MvPolynomial.X j * (f - (MvPolynomial.rename (⇑(Equiv.swap i j) : Fin n → Fin n) : MvPolynomial (Fin n) (RatFunc ℚ) → MvPolynomial (Fin n) (RatFunc ℚ)) f) + (MvPolynomial.C : RatFunc ℚ → MvPolynomial (Fin n) (RatFunc ℚ)) τ * (MvPolynomial.X i - MvPolynomial.X j) * (MvPolynomial.rename (⇑(Equiv.swap i j) : Fin n → Fin n) : MvPolynomial (Fin n) (RatFunc ℚ) → MvPolynomial (Fin n) (RatFunc ℚ)) f → MvPolynomial.coeff ((Finsupp.equivFunOnFinite.symm : (Fin n → ℕ) → Fin n →₀ ℕ) fun (i : Fin n) => 1 + (n + 1) * (↑i : ℕ)) (g * ∏ ij : Fin n × Fin n, if ij.1 < ij.2 then (MvPolynomial.X ij.2 - MvPolynomial.X ij.1) * ∑ k ∈ Finset.range (n + 1), (MvPolynomial.C : RatFunc ℚ → MvPolynomial (Fin n) (RatFunc ℚ)) (τ ^ k) * MvPolynomial.X ij.1 ^ k * MvPolynomial.X ij.2 ^ (n - k) else 1) = τ * MvPolynomial.coeff ((Finsupp.equivFunOnFinite.symm : (Fin n → ℕ) → Fin n →₀ ℕ) fun (i : Fin n) => 1 + (n + 1) * (↑i : ℕ)) (f * ∏ ij : Fin n × Fin n, if ij.1 < ij.2 then (MvPolynomial.X ij.2 - MvPolynomial.X ij.1) * ∑ k ∈ Finset.range (n + 1), (MvPolynomial.C : RatFunc ℚ → MvPolynomial (Fin n) (RatFunc ℚ)) (τ ^ k) * MvPolynomial.X ij.1 ^ k * MvPolynomial.X ij.2 ^ (n - k) else 1) := by
+theorem x2611_16899_thm1_eq2_s1h1_s1h2 : ∀ (n : ℕ) (τ : RatFunc ℚ) (i j : Fin n) (f g : MvPolynomial (Fin n) (RatFunc ℚ)), (↑j : ℕ) = (↑i : ℕ) + 1 → f.totalDegree ≤ n → (MvPolynomial.X i - MvPolynomial.X j) * g = (MvPolynomial.C : RatFunc ℚ → MvPolynomial (Fin n) (RatFunc ℚ)) (1 - τ) * MvPolynomial.X j * (f - (MvPolynomial.rename (⇑(Equiv.swap i j) : Fin n → Fin n) : MvPolynomial (Fin n) (RatFunc ℚ) → MvPolynomial (Fin n) (RatFunc ℚ)) f) + (MvPolynomial.C : RatFunc ℚ → MvPolynomial (Fin n) (RatFunc ℚ)) τ * (MvPolynomial.X i - MvPolynomial.X j) * (MvPolynomial.rename (⇑(Equiv.swap i j) : Fin n → Fin n) : MvPolynomial (Fin n) (RatFunc ℚ) → MvPolynomial (Fin n) (RatFunc ℚ)) f → (g * ∏ ij : Fin n × Fin n, if ij.1 < ij.2 then (MvPolynomial.X ij.2 - MvPolynomial.X ij.1) * ∑ k ∈ Finset.range (n + 1), (MvPolynomial.C : RatFunc ℚ → MvPolynomial (Fin n) (RatFunc ℚ)) (τ ^ k) * MvPolynomial.X ij.1 ^ k * MvPolynomial.X ij.2 ^ (n - k) else 1).coeff ((Finsupp.equivFunOnFinite.symm : (Fin n → ℕ) → Fin n →₀ ℕ) fun (i : Fin n) => 1 + (n + 1) * (↑i : ℕ)) = τ * (f * ∏ ij : Fin n × Fin n, if ij.1 < ij.2 then (MvPolynomial.X ij.2 - MvPolynomial.X ij.1) * ∑ k ∈ Finset.range (n + 1), (MvPolynomial.C : RatFunc ℚ → MvPolynomial (Fin n) (RatFunc ℚ)) (τ ^ k) * MvPolynomial.X ij.1 ^ k * MvPolynomial.X ij.2 ^ (n - k) else 1).coeff ((Finsupp.equivFunOnFinite.symm : (Fin n → ℕ) → Fin n →₀ ℕ) fun (i : Fin n) => 1 + (n + 1) * (↑i : ℕ)) := by
 
   classical
   intro n τ i j f g hij hdegree hrel
@@ -3895,13 +3894,13 @@ theorem x2611_16899_thm1_eq2_s1h1_s1h2 : ∀ (n : ℕ) (τ : RatFunc ℚ) (i j :
       _ = _ := by rw [hgeom]; ring
   have hR : rename (Equiv.swap i j) R = R :=
     x2611_16899_thm1_eq2_s1h1_s1h2_aux6 n n τ i j hij
-  have hzero1 : coeff m (X i^(n+1)*R*(f-sf)) = 0 :=
+  have hzero1 : (X i^(n+1)*R*(f-sf)).coeff m = 0 :=
     x2611_16899_thm1_eq2_s1h1_s1h2_aux8 n τ i j hij (f-sf)
-  have hzero2 : coeff m (X j^(n+1)*R*(f-sf)) = 0 :=
+  have hzero2 : (X j^(n+1)*R*(f-sf)).coeff m = 0 :=
     x2611_16899_thm1_eq2_s1h1_s1h2_aux9 n i j hij R f hR
-  have hz : coeff m (u*P) = 0 := by
+  have hz : (u*P).coeff m = 0 := by
     rw [hid, coeff_sub, coeff_C_mul, hzero1, hzero2, mul_zero, sub_zero]
-  change coeff m (g*P) = τ * coeff m (f*P)
+  change (g*P).coeff m = τ * (f*P).coeff m
   dsimp [u] at hz
   rw [sub_mul, mul_assoc, coeff_sub, coeff_C_mul] at hz
   exact sub_eq_zero.mp hz

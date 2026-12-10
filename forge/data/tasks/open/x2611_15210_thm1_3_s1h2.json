@@ -7,7 +7,7 @@
   "source": "x2611_15210_thm1_3",
   "original": "",
   "proposed_by": "queue-r7-w1",
-  "hash": "767513848",
+  "hash": "1486270458",
   "type": "∃ f, (∀ (r s : ℕ), 2 ^ r * ↑(Mathlib2.x2611_15210_A 6 (Fin s → ZMod 3)) ≤ f r s) ∧ (∀ (r s : ℕ), 12 * f (r + 1) s + 8 * f r (s + 1) ≤ f (r + 5) s) ∧ ∀ (r : ℕ), f r 0 ≤ ↑(Mathlib2.x2611_15210_A 6 (Fin r → ZMod 6))",
   "attempts": [
     {

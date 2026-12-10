@@ -367,7 +367,7 @@ theorem p5_lemma1_aux1 (n : ℕ) : 2 * n ≤ n.totient + p5_dedekind_psi n := by
         omega
     have hle : a.totient ≤ a := Nat.totient_le a
     by_cases hd : p ∣ a
-    · rw [Mathlib2.p5_psi_prime_mul_of_dvd p a hp hd (by omega), Nat.totient_mul_of_prime_of_dvd hp hd]
+    · rw [Mathlib2.p5_psi_prime_mul_of_dvd p a hp hd (by omega), Nat.totient_mul_of_dvd hd]
       nlinarith
     · rw [Mathlib2.p5_psi_ge_succ_aux1 p a hp hd, Nat.totient_mul_of_prime_of_not_dvd hp hd]
       obtain ⟨q, rfl⟩ : ∃ q, p = q + 1 := ⟨p - 1, by omega⟩

@@ -544,9 +544,9 @@ lemma lw_36281_aux3 (x y z : ℝ) (hx : 0 < x) (hy : 0 < y) (hz : 0 < z) :
   have hd₃ : 0 < z ^ 4 + x ^ 2 * y ^ 2 := by positivity
   apply sub_nonneg.mp
   convert div_nonneg h (le_of_lt (mul_pos (mul_pos (mul_pos (mul_pos (mul_pos hx hy) hz) hd₁) hd₂) hd₃)) using 1
-  · rfl
-  · field_simp
-    ring
+  rw [eq_div_iff (by positivity)]
+  field_simp
+  ring
 
 lemma lw_36281_aux4 (p q r u v w : ℝ) (hp : 0 ≤ p) (hq : 0 ≤ q) (hr : 0 ≤ r)
     (hu : 0 ≤ u) (hv : 0 ≤ v) (hw : 0 ≤ w) :
@@ -1267,8 +1267,8 @@ theorem lw_43821 (a b c d e : ℝ) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (le_of_lt (mul_pos (mul_pos (mul_pos (mul_pos hbc hcd) hde) hea) hab))
   change 0 ≤ _
   convert h using 1
-  · rfl
-  · field_simp [ne_of_gt hbc, ne_of_gt hcd, ne_of_gt hde, ne_of_gt hea, ne_of_gt hab]
+  rw [eq_div_iff (by positivity)]
+  field_simp
 
 end
 

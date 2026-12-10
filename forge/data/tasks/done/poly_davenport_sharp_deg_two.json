@@ -7,7 +7,7 @@
   "source": "",
   "original": "",
   "proposed_by": "conj_poly",
-  "hash": "2457496685",
+  "hash": "2084156880",
   "type": "IsLeast {d | ∃ f g, f.natDegree = 2 ∧ g.natDegree = 3 ∧ f ^ 3 ≠ g ^ 2 ∧ (f ^ 3 - g ^ 2).natDegree = d} 2",
   "attempts": [],
   "created_at": "2026-11-15T07:15:23+0800",

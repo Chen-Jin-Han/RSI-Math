@@ -1066,7 +1066,7 @@ lemma x2611_10200_lem3_1_aux1
       ((L + 1 : ℕ) ≤ n → c < 0 → -c < f (n : ℤ)) := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       have hp : ∀ m : ℤ, m < (n : ℤ) → 0 ≤ f m := by
         intro m hm
         by_cases hm0 : m < 0
@@ -1161,7 +1161,7 @@ lemma x2611_10200_lem3_1_aux2 (a : ℤ → ℤ) (g : ℕ) (hg : 1 ≤ g)
   have H : ∀ n : ℕ, 0 < a (n : ℤ) ∧ ∀ j : ℕ, j ≤ n → a (j : ℤ) ≤ a (n : ℤ) := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       have hr := hrec (n : ℤ) (by omega)
       by_cases hn : n = 0
       · subst n
@@ -1341,7 +1341,7 @@ theorem x2611_16899_singleton_coefficient
   rw [Finset.sum_eq_single (fun _ => (1 : Fin 2))] at hc
   · simp only [Fin.sum_univ_one, Fin.val_one, if_pos rfl] at hc
     rw [hK1, hA1] at hc
-    have hcoeff := congrArg (MvPolynomial.coeff (Finsupp.single (0 : Fin 1) 1)) hc
+    have hcoeff := congrArg ((fun p => AddMonoidAlgebra.coeff p (Finsupp.single (0 : Fin 1) 1))) hc
     simpa using hcoeff.symm
   · intro γ hγ hne
     have hγne : (γ 0).val ≠ 1 := by

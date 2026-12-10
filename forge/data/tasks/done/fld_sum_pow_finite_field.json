@@ -7,7 +7,7 @@
   "source": "",
   "original": "",
   "proposed_by": "conj_field",
-  "hash": "4217120443",
+  "hash": "720790207",
   "type": "∀ (K : Type) [inst : Field K] [inst_1 : Fintype K] (k : ℕ), 0 < k → ∑ x, x ^ k = if Fintype.card K - 1 ∣ k then -1 else 0",
   "attempts": [],
   "created_at": "2026-11-15T08:17:01+0800",

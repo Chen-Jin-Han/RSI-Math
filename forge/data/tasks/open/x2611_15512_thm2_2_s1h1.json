@@ -1,14 +1,14 @@
 {
   "name": "x2611_15512_thm2_2_s1h1",
-  "statement": ": ∀ {α : Type*} [inst : Fintype α] (M : Matroid α), M.eRank ≤ 3 → ∀ (e f : α) (m : α →₀ ℕ), 0 ≤ MvPolynomial.coeff m (x2611_15512_rayleigh_difference (x2611_15512_set_polynomial M.Indep) e f - x2611_15512_rayleigh_difference (x2611_15512_set_polynomial M.IsBase) e f)",
-  "closed": "∀ {α : Type*} [inst : Fintype α] (M : Matroid α), M.eRank ≤ 3 → ∀ (e f : α) (m : α →₀ ℕ), 0 ≤ MvPolynomial.coeff m (x2611_15512_rayleigh_difference (x2611_15512_set_polynomial M.Indep) e f - x2611_15512_rayleigh_difference (x2611_15512_set_polynomial M.IsBase) e f)",
+  "statement": ": ∀ {α : Type*} [inst : Fintype α] (M : Matroid α), M.eRank ≤ 3 → ∀ (e f : α) (m : α →₀ ℕ), 0 ≤ (x2611_15512_rayleigh_difference (x2611_15512_set_polynomial M.Indep) e f - x2611_15512_rayleigh_difference (x2611_15512_set_polynomial M.IsBase) e f).coeff m",
+  "closed": "∀ {α : Type*} [inst : Fintype α] (M : Matroid α), M.eRank ≤ 3 → ∀ (e f : α) (m : α →₀ ℕ), 0 ≤ (x2611_15512_rayleigh_difference (x2611_15512_set_polynomial M.Indep) e f - x2611_15512_rayleigh_difference (x2611_15512_set_polynomial M.IsBase) e f).coeff m",
   "informal": "x2611_15512_thm2_2 的证明骨架中第 1 个空洞",
   "origin": "decomposition",
   "source": "x2611_15512_thm2_2",
   "original": "",
   "proposed_by": "queue-r6-w2",
-  "hash": "1100976672",
-  "type": "∀ {α : Type u_1} [inst : Fintype α] (M : Matroid α), M.eRank ≤ 3 → ∀ (e f : α) (m : α →₀ ℕ), 0 ≤ MvPolynomial.coeff m (Mathlib2.x2611_15512_rayleigh_difference (Mathlib2.x2611_15512_set_polynomial M.Indep) e f - Mathlib2.x2611_15512_rayleigh_difference (Mathlib2.x2611_15512_set_polynomial M.IsBase) e f)",
+  "hash": "3713238433",
+  "type": "∀ {α : Type u_1} [inst : Fintype α] (M : Matroid α), M.eRank ≤ 3 → ∀ (e f : α) (m : α →₀ ℕ), 0 ≤ (Mathlib2.x2611_15512_rayleigh_difference (Mathlib2.x2611_15512_set_polynomial M.Indep) e f - Mathlib2.x2611_15512_rayleigh_difference (Mathlib2.x2611_15512_set_polynomial M.IsBase) e f).coeff m",
   "attempts": [
     {
       "agent": "queue-r7-w6",

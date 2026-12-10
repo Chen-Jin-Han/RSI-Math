@@ -7,7 +7,7 @@
   "source": "",
   "original": "",
   "proposed_by": "conj_field",
-  "hash": "3876170592",
+  "hash": "1578510435",
   "type": "∀ (p : ℕ) [inst : Fact (Nat.Prime p)], Irreducible (Polynomial.X ^ 2 + 1) ↔ p % 4 = 3",
   "attempts": [],
   "created_at": "2026-11-15T08:23:51+0800",

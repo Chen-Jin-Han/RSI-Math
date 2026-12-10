@@ -7,7 +7,7 @@
   "source": "curation of Mathlib2.bld2_involution_iff_rank_add_rank (inline)",
   "original": "",
   "proposed_by": "curator_1",
-  "hash": "5760426",
+  "hash": "2526749289",
   "type": "∀ (K : Type u_1) [inst : Field K] (m : Type u_2) (n : Type u_3) [Fintype m] [inst_2 : Fintype n] (A : Matrix m n K), A.rank = 0 ↔ A = 0",
   "attempts": [],
   "created_at": "2026-11-15T03:03:52+0800",

@@ -7,7 +7,7 @@
   "source": "x2611_16458_thm1_1",
   "original": "",
   "proposed_by": "queue-r7-w1",
-  "hash": "2371201418",
+  "hash": "2398237788",
   "type": "∀ {V : Type u_1} [inst : Finite V] (G : SimpleGraph V) (i : ℕ), 0 ≤ (Mathlib2.x2611_16458_numerator (Nat.card V) (Mathlib2.x2611_16458_zeroFree G ⊥)).coeff i",
   "attempts": [],
   "created_at": "2026-11-16T12:49:33+0800",

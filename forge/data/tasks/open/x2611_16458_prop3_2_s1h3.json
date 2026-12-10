@@ -7,7 +7,7 @@
   "source": "x2611_16458_prop3_2",
   "original": "",
   "proposed_by": "queue-r7-w3",
-  "hash": "3245507571",
+  "hash": "1153829353",
   "type": "∀ {V : Type u_1} [inst : Finite V] (n : ℕ) (H : SimpleGraph V), 2 ≤ n → Nat.card V = n + 1 → H.Connected → (∃ a, ¬(SimpleGraph.induce {b | b ≠ a} H).Connected) → ∃ G, G.Connected ∧ Mathlib2.x2611_16458_zeroFree H ⊥ = (Polynomial.X - 1) * Mathlib2.x2611_16458_zeroFree G ⊥",
   "attempts": [],
   "created_at": "2026-11-16T12:56:59+0800",

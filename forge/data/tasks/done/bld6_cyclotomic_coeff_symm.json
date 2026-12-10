@@ -7,7 +7,7 @@
   "source": "builds on Mathlib2.poly_cyclotomic_reverse_eq_self",
   "original": "",
   "proposed_by": "conj_build6",
-  "hash": "158311949",
+  "hash": "3637217645",
   "type": "∀ (n k : ℕ), 2 ≤ n → k ≤ n.totient → (Polynomial.cyclotomic n ℤ).coeff k = (Polynomial.cyclotomic n ℤ).coeff (n.totient - k)",
   "attempts": [],
   "created_at": "2026-11-15T08:20:50+0800",

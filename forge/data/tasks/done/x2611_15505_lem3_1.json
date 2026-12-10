@@ -7,7 +7,7 @@
   "source": "https://arxiv.org/abs/2611.15505",
   "original": "If the assigned derivative has opposite nonzero signs at the two\nendpoints of every interval, then the witness realizes the asserted word.",
   "proposed_by": "audit-b1-resume",
-  "hash": "419780792",
+  "hash": "3138471238",
   "type": "∀ (n : ℕ) (p : Polynomial ℤ), p ≠ 0 → p.natDegree = n → ∀ (w : List ℕ), Mathlib2.x2611_15505_word_multiplicities n w → ∀ (q : ℕ), 0 < q → ∀ (b : Fin (w.length + 1) → ℤ), StrictMono b → (∀ (i : Fin w.length), Polynomial.eval (↑(b i.castSucc) / ↑q) ((⇑Polynomial.derivative)^[w.get i] (Polynomial.map (Int.castRingHom ℝ) p)) * Polynomial.eval (↑(b i.succ) / ↑q) ((⇑Polynomial.derivative)^[w.get i] (Polynomial.map (Int.castRingHom ℝ) p)) < 0) → Mathlib2.x2611_15505_realizes n (Polynomial.map (Int.castRingHom ℝ) p) w",
   "attempts": [],
   "created_at": "2026-11-16T11:07:59+0800",

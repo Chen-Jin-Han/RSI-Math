@@ -386,13 +386,10 @@ theorem comb_card_edgeFinset_le_of_coloring_bool (V : Type) [Fintype V] [Decidab
     simpa using this
   have hf : G.CliqueFree (2 + 1) := hc.cliqueFree (by norm_num)
   have h := hf.card_edgeFinset_le
-  dsimp only at h
-  have h0 : (Fintype.card V % 2).choose 2 = 0 := Nat.choose_eq_zero_of_lt (Nat.mod_lt _ (by norm_num))
-  rw [h0] at h
-  have h2 : 4 * (((Fintype.card V) ^ 2 - (Fintype.card V % 2) ^ 2) * (2 - 1) / (2 * 2)) ≤ ((Fintype.card V) ^ 2 - (Fintype.card V % 2) ^ 2) * (2 - 1) := Nat.mul_div_le _ 4
-  have h3 : ((Fintype.card V) ^ 2 - (Fintype.card V % 2) ^ 2) * (2 - 1) ≤ Fintype.card V ^ 2 := by
-    simp
+  rw [SimpleGraph.turanNumber_two] at h
+  have h2 : 4 * (Fintype.card V ^ 2 / 4) ≤ Fintype.card V ^ 2 := Nat.mul_div_le _ 4
   omega
+
 end
 
 -- forge:entry lin_nilpotent_det_one_add kind=proved origin=conjecture

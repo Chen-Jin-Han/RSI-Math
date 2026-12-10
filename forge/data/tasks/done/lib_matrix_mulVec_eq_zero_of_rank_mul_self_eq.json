@@ -7,7 +7,7 @@
   "source": "",
   "original": "",
   "proposed_by": "curator_3",
-  "hash": "3951887123",
+  "hash": "2735172945",
   "type": "∀ (K : Type u_1) [inst : Field K] (ι : Type u_2) [inst_1 : Fintype ι] [DecidableEq ι] (N : Matrix ι ι K), (N * N).rank = N.rank → ∀ (v : ι → K), N.mulVec (N.mulVec v) = 0 → N.mulVec v = 0",
   "attempts": [],
   "created_at": "2026-11-15T07:50:11+0800",

@@ -35,7 +35,7 @@
           "hole": 2,
           "task": "x2611_15512_thm2_1_s1h2_s1h2",
           "status": "open",
-          "statement": "∀ {α : Type*} [inst : Fintype α] (N : Matroid α), N.eRank = 3 → ∀ (u v z : α), u ∈ N.E → v ∈ N.E → u ≠ v → N.Indep {u, v} → z ∈ N.closure {u, v} → z ≠ u → z ≠ v → ∃ (P : MvPolynomial α ℝ), (∀ (d : α →₀ ℕ), 0 ≤ MvPolynomial.coeff d P) ∧ (∀ a ∈ P.vars, a ∈ N.E) ∧ x2611_15512_rayleigh_difference (x2611_15512_set_polynomial N.IsBase) u v = x2611_15512_rayleigh_difference (x2611_15512_set_polynomial (N.delete {z}).IsBase) u v + P",
+          "statement": "∀ {α : Type*} [inst : Fintype α] (N : Matroid α), N.eRank = 3 → ∀ (u v z : α), u ∈ N.E → v ∈ N.E → u ≠ v → N.Indep {u, v} → z ∈ N.closure {u, v} → z ≠ u → z ≠ v → ∃ (P : MvPolynomial α ℝ), (∀ (d : α →₀ ℕ), 0 ≤ P.coeff d) ∧ (∀ a ∈ P.vars, a ∈ N.E) ∧ x2611_15512_rayleigh_difference (x2611_15512_set_polynomial N.IsBase) u v = x2611_15512_rayleigh_difference (x2611_15512_set_polynomial (N.delete {z}).IsBase) u v + P",
           "args": [
             "α",
             "inst"
@@ -66,7 +66,7 @@
           "hole": 2,
           "task": "x2611_15512_thm2_1_s1h2_s1h2",
           "status": "duplicate",
-          "statement": "∀ {α : Type*} [inst : Fintype α] (N : Matroid α), N.eRank = 3 → ∀ (u v z : α), u ∈ N.E → v ∈ N.E → u ≠ v → N.Indep {u, v} → z ∈ N.closure {u, v} → z ≠ u → z ≠ v → ∃ (P : MvPolynomial α ℝ), (∀ (d : α →₀ ℕ), 0 ≤ MvPolynomial.coeff d P) ∧ (∀ a ∈ P.vars, a ∈ N.E) ∧ x2611_15512_rayleigh_difference (x2611_15512_set_polynomial N.IsBase) u v = x2611_15512_rayleigh_difference (x2611_15512_set_polynomial (N.delete {z}).IsBase) u v + P",
+          "statement": "∀ {α : Type*} [inst : Fintype α] (N : Matroid α), N.eRank = 3 → ∀ (u v z : α), u ∈ N.E → v ∈ N.E → u ≠ v → N.Indep {u, v} → z ∈ N.closure {u, v} → z ≠ u → z ≠ v → ∃ (P : MvPolynomial α ℝ), (∀ (d : α →₀ ℕ), 0 ≤ P.coeff d) ∧ (∀ a ∈ P.vars, a ∈ N.E) ∧ x2611_15512_rayleigh_difference (x2611_15512_set_polynomial N.IsBase) u v = x2611_15512_rayleigh_difference (x2611_15512_set_polynomial (N.delete {z}).IsBase) u v + P",
           "args": [
             "α",
             "inst"

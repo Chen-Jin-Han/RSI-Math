@@ -4081,17 +4081,17 @@
  },
  "x2611_15512_lem2_4_s1h1_aux2": {
   "owner": "x2611_15512_lem2_4_s1h1",
-  "type": "∀ {α : Type u_1} {S : Type u_2} [inst : CommSemiring S] (P Q : MvPolynomial α S) (a b : ℕ), (∀ (d : α →₀ ℕ), Finsupp.degree d < a → MvPolynomial.coeff d P = 0) → (∀ (d : α →₀ ℕ), Finsupp.degree d < b → MvPolynomial.coeff d Q = 0) → ∀ (d : α →₀ ℕ), Finsupp.degree d < a + b → MvPolynomial.coeff d (P * Q) = 0",
+  "type": "∀ {α : Type u_1} {S : Type u_2} [inst : CommSemiring S] (P Q : MvPolynomial α S) (a b : ℕ), (∀ (d : α →₀ ℕ), Finsupp.degree d < a → P.coeff d = 0) → (∀ (d : α →₀ ℕ), Finsupp.degree d < b → Q.coeff d = 0) → ∀ (d : α →₀ ℕ), Finsupp.degree d < a + b → (P * Q).coeff d = 0",
   "hash": "2350665782"
  },
  "x2611_15512_lem2_4_s1h1_aux3": {
   "owner": "x2611_15512_lem2_4_s1h1",
-  "type": "∀ {α : Type u_1} {S : Type u_2} [inst : CommSemiring S] (E : Finset α) (d : α →₀ ℕ), MvPolynomial.coeff d (∏ a ∈ E, (1 + MvPolynomial.X a)) = MvPolynomial.coeff d (∑ A ∈ Finset.powersetCard (Finsupp.degree d) E, ∏ a ∈ A, MvPolynomial.X a)",
+  "type": "∀ {α : Type u_1} {S : Type u_2} [inst : CommSemiring S] (E : Finset α) (d : α →₀ ℕ), (∏ a ∈ E, (1 + MvPolynomial.X a)).coeff d = (∑ A ∈ Finset.powersetCard (Finsupp.degree d) E, ∏ a ∈ A, MvPolynomial.X a).coeff d",
   "hash": "2946431850"
  },
  "x2611_15512_lem2_4_s1h1_aux4": {
   "owner": "x2611_15512_lem2_4_s1h1",
-  "type": "∀ {α : Type u_1} {S : Type u_2} [inst : CommRing S] (E : Finset α) (d : α →₀ ℕ), Finsupp.degree d < 3 → MvPolynomial.coeff d (∏ a ∈ E, (1 + MvPolynomial.X a) - 1 - ∑ a ∈ E, MvPolynomial.X a - ∑ A ∈ Finset.powersetCard 2 E, ∏ a ∈ A, MvPolynomial.X a) = 0",
+  "type": "∀ {α : Type u_1} {S : Type u_2} [inst : CommRing S] (E : Finset α) (d : α →₀ ℕ), Finsupp.degree d < 3 → (∏ a ∈ E, (1 + MvPolynomial.X a) - 1 - ∑ a ∈ E, MvPolynomial.X a - ∑ A ∈ Finset.powersetCard 2 E, ∏ a ∈ A, MvPolynomial.X a).coeff d = 0",
   "hash": "1377710101"
  },
  "x2611_15512_lem2_4_s1h1_aux5": {
@@ -4106,12 +4106,12 @@
  },
  "x2611_15512_lem2_4_s1h1_aux7": {
   "owner": "x2611_15512_lem2_4_s1h1",
-  "type": "∀ {α : Type u_1} (S A B P H : MvPolynomial α ℝ), S.IsHomogeneous 1 → H.IsHomogeneous 2 → (∀ (d : α →₀ ℕ), Finsupp.degree d < 2 → MvPolynomial.coeff d (A - S) = 0) → (∀ (d : α →₀ ℕ), Finsupp.degree d < 2 → MvPolynomial.coeff d (B - S) = 0) → (∀ (d : α →₀ ℕ), Finsupp.degree d < 2 → MvPolynomial.coeff d (P - S) = 0) → (∀ (d : α →₀ ℕ), Finsupp.degree d < 3 → MvPolynomial.coeff d (A - S + (B - S) + H - (P - S)) = 0) → ∀ (d : α →₀ ℕ), Finsupp.degree d < 4 → MvPolynomial.coeff d (A * B + P * (H - S)) = 0",
+  "type": "∀ {α : Type u_1} (S A B P H : MvPolynomial α ℝ), S.IsHomogeneous 1 → H.IsHomogeneous 2 → (∀ (d : α →₀ ℕ), Finsupp.degree d < 2 → (A - S).coeff d = 0) → (∀ (d : α →₀ ℕ), Finsupp.degree d < 2 → (B - S).coeff d = 0) → (∀ (d : α →₀ ℕ), Finsupp.degree d < 2 → (P - S).coeff d = 0) → (∀ (d : α →₀ ℕ), Finsupp.degree d < 3 → (A - S + (B - S) + H - (P - S)).coeff d = 0) → ∀ (d : α →₀ ℕ), Finsupp.degree d < 4 → (A * B + P * (H - S)).coeff d = 0",
   "hash": "1959930092"
  },
  "x2611_15512_lem2_4_s1h1_aux8": {
   "owner": "x2611_15512_lem2_4_s1h1",
-  "type": "∀ {α : Type u_1} {β : Type u_2} [inst : Fintype β] (E : Finset α) (p : α → β) (d : α →₀ ℕ), Finsupp.degree d < 3 → MvPolynomial.coeff d (Mathlib2.x2611_15512_graph_star E p - ∑ a ∈ E, MvPolynomial.X a - ∑ v, ∑ A ∈ Finset.powersetCard 2 ({a ∈ E | p a = v}), ∏ a ∈ A, MvPolynomial.X a) = 0",
+  "type": "∀ {α : Type u_1} {β : Type u_2} [inst : Fintype β] (E : Finset α) (p : α → β) (d : α →₀ ℕ), Finsupp.degree d < 3 → (Mathlib2.x2611_15512_graph_star E p - ∑ a ∈ E, MvPolynomial.X a - ∑ v, ∑ A ∈ Finset.powersetCard 2 ({a ∈ E | p a = v}), ∏ a ∈ A, MvPolynomial.X a).coeff d = 0",
   "hash": "16751159"
  },
  "x2611_16458_ex4_4_aux1": {
@@ -4176,7 +4176,7 @@
  },
  "x2611_16899_thm1_eq2_s1h1_s1h2_aux1": {
   "owner": "x2611_16899_thm1_eq2_s1h1_s1h2",
-  "type": "∀ {σ : Type u_1} {R : Type u_2} [inst : CommSemiring R] (w : σ → ℕ) (p q : MvPolynomial σ R) (D : ℕ), MvPolynomial.IsWeightedHomogeneous w p D → ∀ (m : σ →₀ ℕ), (Finsupp.weight w) m < D → MvPolynomial.coeff m (p * q) = 0",
+  "type": "∀ {σ : Type u_1} {R : Type u_2} [inst : CommSemiring R] (w : σ → ℕ) (p q : MvPolynomial σ R) (D : ℕ), MvPolynomial.IsWeightedHomogeneous w p D → ∀ (m : σ →₀ ℕ), (Finsupp.weight w) m < D → (p * q).coeff m = 0",
   "hash": "173852782"
  },
  "x2611_16899_thm1_eq2_s1h1_s1h2_aux2": {
@@ -4191,7 +4191,7 @@
  },
  "x2611_16899_thm1_eq2_s1h1_s1h2_aux4": {
   "owner": "x2611_16899_thm1_eq2_s1h1_s1h2",
-  "type": "∀ {σ : Type u_1} {R : Type u_2} [inst : DecidableEq σ] [inst_1 : CommRing R] [IsAddTorsionFree R] (i j : σ) (m : σ →₀ ℕ), m i = m j → ∀ (p : MvPolynomial σ R), (MvPolynomial.rename ⇑(Equiv.swap i j)) p = -p → MvPolynomial.coeff m p = 0",
+  "type": "∀ {σ : Type u_1} {R : Type u_2} [inst : DecidableEq σ] [inst_1 : CommRing R] [IsAddTorsionFree R] (i j : σ) (m : σ →₀ ℕ), m i = m j → ∀ (p : MvPolynomial σ R), (MvPolynomial.rename ⇑(Equiv.swap i j)) p = -p → p.coeff m = 0",
   "hash": "2606550611"
  },
  "x2611_16899_thm1_eq2_s1h1_s1h2_aux5": {
@@ -4211,12 +4211,12 @@
  },
  "x2611_16899_thm1_eq2_s1h1_s1h2_aux8": {
   "owner": "x2611_16899_thm1_eq2_s1h1_s1h2",
-  "type": "∀ (n : ℕ) (t : RatFunc ℚ) (i j : Fin n), ↑j = ↑i + 1 → ∀ (h : MvPolynomial (Fin n) (RatFunc ℚ)), MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm fun b => 1 + (n + 1) * ↑b) ((MvPolynomial.X i ^ (n + 1) * ∏ ab, if ab.1 < ab.2 ∧ ab ≠ (i, j) then (MvPolynomial.X ab.2 - MvPolynomial.X ab.1) * ∑ k ∈ Finset.range (n + 1), MvPolynomial.C (t ^ k) * MvPolynomial.X ab.1 ^ k * MvPolynomial.X ab.2 ^ (n - k) else 1) * h) = 0",
+  "type": "∀ (n : ℕ) (t : RatFunc ℚ) (i j : Fin n), ↑j = ↑i + 1 → ∀ (h : MvPolynomial (Fin n) (RatFunc ℚ)), ((MvPolynomial.X i ^ (n + 1) * ∏ ab, if ab.1 < ab.2 ∧ ab ≠ (i, j) then (MvPolynomial.X ab.2 - MvPolynomial.X ab.1) * ∑ k ∈ Finset.range (n + 1), MvPolynomial.C (t ^ k) * MvPolynomial.X ab.1 ^ k * MvPolynomial.X ab.2 ^ (n - k) else 1) * h).coeff (Finsupp.equivFunOnFinite.symm fun b => 1 + (n + 1) * ↑b) = 0",
   "hash": "4005770007"
  },
  "x2611_16899_thm1_eq2_s1h1_s1h2_aux9": {
   "owner": "x2611_16899_thm1_eq2_s1h1_s1h2",
-  "type": "∀ (n : ℕ) (i j : Fin n), ↑j = ↑i + 1 → ∀ (R f : MvPolynomial (Fin n) (RatFunc ℚ)), (MvPolynomial.rename ⇑(Equiv.swap i j)) R = R → MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm fun b => 1 + (n + 1) * ↑b) (MvPolynomial.X j ^ (n + 1) * R * (f - (MvPolynomial.rename ⇑(Equiv.swap i j)) f)) = 0",
+  "type": "∀ (n : ℕ) (i j : Fin n), ↑j = ↑i + 1 → ∀ (R f : MvPolynomial (Fin n) (RatFunc ℚ)), (MvPolynomial.rename ⇑(Equiv.swap i j)) R = R → (MvPolynomial.X j ^ (n + 1) * R * (f - (MvPolynomial.rename ⇑(Equiv.swap i j)) f)).coeff (Finsupp.equivFunOnFinite.symm fun b => 1 + (n + 1) * ↑b) = 0",
   "hash": "206537388"
  },
  "x2611_16899_thm1_eq2_s1h1_s1h2_aux10": {
@@ -4256,7 +4256,7 @@
  },
  "x2611_16899_thm1_eq2_s1h1_aux6": {
   "owner": "x2611_16899_thm1_eq2_s1h1",
-  "type": "∀ {σ : Type u_1} {R : Type u_2} [inst : Fintype σ] [inst_1 : CommSemiring R] (b : σ → ℕ) (m : σ →₀ ℕ) (P : MvPolynomial σ R), ¬Finsupp.equivFunOnFinite.symm b ≤ m → MvPolynomial.coeff m ((∏ i, MvPolynomial.X i ^ b i) * P) = 0",
+  "type": "∀ {σ : Type u_1} {R : Type u_2} [inst : Fintype σ] [inst_1 : CommSemiring R] (b : σ → ℕ) (m : σ →₀ ℕ) (P : MvPolynomial σ R), ¬Finsupp.equivFunOnFinite.symm b ≤ m → ((∏ i, MvPolynomial.X i ^ b i) * P).coeff m = 0",
   "hash": "3834458623"
  },
  "x2606_19046_prop4_2_aux1": {

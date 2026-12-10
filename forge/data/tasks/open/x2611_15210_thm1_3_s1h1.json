@@ -7,7 +7,7 @@
   "source": "x2611_15210_thm1_3",
   "original": "",
   "proposed_by": "queue-r7-w1",
-  "hash": "3700037106",
+  "hash": "2551142844",
   "type": "∀ (b : ℝ), 0 < b → b ^ 3 = 3 → ∀ (s : ℕ), 2 / b ^ 5 * b ^ s ≤ ↑(Mathlib2.x2611_15210_A 6 (Fin s → ZMod 3))",
   "attempts": [
     {

@@ -7,7 +7,7 @@
   "source": "builds on Mathlib2.bld2_rank_pow_convex, Mathlib2.gen_lin_nilpotent_pow_card_reduced, Mathlib2.lib_matrix_rank_eq_zero_iff",
   "original": "",
   "proposed_by": "conj_build5",
-  "hash": "3061500690",
+  "hash": "1614749319",
   "type": "∀ (K : Type u_1) [inst : Field K] (ι : Type u_2) [inst_1 : Fintype ι] [inst_2 : DecidableEq ι] (A : Matrix ι ι K), IsNilpotent A → A ^ (Fintype.card ι - 1) ≠ 0 → A.rank + 1 = Fintype.card ι",
   "attempts": [],
   "created_at": "2026-11-15T07:23:14+0800",

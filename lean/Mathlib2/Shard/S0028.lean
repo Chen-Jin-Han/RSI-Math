@@ -211,15 +211,17 @@ end
 section
 /- v_2(C(2n,n)) equals the number of ones in the binary expansion of n — Kummer/Legendre: v_2 = s_2(n) + s_2(n) - s_2(2n) and s_2(2n) = s_2(n). -/
 theorem arith_padicValNat_two_centralBinom (n : ℕ) : padicValNat 2 n.centralBinom = (Nat.digits 2 n).sum := by
+  rw [Nat.padicValNat_def]
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp
-  · have h := @sub_one_mul_padicValNat_choose_eq_sub_sum_digits' 2 n n ⟨Nat.prime_two⟩
+  · have h := @sub_one_mul_multiplicity_choose_eq_sub_sum_digits' 2 n n ⟨Nat.prime_two⟩
     have h2 : Nat.digits 2 (n + n) = 0 :: Nat.digits 2 n := by
       rw [← two_mul]; exact Nat.digits_base_mul (by norm_num) hn
     rw [h2] at h
     simp only [List.sum_cons, zero_add] at h
     rw [Nat.centralBinom_eq_two_mul_choose, two_mul]
     omega
+
 end
 
 -- forge:entry arith_card_divisors_sq_le kind=proved origin=conjecture
@@ -483,10 +485,11 @@ theorem calc_integral_sq_div_one_add_sq : ∫ x in (0:ℝ)..1, x ^ 2 / (1 + x ^ 
     field_simp
     ring
   have hc : Continuous (fun x : ℝ => x ^ 2 / (1 + x ^ 2)) := by
-    apply Continuous.div (by fun_prop) (by fun_prop)
-    intro x; positivity
+    exact Continuous.div (f := fun x : ℝ => x ^ 2) (g := fun x : ℝ => 1 + x ^ 2)
+      (by fun_prop) (by fun_prop) (fun x => by positivity)
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd (hc.intervalIntegrable _ _)]
   simp
+
 end
 
 end Mathlib2

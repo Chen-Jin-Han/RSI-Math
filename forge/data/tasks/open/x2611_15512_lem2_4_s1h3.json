@@ -1,14 +1,14 @@
 {
   "name": "x2611_15512_lem2_4_s1h3",
-  "statement": ": ∀ {α : Type*} {L : Type*} {R : Type*} [inst : Fintype L] [inst_1 : Fintype R] (E : Finset α) (l : α → L) (r : α → R), Set.InjOn (fun (a : α) => (l a, r a)) (↑E : Set α) → ∀ (d : α →₀ ℕ), 5 < (Finsupp.degree : (α →₀ ℕ) → ℕ) d → 0 ≤ MvPolynomial.coeff d (x2611_15512_graph_d E l r)",
-  "closed": "∀ {α : Type*} {L : Type*} {R : Type*} [inst : Fintype L] [inst_1 : Fintype R] (E : Finset α) (l : α → L) (r : α → R), Set.InjOn (fun (a : α) => (l a, r a)) (↑E : Set α) → ∀ (d : α →₀ ℕ), 5 < (Finsupp.degree : (α →₀ ℕ) → ℕ) d → 0 ≤ MvPolynomial.coeff d (x2611_15512_graph_d E l r)",
+  "statement": ": ∀ {α : Type*} {L : Type*} {R : Type*} [inst : Fintype L] [inst_1 : Fintype R] (E : Finset α) (l : α → L) (r : α → R), Set.InjOn (fun (a : α) => (l a, r a)) (↑E : Set α) → ∀ (d : α →₀ ℕ), 5 < (Finsupp.degree : (α →₀ ℕ) → ℕ) d → 0 ≤ (x2611_15512_graph_d E l r).coeff d",
+  "closed": "∀ {α : Type*} {L : Type*} {R : Type*} [inst : Fintype L] [inst_1 : Fintype R] (E : Finset α) (l : α → L) (r : α → R), Set.InjOn (fun (a : α) => (l a, r a)) (↑E : Set α) → ∀ (d : α →₀ ℕ), 5 < (Finsupp.degree : (α →₀ ℕ) → ℕ) d → 0 ≤ (x2611_15512_graph_d E l r).coeff d",
   "informal": "x2611_15512_lem2_4 的证明骨架中第 3 个空洞",
   "origin": "decomposition",
   "source": "x2611_15512_lem2_4",
   "original": "",
   "proposed_by": "queue-r7-w6",
-  "hash": "781160964",
-  "type": "∀ {α : Type u_1} {L : Type u_2} {R : Type u_3} [inst : Fintype L] [inst_1 : Fintype R] (E : Finset α) (l : α → L) (r : α → R), Set.InjOn (fun a => (l a, r a)) ↑E → ∀ (d : α →₀ ℕ), 5 < Finsupp.degree d → 0 ≤ MvPolynomial.coeff d (Mathlib2.x2611_15512_graph_d E l r)",
+  "hash": "1927803837",
+  "type": "∀ {α : Type u_1} {L : Type u_2} {R : Type u_3} [inst : Fintype L] [inst_1 : Fintype R] (E : Finset α) (l : α → L) (r : α → R), Set.InjOn (fun a => (l a, r a)) ↑E → ∀ (d : α →₀ ℕ), 5 < Finsupp.degree d → 0 ≤ (Mathlib2.x2611_15512_graph_d E l r).coeff d",
   "attempts": [],
   "created_at": "2026-11-16T12:53:13+0800",
   "status": "open"

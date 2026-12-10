@@ -7,7 +7,7 @@
   "source": "https://arxiv.org/abs/2111.11901",
   "original": "",
   "proposed_by": "replay-goldbach-bench",
-  "hash": "1198833848",
+  "hash": "2266456217",
   "type": "∀ (p t s m : ℕ), Nat.Prime p → Odd p → 0 < t → 0 < s → 0 < m → 2 ∣ m → s ∣ m / 2 → ∀ (F : Type) [inst : Field F] [inst_1 : Fintype F], Fintype.card F = p ^ m → ∀ (K : Subfield F), Nat.card ↥K = p ^ s → ∀ (β : F), β ≠ 0 → β ∉ K → ∀ (η : F), η = -2 * β⁻¹ → ∀ (α : Fin (p ^ s - 1) → F), Function.Injective α → Set.range α = {x | ∃ a ∈ K, a ≠ 0 ∧ x = β + a} → ∀ (v : Fin (p ^ s - 1) → F), (∀ (i : Fin (p ^ s - 1)), v i ^ 2 = (α i)⁻¹) → Mathlib2.x2111_11901_tgrsCode ((p ^ s - 1) / 2) α v 1 ((p ^ s - 1) / 2 - 1) η = Mathlib2.x2111_11901_dualCode (Mathlib2.x2111_11901_tgrsCode ((p ^ s - 1) / 2) α v 1 ((p ^ s - 1) / 2 - 1) η)",
   "attempts": [],
   "created_at": "2026-12-08T00:14:45+0800",

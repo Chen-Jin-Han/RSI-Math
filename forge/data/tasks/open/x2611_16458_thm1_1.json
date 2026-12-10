@@ -7,7 +7,7 @@
   "source": "https://arxiv.org/abs/2611.16458",
   "original": "Let $\\Sigma$ be a connected loopless signed graph on $n\\geq 2$ vertices with a balancing vertex.\nThen the following conditions are equivalent:\n\n(i) \n\nThere exists an ordinary graph $G$ such that\n\n $\\chi_{\\Sigma}(q)=\\chi_{G}(q),\\qquad\\text{equivalently,}\\quad Z_{\\Sigma}(q)=P_{G}(q).$ \n\n(ii) \n\nEvery coefficient of $h_{\\Sigma}(t)$ is nonnegative.\n\n(iii) \n\n $\\Sigma$ has a balanced block.\n\n(iv) \n\n $Z_{\\Sigma}(1)=0$ , equivalently, $\\chi_{\\Sigma}(2)=0$ .\n\nMoreover, whenever these conditions hold, the graph $G$ can be chosen to be connected, simple, and to have $|V|$ vertices.",
   "proposed_by": "audit-b1",
-  "hash": "788504024",
+  "hash": "3230940551",
   "type": "∀ (n : ℕ) (P N : SimpleGraph (Fin n)), 2 ≤ n → (P ⊔ N).Connected → (∃ u, Mathlib2.x2611_16458_balanced (SimpleGraph.induce {v | v ≠ u} P) (SimpleGraph.induce {v | v ≠ u} N)) → ((∃ m G, Mathlib2.x2611_16458_zeroFree P N = Mathlib2.x2611_16458_zeroFree G ⊥) ↔ ∀ (i : ℕ), 0 ≤ (Mathlib2.x2611_16458_numerator n (Mathlib2.x2611_16458_zeroFree P N)).coeff i) ∧ ((∀ (i : ℕ), 0 ≤ (Mathlib2.x2611_16458_numerator n (Mathlib2.x2611_16458_zeroFree P N)).coeff i) ↔ Mathlib2.x2611_16458_hasBalancedBlock P N) ∧ (Mathlib2.x2611_16458_hasBalancedBlock P N ↔ Polynomial.eval 1 (Mathlib2.x2611_16458_zeroFree P N) = 0) ∧ (Polynomial.eval 1 (Mathlib2.x2611_16458_zeroFree P N) = 0 ↔ Polynomial.eval 2 ((Mathlib2.x2611_16458_zeroFree P N).comp (Polynomial.X - 1)) = 0) ∧ ((∀ (i : ℕ), 0 ≤ (Mathlib2.x2611_16458_numerator n (Mathlib2.x2611_16458_zeroFree P N)).coeff i) → ∃ G, G.Connected ∧ Mathlib2.x2611_16458_zeroFree G ⊥ = Mathlib2.x2611_16458_zeroFree P N)",
   "attempts": [],
   "created_at": "2026-11-16T03:44:30+0800",

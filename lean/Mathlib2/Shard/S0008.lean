@@ -509,15 +509,14 @@ theorem alg_card_prime_of_subgroups_trivial (G : Type*) [Group G] (h : ∀ H : S
         rw [zpow_mul]; exact_mod_cast hk
       rw [zpow_sub, hk', zpow_one, mul_inv_cancel]
   haveI : Finite G := by
-    have hf : (Set.univ : Set G).Finite := by
-      have := hfo.finite_zpowers
-      rw [htop] at this
-      simpa using this
-    exact Set.finite_univ_iff.mp hf
+    have := hfo.finite_zpowers
+    rw [htop] at this
+    exact Finite.of_equiv _ Subgroup.topEquiv.toEquiv
   letI : CommGroup G := { (inferInstance : Group G) with mul_comm := hcomm }
   haveI : IsSimpleGroup G :=
     { exists_pair_ne := ⟨g, 1, hg⟩, eq_bot_or_eq_top_of_normal := fun H _ => h H }
   exact IsSimpleGroup.prime_card
+
 end
 
 end Mathlib2

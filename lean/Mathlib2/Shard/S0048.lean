@@ -615,7 +615,7 @@ lemma lw_20431_aux1 {f : ℕ → ℕ} (hf : Monotone f)
   have hb : ∀ n, 4 ≤ n → f n ≤ C * (n - 3) := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro hn
       by_cases hs : n ≤ 12
       · have hf' := hf hs

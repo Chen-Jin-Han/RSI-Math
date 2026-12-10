@@ -297,11 +297,13 @@ theorem calc_integral_dalzell : ∫ x in (0:ℝ)..1, x ^ 4 * (1 - x) ^ 4 / (1 + 
     field_simp
     ring
   have hc : Continuous (fun x : ℝ => x ^ 4 * (1 - x) ^ 4 / (1 + x ^ 2)) := by
-    apply Continuous.div (by fun_prop) (by fun_prop)
-    intro x; positivity
+    have h1 : Continuous (fun x : ℝ => x ^ 4 * (1 - x) ^ 4) := by fun_prop
+    have h2 : Continuous (fun x : ℝ => 1 + x ^ 2) := by fun_prop
+    exact h1.div h2 (fun x => by positivity)
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd (hc.intervalIntegrable _ _)]
   simp
   ring
+
 end
 
 -- forge:entry arith_sum_sigma_divisors kind=proved origin=conjecture

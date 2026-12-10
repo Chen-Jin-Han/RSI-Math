@@ -7,7 +7,7 @@
   "source": "",
   "original": "",
   "proposed_by": "conj_field",
-  "hash": "4026557052",
+  "hash": "2539308717",
   "type": "∀ (p : ℕ) [inst : Fact (Nat.Prime p)], p ≠ 2 → p ≠ 5 → (IsSquare 5 ↔ p % 5 = 1 ∨ p % 5 = 4)",
   "attempts": [],
   "created_at": "2026-11-15T08:18:32+0800",

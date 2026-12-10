@@ -193,7 +193,7 @@ theorem bld6_integral_dalzell_companion : ∫ x in (0:ℝ)..1, x ^ 6 * (1 - x) ^
   · ring
   · exact (by fun_prop : Continuous fun x : ℝ => x ^ 4 * (1 - x) ^ 4).intervalIntegrable _ _
   · apply Continuous.intervalIntegrable
-    exact Continuous.div (by fun_prop) (by fun_prop) (fun x => by positivity)
+    exact Continuous.div (f := fun x : ℝ => x ^ 4 * (1 - x) ^ 4) (g := fun x : ℝ => 1 + x ^ 2) (by fun_prop) (by fun_prop) (fun x => by positivity)
 end
 
 -- forge:entry bld6_pi_dalzell_beta_bounds kind=proved origin=conjecture
@@ -205,7 +205,7 @@ theorem bld6_pi_dalzell_beta_bounds : 22 / 7 - 1 / 630 < Real.pi ∧ Real.pi < 2
     rw [Mathlib2.calc_integral_beta_nat 4 4]; norm_num [Nat.factorial]
   have cB : Continuous fun x : ℝ => x ^ 4 * (1 - x) ^ 4 := by fun_prop
   have cD : Continuous fun x : ℝ => x ^ 4 * (1 - x) ^ 4 / (1 + x ^ 2) :=
-    Continuous.div (by fun_prop) (by fun_prop) (fun x => by positivity)
+    Continuous.div (f := fun x : ℝ => x ^ 4 * (1 - x) ^ 4) (g := fun x : ℝ => 1 + x ^ 2) (by fun_prop) (by fun_prop) (fun x => by positivity)
   have half : (1/2:ℝ) ∈ Set.Icc (0:ℝ) 1 := ⟨by norm_num, by norm_num⟩
   have i1 : ∫ x in (0:ℝ)..1, x ^ 4 * (1 - x) ^ 4 / (1 + x ^ 2) < ∫ x in (0:ℝ)..1, x ^ 4 * (1 - x) ^ 4 := by
     apply intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt zero_lt_one cD.continuousOn cB.continuousOn
@@ -355,7 +355,7 @@ theorem bld6_sum_choose_alternating_div_eq_beta (m n : ℕ) : ∑ k ∈ Finset.r
     intro k _
     rw [one_pow, neg_pow, pow_add]; ring
   simp_rw [fe]
-  rw [intervalIntegral.integral_finset_sum]
+  rw [intervalIntegral.integral_finsetSum]
   · apply Finset.sum_congr rfl
     intro k _
     rw [intervalIntegral.integral_const_mul, integral_pow, one_pow, zero_pow (by omega), sub_zero]
@@ -587,8 +587,8 @@ theorem fld_pow_char_eq_self_iff_natCast (K : Type) [Field K] (p : ℕ) [Fact p.
     rwa [frobenius_def] at this
   constructor
   · intro hx
-    have hne := FiniteField.X_pow_card_sub_X_ne_zero K hp.one_lt
-    have hdeg := FiniteField.X_pow_card_sub_X_natDegree_eq K hp.one_lt
+    have hne := (Polynomial.X_pow_sub_X_ne_zero (R := K) hp.one_lt)
+    have hdeg := (Polynomial.natDegree_X_pow_sub_X (R := K) hp.one_lt)
     set f : Polynomial K := Polynomial.X ^ p - Polynomial.X with hf
     have hroot : ∀ y : K, y ^ p = y → y ∈ f.roots.toFinset := by
       intro y hy
@@ -638,7 +638,7 @@ theorem fld_eval_eq_zero_forall_iff_dvd (K : Type) [Field K] [Fintype K] (f : Po
       rw [Polynomial.degree_X]; exact_mod_cast hq
     have hroots := FiniteField.roots_X_pow_card_sub_X K
     have hcard : Multiset.card (Polynomial.X ^ Fintype.card K - Polynomial.X : Polynomial K).roots = (Polynomial.X ^ Fintype.card K - Polynomial.X : Polynomial K).natDegree := by
-      rw [hroots, FiniteField.X_pow_card_sub_X_natDegree_eq K hq]; simp [Finset.card_univ]
+      rw [hroots, Polynomial.natDegree_X_pow_sub_X (R := K) hq]; simp [Finset.card_univ]
     have hprod := Polynomial.prod_multiset_X_sub_C_of_monic_of_roots_card_eq hmon hcard
     rw [hroots] at hprod
     rw [← hprod]

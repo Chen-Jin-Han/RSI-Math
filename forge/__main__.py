@@ -165,6 +165,7 @@ def main(argv=None):
     p.add_argument('--attempts', type=int, default=3); p.add_argument('--minutes', type=int, default=25)
     p.add_argument('--start', help='从这个分片开始，例如 S0005'); p.add_argument('--effort', default='xhigh')
     p.add_argument('--parallel', type=int, default=0, help='>0 时先打桩再并行修（这么多个 agent 同时修不同的分片）')
+    p.add_argument('--agent-cmd', help='自定义 agent 命令（提示词从 stdin 传入）；默认 codex exec')
     p = sub.add_parser('regress', help='事故回归集：把出过的问题当用例重跑'); p.add_argument('--jobs', type=int, default=3)
     p = sub.add_parser('snapshot', help='持锁提交库的快照（核对一致后只提交台账、分片、任务），开数据 PR 并请求自动合并'); p.add_argument('-m', '--message', required=True)
     p.add_argument('--include', nargs='*', default=[], help='一起提交的实验结果路径（只能在数据目录下）')
@@ -424,8 +425,8 @@ def main(argv=None):
         from .upgrade import repair
         if args.parallel:
             from .upgrade import parallel_repair
-            emit(parallel_repair(args.run, args.target, args.parallel, args.attempts, args.minutes, args.start, args.effort)); return 0
-        results = repair(args.run, args.target, args.attempts, args.minutes, args.start, args.effort)
+            emit(parallel_repair(args.run, args.target, args.parallel, args.attempts, args.minutes, args.start, args.effort, args.agent_cmd)); return 0
+        results = repair(args.run, args.target, args.attempts, args.minutes, args.start, args.effort, args.agent_cmd)
         emit(dict(results=results, stuck=[r['shard'] for r in results if r['status'] == 'stuck'])); return 0
     elif args.command == 'regress':
         from .regressions import run

@@ -7,7 +7,7 @@
   "source": "https://arxiv.org/abs/2611.10667",
   "original": "The edge $L_{1}$ \nlies on the boundary of $F_{1}$ and $F_{2}$ and, by (13), it consists of $q$ singular points.",
   "proposed_by": "audit-b1",
-  "hash": "2837417810",
+  "hash": "1031875582",
   "type": "∀ (q r B C : ℕ), Nat.Prime q → Nat.Prime r → 2 < q → 2 < r → q ≠ r → ∀ (m n : ℤ), IsCoprime m ↑(q * r) → IsCoprime n ↑(q * r) → n * ↑q - m * ↑r = 1 → ↑B ≡ -m * ↑r - n * ↑q [ZMOD ↑(q * r)] → ↑C ≡ m * ↑r + n * ↑q [ZMOD ↑(q * r)] → 0 < B → 0 < C → B < q * r → C < q * r → B + C = q * r → ∀ (t : ℚ), t ≠ 0 → t ≠ 1 → 2 + 2 / (↑r - 1) < ↑(padicValRat r (t - 1)) → ∀ (K : Type u_1) [inst : Field K] [Finite K] [CharP K r] (ζ : K), IsPrimitiveRoot ζ q → {z | z ≠ 0 ∧ (Polynomial.X ^ (q * r) - 1).IsRoot z ∧ (Polynomial.derivative (Polynomial.X ^ (q * r) - 1)).IsRoot z}.ncard = q",
   "attempts": [],
   "created_at": "2026-11-16T03:03:56+0800",

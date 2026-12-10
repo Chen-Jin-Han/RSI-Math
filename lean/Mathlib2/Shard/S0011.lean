@@ -61,8 +61,8 @@ theorem comb_not_acyclic_of_two_le_degree (V : Type) [Fintype V] [DecidableEq V]
     · rw [SimpleGraph.mem_neighborFinset]; exact (c.toSimpleGraph_adj hx ha').mpr ha
     · rw [SimpleGraph.mem_neighborFinset]; exact (c.toSimpleGraph_adj hx hb').mpr hb
     · intro heq; exact hab (congrArg Subtype.val heq)
-  haveI : Nontrivial ↥c := by
-    obtain ⟨x⟩ := ht.isConnected.nonempty
+  have : Nontrivial ↥c := by
+    obtain ⟨x⟩ := ht.connected.nonempty
     have hx2 := key x
     unfold SimpleGraph.degree at hx2
     obtain ⟨a, ha, b, hb, hab⟩ := Finset.one_lt_card.mp hx2
@@ -70,6 +70,7 @@ theorem comb_not_acyclic_of_two_le_degree (V : Type) [Fintype V] [DecidableEq V]
   obtain ⟨v, hv⟩ := ht.exists_vert_degree_one_of_nontrivial
   have := key v
   omega
+
 end
 
 -- forge:entry alg_card_sq_eq_one_zmod_two_pow kind=proved origin=conjecture
@@ -173,7 +174,7 @@ theorem alg_card_sq_eq_one_zmod_two_pow (k : ℕ) (hk : 3 ≤ k) : Nat.card {x :
       = ↑({1, -1, 2 ^ (m + 2) + 1, 2 ^ (m + 2) - 1} : Finset (ZMod (2 ^ (m + 3)))) :=
     Set.ext fun x => (char x).trans Finset.mem_coe.symm
   calc Nat.card {x : ZMod (2 ^ (m + 3)) // x ^ 2 = 1}
-      = Set.ncard {x : ZMod (2 ^ (m + 3)) | x ^ 2 = 1} := Nat.card_coe_set_eq _
+      = Set.ncard {x : ZMod (2 ^ (m + 3)) | x ^ 2 = 1} := Nat.card_coe_set_eq {x : ZMod (2 ^ (m + 3)) | x ^ 2 = 1}
     _ = ({1, -1, 2 ^ (m + 2) + 1, 2 ^ (m + 2) - 1} : Finset (ZMod (2 ^ (m + 3)))).card := by
         rw [e, Set.ncard_coe_finset]
     _ = 4 := by
@@ -182,6 +183,7 @@ theorem alg_card_sq_eq_one_zmod_two_pow (k : ℕ) (hk : 3 ≤ k) : Nat.card {x :
           Finset.card_insert_of_notMem (by
               simp only [Finset.mem_insert, Finset.mem_singleton, not_or]; exact ⟨h23, h24⟩),
           Finset.card_pair h34]
+
 end
 
 -- forge:entry ana_monotone_additive_linear kind=proved origin=conjecture

@@ -1128,6 +1128,21 @@ class UpgradeRepairTests(unittest.TestCase):
         self.assertEqual(len(used), 1)
         self.assertEqual(migrate('theorem t : 1 = 1 := rfl'), ('theorem t : 1 = 1 := rfl', []))
 
+    def test_mvpolynomial_coeff_migration(self):
+        """Mathlib 2026-07 删掉 MvPolynomial.coeff：`MvPolynomial.coeff m p` → `p.coeff m`，按括号配对、可跨行。"""
+        from forge.upgrade import migrate
+        cases = {
+            'MvPolynomial.coeff m ((∏ i, X i) * P) = 0 := by': '((∏ i, X i) * P).coeff m = 0 := by',
+            'MvPolynomial.coeff d\n    (A - S) = 0': '(A - S).coeff d = 0',
+            'f (MvPolynomial.coeff (Finsupp.single 0 1)) hc': 'f ((fun p => AddMonoidAlgebra.coeff p (Finsupp.single 0 1))) hc',
+            'rw [MvPolynomial.coeff_mul]': 'rw [MvPolynomial.coeff_mul]',
+            # 只在 open MvPolynomial 之后改裸写，且第一个参数要像单项式指数；Polynomial 的 coeff p n 不动
+            'coeff m p = 0\nopen MvPolynomial\nx : coeff m (p * q) = coeff p n ∧ coeff (Finsupp.single 0 1) q = 0':
+                'coeff m p = 0\nopen MvPolynomial\nx : (p * q).coeff m = coeff p n ∧ q.coeff (Finsupp.single 0 1) = 0',
+        }
+        for old, new in cases.items():
+            self.assertEqual(migrate(old)[0], new)
+
     def test_statement_changes_and_cheats_are_rejected(self):
         from forge.upgrade import check_repair
         weakened = self.BEFORE.replace('a ≤ b + 1', 'a ≤ b + 2')

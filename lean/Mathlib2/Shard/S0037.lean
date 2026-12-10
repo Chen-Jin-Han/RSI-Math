@@ -166,7 +166,7 @@ theorem gr_tree_two_leaves (V : Type) [Fintype V] [DecidableEq V]
   have hdeg : ∀ v ∈ (Finset.univ : Finset V).erase u, 2 ≤ G.degree v := by
     intro v hv
     have hne : u ≠ v := (Finset.mem_erase.mp hv).1.symm
-    have hpos := h.isConnected.preconnected.degree_pos_of_nontrivial v
+    have hpos := h.connected.preconnected.degree_pos_of_nontrivial v
     by_contra htwo
     have hone : G.degree v = 1 := by omega
     exact hnot ⟨v, hne, hu, hone⟩
@@ -186,6 +186,7 @@ theorem gr_tree_two_leaves (V : Type) [Fintype V] [DecidableEq V]
   simp only [Finset.card_univ] at hcard
   have htree := h.card_edgeFinset
   omega
+
 end
 
 -- forge:entry p6_prop21_disjoint kind=proved origin=paper

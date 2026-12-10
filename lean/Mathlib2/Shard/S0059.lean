@@ -1419,13 +1419,13 @@ lemma x2611_12360_table1_aux7 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ (6: ℝ))
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: (1: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 0 0 1 [(5,2),(3,1),(6,3),(7,4),(2,1),(4,2),(1,1),(0,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: (2: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ (3: ℝ)
       · have hr:= hm
@@ -1433,13 +1433,13 @@ lemma x2611_12360_table1_aux7 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ (6: ℝ))
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: (3: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 5 0 1 [(7,2),(15,14),(21,28),(19,23),(12,9),(4,0),(2,-1),(5,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((25 / 7): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ (5: ℝ)
     · have hr:= hm
@@ -1449,13 +1449,13 @@ lemma x2611_12360_table1_aux7 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ (6: ℝ))
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: (4: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 5 0 1 [(6,1),(12,9),(10,6),(13,11),(14,13),(9,5),(11,8),(4,0),(5,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: (5: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((17 / 3): ℝ)
       · have hr:= hm
@@ -1463,13 +1463,13 @@ lemma x2611_12360_table1_aux7 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ (6: ℝ))
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((17 / 3): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 12 0 1 [(13,2),(14,4),(5,-9),(0,-12),(9,-4),(19,16),(12,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux8 (b: ℝ) (hl: (6: ℝ) ≤ b) (hr: b ≤ (14: ℝ)) :
     x2611_12360_gap 17 (Set.range (fun k: Fin 22 => ((-(1: ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (17: ℝ)))) ≤ (4: ℝ):= by
   have H:= x2611_12360_table1_aux6 17 22 (1) b (4) (by norm_num)
@@ -1483,13 +1483,13 @@ lemma x2611_12360_table1_aux8 (b: ℝ) (hl: (6: ℝ) ≤ b) (hr: b ≤ (14: ℝ)
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: (7: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 12 0 1 [(13,2),(19,16),(17,11),(20,19),(21,22),(16,9),(18,14),(11,-1),(12,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: (8: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ (9: ℝ)
       · have hr:= hm
@@ -1497,13 +1497,13 @@ lemma x2611_12360_table1_aux8 (b: ℝ) (hl: (6: ℝ) ≤ b) (hr: b ≤ (14: ℝ)
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: (9: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 11 0 1 [(12,2),(18,16),(16,11),(19,19),(20,22),(15,9),(17,14),(10,-1),(11,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: (10: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ (12: ℝ)
     · have hr:= hm
@@ -1513,13 +1513,13 @@ lemma x2611_12360_table1_aux8 (b: ℝ) (hl: (6: ℝ) ≤ b) (hr: b ≤ (14: ℝ)
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: (11: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 15 0 1 [(18,8),(19,11),(14,-2),(16,3),(9,-12),(10,-10),(11,-8),(17,6),(15,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: (12: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ (13: ℝ)
       · have hr:= hm
@@ -1527,13 +1527,13 @@ lemma x2611_12360_table1_aux8 (b: ℝ) (hl: (6: ℝ) ≤ b) (hr: b ≤ (14: ℝ)
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: (13: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 9 0 1 [(10,2),(16,16),(14,11),(17,19),(18,22),(13,9),(15,14),(8,-1),(9,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux9 (b: ℝ) (hl: (14: ℝ) ≤ b) (hr: b ≤ (17: ℝ)) :
     x2611_12360_gap 17 (Set.range (fun k: Fin 22 => ((-(1: ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (17: ℝ)))) ≤ (4: ℝ):= by
   have H:= x2611_12360_table1_aux6 17 22 (1) b (4) (by norm_num)
@@ -1543,7 +1543,7 @@ lemma x2611_12360_table1_aux9 (b: ℝ) (hl: (14: ℝ) ≤ b) (hr: b ≤ (17: ℝ
     · norm_num
     · simp
     · norm_num [List.isChain_cons,List.isChain_nil]
-      all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+      all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: (15: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ (16: ℝ)
     · have hr:= hm
@@ -1551,13 +1551,13 @@ lemma x2611_12360_table1_aux9 (b: ℝ) (hl: (14: ℝ) ≤ b) (hr: b ≤ (17: ℝ
       · norm_num
       · simp
       · norm_num [List.isChain_cons,List.isChain_nil]
-        all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+        all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: (16: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       apply H 0 0 1 [(6,8),(4,5),(7,10),(8,12),(3,4),(5,7),(2,3),(0,1)]
       · norm_num
       · simp
       · norm_num [List.isChain_cons,List.isChain_nil]
-        all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+        all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux10: x2611_12360_G 17 22 (1: ℝ) ≤ (4: ℝ):= by
   apply x2611_12360_table1_aux4 17 22 (1) (4) (by norm_num)
   intro b hl hr
@@ -1614,13 +1614,13 @@ lemma x2611_12360_table1_aux12 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ (3: ℝ)
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((1 / 2): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 13 0 1 [(19,23),(10,-8),(4,-18),(8,-12),(11,-5),(14,4),(13,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: (1: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((3 / 2): ℝ)
       · have hr:= hm
@@ -1628,13 +1628,13 @@ lemma x2611_12360_table1_aux12 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ (3: ℝ)
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((3 / 2): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 12 0 1 [(15,10),(18,22),(17,18),(7,-11),(8,-9),(12,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((17 / 10): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((12 / 5): ℝ)
     · have hr:= hm
@@ -1644,13 +1644,13 @@ lemma x2611_12360_table1_aux12 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ (3: ℝ)
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: (2: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 12 0 1 [(15,10),(16,14),(10,-5),(14,7),(9,-7),(12,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((12 / 5): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((17 / 6): ℝ)
       · have hr:= hm
@@ -1658,13 +1658,13 @@ lemma x2611_12360_table1_aux12 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ (3: ℝ)
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((17 / 6): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 6 0 1 [(9,6),(12,14),(16,28),(19,41),(3,-3),(10,9),(6,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux13 (b: ℝ) (hl: (3: ℝ) ≤ b) (hr: b ≤ (6: ℝ)) :
     x2611_12360_gap 17 (Set.range (fun k: Fin 22 => ((-(2: ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (17: ℝ)))) ≤ (4: ℝ):= by
   have H:= x2611_12360_table1_aux6 17 22 (2) b (4) (by norm_num)
@@ -1678,13 +1678,13 @@ lemma x2611_12360_table1_aux13 (b: ℝ) (hl: (3: ℝ) ≤ b) (hr: b ≤ (6: ℝ)
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((17 / 5): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 3 0 1 [(6,4),(9,10),(8,8),(5,3),(10,13),(3,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((11 / 3): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ (4: ℝ)
       · have hr:= hm
@@ -1692,13 +1692,13 @@ lemma x2611_12360_table1_aux13 (b: ℝ) (hl: (3: ℝ) ≤ b) (hr: b ≤ (6: ℝ)
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: (4: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 11 0 1 [(0,-17),(3,-15),(6,-11),(7,-9),(1,-16),(5,-12),(13,7),(11,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((9 / 2): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((11 / 2): ℝ)
     · have hr:= hm
@@ -1708,13 +1708,13 @@ lemma x2611_12360_table1_aux13 (b: ℝ) (hl: (3: ℝ) ≤ b) (hr: b ≤ (6: ℝ)
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: (5: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 15 0 1 [(2,-30),(3,-29),(10,-16),(11,-13),(5,-26),(9,-18),(17,9),(15,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((11 / 2): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((57 / 10): ℝ)
       · have hr:= hm
@@ -1722,13 +1722,13 @@ lemma x2611_12360_table1_aux13 (b: ℝ) (hl: (3: ℝ) ≤ b) (hr: b ≤ (6: ℝ)
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((57 / 10): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 15 0 1 [(5,-27),(1,-31),(4,-28),(7,-23),(11,-13),(17,9),(15,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux14 (b: ℝ) (hl: (6: ℝ) ≤ b) (hr: b ≤ (9: ℝ)) :
     x2611_12360_gap 17 (Set.range (fun k: Fin 22 => ((-(2: ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (17: ℝ)))) ≤ (4: ℝ):= by
   have H:= x2611_12360_table1_aux6 17 22 (2) b (4) (by norm_num)
@@ -1742,13 +1742,13 @@ lemma x2611_12360_table1_aux14 (b: ℝ) (hl: (6: ℝ) ≤ b) (hr: b ≤ (9: ℝ)
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((13 / 2): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 15 0 1 [(18,13),(21,28),(20,23),(10,-16),(11,-13),(15,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((67 / 10): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ (7: ℝ)
       · have hr:= hm
@@ -1756,13 +1756,13 @@ lemma x2611_12360_table1_aux14 (b: ℝ) (hl: (6: ℝ) ≤ b) (hr: b ≤ (9: ℝ)
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: (7: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 19 0 1 [(1,-50),(2,-49),(9,-37),(17,-9),(12,-28),(15,-17),(18,-4),(19,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((37 / 5): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ (8: ℝ)
     · have hr:= hm
@@ -1772,13 +1772,13 @@ lemma x2611_12360_table1_aux14 (b: ℝ) (hl: (6: ℝ) ≤ b) (hr: b ≤ (9: ℝ)
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((23 / 3): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 8 0 1 [(6,-4),(13,15),(9,3),(12,12),(15,23),(8,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: (8: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((17 / 2): ℝ)
       · have hr:= hm
@@ -1786,13 +1786,13 @@ lemma x2611_12360_table1_aux14 (b: ℝ) (hl: (6: ℝ) ≤ b) (hr: b ≤ (9: ℝ)
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((17 / 2): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 8 0 1 [(2,-10),(6,-4),(9,3),(12,12),(11,9),(17,32),(8,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux15 (b: ℝ) (hl: (9: ℝ) ≤ b) (hr: b ≤ (12: ℝ)) :
     x2611_12360_gap 17 (Set.range (fun k: Fin 22 => ((-(2: ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (17: ℝ)))) ≤ (4: ℝ):= by
   have H:= x2611_12360_table1_aux6 17 22 (2) b (4) (by norm_num)
@@ -1806,13 +1806,13 @@ lemma x2611_12360_table1_aux15 (b: ℝ) (hl: (9: ℝ) ≤ b) (hr: b ≤ (12: ℝ
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((19 / 2): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 12 0 1 [(6,-16),(10,-6),(13,4),(16,16),(15,12),(21,41),(12,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: (10: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((21 / 2): ℝ)
       · have hr:= hm
@@ -1820,13 +1820,13 @@ lemma x2611_12360_table1_aux15 (b: ℝ) (hl: (9: ℝ) ≤ b) (hr: b ≤ (12: ℝ
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((21 / 2): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 17 0 1 [(20,15),(19,10),(9,-29),(10,-26),(14,-12),(17,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((107 / 10): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((57 / 5): ℝ)
     · have hr:= hm
@@ -1836,13 +1836,13 @@ lemma x2611_12360_table1_aux15 (b: ℝ) (hl: (9: ℝ) ≤ b) (hr: b ≤ (12: ℝ
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: (11: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 16 0 1 [(11,-19),(14,-8),(17,5),(18,10),(0,-40),(1,-39),(8,-27),(16,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((57 / 5): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((107 / 9): ℝ)
       · have hr:= hm
@@ -1850,13 +1850,13 @@ lemma x2611_12360_table1_aux15 (b: ℝ) (hl: (9: ℝ) ≤ b) (hr: b ≤ (12: ℝ
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((107 / 9): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 21 0 1 [(5,-60),(12,-41),(3,-63),(11,-44),(18,-15),(21,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux16 (b: ℝ) (hl: (12: ℝ) ≤ b) (hr: b ≤ (15: ℝ)) :
     x2611_12360_gap 17 (Set.range (fun k: Fin 22 => ((-(2: ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (17: ℝ)))) ≤ (4: ℝ):= by
   have H:= x2611_12360_table1_aux6 17 22 (2) b (4) (by norm_num)
@@ -1870,13 +1870,13 @@ lemma x2611_12360_table1_aux16 (b: ℝ) (hl: (12: ℝ) ≤ b) (hr: b ≤ (15: �
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((62 / 5): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 8 0 1 [(11,9),(10,6),(0,-13),(4,-8),(5,-6),(8,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((127 / 10): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ (13: ℝ)
       · have hr:= hm
@@ -1884,13 +1884,13 @@ lemma x2611_12360_table1_aux16 (b: ℝ) (hl: (12: ℝ) ≤ b) (hr: b ≤ (15: �
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: (13: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 13 0 1 [(0,-30),(1,-29),(8,-16),(9,-13),(3,-26),(7,-18),(15,9),(13,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((27 / 2): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((29 / 2): ℝ)
     · have hr:= hm
@@ -1900,13 +1900,13 @@ lemma x2611_12360_table1_aux16 (b: ℝ) (hl: (12: ℝ) ≤ b) (hr: b ≤ (15: �
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: (14: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 17 0 1 [(4,-43),(5,-41),(12,-21),(13,-17),(7,-36),(11,-24),(19,11),(17,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((29 / 2): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((147 / 10): ℝ)
       · have hr:= hm
@@ -1914,13 +1914,13 @@ lemma x2611_12360_table1_aux16 (b: ℝ) (hl: (12: ℝ) ≤ b) (hr: b ≤ (15: �
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((147 / 10): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 0 0 1 [(7,12),(3,4),(6,10),(9,18),(13,32),(16,45),(0,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux17 (b: ℝ) (hl: (15: ℝ) ≤ b) (hr: b ≤ (17: ℝ)) :
     x2611_12360_gap 17 (Set.range (fun k: Fin 22 => ((-(2: ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (17: ℝ)))) ≤ (4: ℝ):= by
   have H:= x2611_12360_table1_aux6 17 22 (2) b (4) (by norm_num)
@@ -1932,7 +1932,7 @@ lemma x2611_12360_table1_aux17 (b: ℝ) (hl: (15: ℝ) ≤ b) (hr: b ≤ (17: �
       · norm_num
       · simp
       · norm_num [List.isChain_cons,List.isChain_nil]
-        all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+        all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((77 / 5): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((95 / 6): ℝ)
       · have hr:= hm
@@ -1940,13 +1940,13 @@ lemma x2611_12360_table1_aux17 (b: ℝ) (hl: (15: ℝ) ≤ b) (hr: b ≤ (17: �
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((95 / 6): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 7 0 1 [(10,9),(13,20),(17,38),(20,54),(4,-6),(11,13),(7,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: (16: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((82 / 5): ℝ)
     · have hr:= hm
@@ -1954,7 +1954,7 @@ lemma x2611_12360_table1_aux17 (b: ℝ) (hl: (15: ℝ) ≤ b) (hr: b ≤ (17: �
       · norm_num
       · simp
       · norm_num [List.isChain_cons,List.isChain_nil]
-        all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+        all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((82 / 5): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((50 / 3): ℝ)
       · have hr:= hm
@@ -1962,13 +1962,13 @@ lemma x2611_12360_table1_aux17 (b: ℝ) (hl: (15: ℝ) ≤ b) (hr: b ≤ (17: �
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((50 / 3): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 14 0 1 [(17,14),(10,-15),(8,-21),(15,5),(11,-11),(14,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux18: x2611_12360_G 17 22 (2: ℝ) ≤ (4: ℝ):= by
   apply x2611_12360_table1_aux4 17 22 (2) (4) (by norm_num)
   intro b hl hr
@@ -2037,13 +2037,13 @@ lemma x2611_12360_table1_aux20 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((31 / 6
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((1 / 2): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 10 0 1 [(8,-1),(11,1),(2,-3),(1,-3),(5,-2),(7,-1),(12,2),(13,3),(14,4),(10,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((3 / 2): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((5 / 2): ℝ)
       · have hr:= hm
@@ -2051,13 +2051,13 @@ lemma x2611_12360_table1_aux20 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((31 / 6
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((5 / 2): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 5 0 1 [(10,3),(11,4),(12,5),(13,6),(6,1),(9,3),(3,0),(5,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((19 / 6): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((25 / 6): ℝ)
     · have hr:= hm
@@ -2067,13 +2067,13 @@ lemma x2611_12360_table1_aux20 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((31 / 6
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((7 / 2): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 10 0 1 [(11,1),(12,2),(5,-3),(8,-1),(2,-4),(4,-3),(9,0),(10,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((25 / 6): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((9 / 2): ℝ)
       · have hr:= hm
@@ -2081,13 +2081,13 @@ lemma x2611_12360_table1_aux20 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((31 / 6
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((9 / 2): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 9 0 1 [(10,1),(11,2),(4,-3),(7,-1),(1,-4),(3,-3),(8,0),(9,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux21 (b: ℝ) (hl: ((31 / 6): ℝ) ≤ b) (hr: b ≤ ((161 / 18): ℝ)) :
     x2611_12360_gap 17 (Set.range (fun k: Fin 22 => ((-((1 / 2): ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (17: ℝ)))) ≤ (4: ℝ):= by
   have H:= x2611_12360_table1_aux6 17 22 ((1 / 2)) b (4) (by norm_num)
@@ -2101,13 +2101,13 @@ lemma x2611_12360_table1_aux21 (b: ℝ) (hl: ((31 / 6): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((11 / 2): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 8 0 1 [(9,1),(10,2),(3,-3),(6,-1),(0,-4),(2,-3),(7,0),(8,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((37 / 6): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((13 / 2): ℝ)
       · have hr:= hm
@@ -2115,13 +2115,13 @@ lemma x2611_12360_table1_aux21 (b: ℝ) (hl: ((31 / 6): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((13 / 2): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 6 0 1 [(7,1),(8,2),(9,3),(16,11),(18,14),(15,10),(6,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((125 / 18): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((143 / 18): ℝ)
     · have hr:= hm
@@ -2131,13 +2131,13 @@ lemma x2611_12360_table1_aux21 (b: ℝ) (hl: ((31 / 6): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((15 / 2): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 5 0 1 [(6,1),(7,2),(8,3),(15,11),(17,14),(14,10),(5,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((143 / 18): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((17 / 2): ℝ)
       · have hr:= hm
@@ -2145,13 +2145,13 @@ lemma x2611_12360_table1_aux21 (b: ℝ) (hl: ((31 / 6): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((17 / 2): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 4 0 1 [(5,1),(6,2),(7,3),(14,11),(16,14),(13,10),(4,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux22 (b: ℝ) (hl: ((161 / 18): ℝ) ≤ b) (hr: b ≤ ((31 / 2): ℝ)) :
     x2611_12360_gap 17 (Set.range (fun k: Fin 22 => ((-((1 / 2): ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (17: ℝ)))) ≤ (4: ℝ):= by
   have H:= x2611_12360_table1_aux6 17 22 ((1 / 2)) b (4) (by norm_num)
@@ -2165,13 +2165,13 @@ lemma x2611_12360_table1_aux22 (b: ℝ) (hl: ((161 / 18): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((19 / 2): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 20 0 1 [(21,2),(18,-3),(3,-21),(4,-20),(5,-19),(6,-18),(13,-10),(15,-7),(20,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((61 / 6): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((21 / 2): ℝ)
       · have hr:= hm
@@ -2179,13 +2179,13 @@ lemma x2611_12360_table1_aux22 (b: ℝ) (hl: ((161 / 18): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((21 / 2): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 2 0 1 [(3,1),(4,2),(5,3),(12,11),(14,14),(19,22),(20,24),(21,26),(17,19),(15,16),(18,21),(2,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((23 / 2): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((27 / 2): ℝ)
     · have hr:= hm
@@ -2195,13 +2195,13 @@ lemma x2611_12360_table1_aux22 (b: ℝ) (hl: ((161 / 18): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((25 / 2): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 0 0 1 [(1,1),(2,2),(3,3),(10,11),(12,14),(17,22),(18,24),(19,26),(15,19),(13,16),(16,21),(0,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((27 / 2): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((29 / 2): ℝ)
       · have hr:= hm
@@ -2209,13 +2209,13 @@ lemma x2611_12360_table1_aux22 (b: ℝ) (hl: ((161 / 18): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((29 / 2): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 13 0 1 [(11,-3),(14,2),(5,-11),(4,-12),(8,-7),(10,-4),(15,4),(16,6),(17,8),(13,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux23 (b: ℝ) (hl: ((31 / 2): ℝ) ≤ b) (hr: b ≤ (17: ℝ)) :
     x2611_12360_gap 17 (Set.range (fun k: Fin 22 => ((-((1 / 2): ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (17: ℝ)))) ≤ (4: ℝ):= by
   have H:= x2611_12360_table1_aux6 17 22 ((1 / 2)) b (4) (by norm_num)
@@ -2225,13 +2225,13 @@ lemma x2611_12360_table1_aux23 (b: ℝ) (hl: ((31 / 2): ℝ) ≤ b) (hr: b ≤ (
     · norm_num
     · simp
     · norm_num [List.isChain_cons,List.isChain_nil]
-      all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+      all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((33 / 2): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     apply H 6 0 1 [(8,3),(13,11),(14,13),(15,15),(9,5),(12,10),(6,1)]
     · norm_num
     · simp
     · norm_num [List.isChain_cons,List.isChain_nil]
-      all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+      all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux24: x2611_12360_G 17 22 ((1 / 2): ℝ) ≤ (4: ℝ):= by
   apply x2611_12360_table1_aux4 17 22 ((1 / 2)) (4) (by norm_num)
   intro b hl hr
@@ -2292,13 +2292,13 @@ lemma x2611_12360_table1_aux26 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((202 / 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((5 / 13): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 2 0 1 [(5,1),(12,6),(17,12),(19,15),(6,2),(9,4),(2,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((40 / 91): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((367 / 429): ℝ)
       · have hr:= hm
@@ -2306,13 +2306,13 @@ lemma x2611_12360_table1_aux26 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((202 / 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((367 / 429): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 8 0 1 [(16,8),(20,14),(15,7),(14,6),(11,3),(2,-2),(1,-2),(8,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((14 / 13): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((67 / 39): ℝ)
     · have hr:= hm
@@ -2322,13 +2322,13 @@ lemma x2611_12360_table1_aux26 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((202 / 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((55 / 39): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 7 0 1 [(16,9),(18,12),(21,17),(8,1),(1,-2),(4,-1),(6,0),(10,3),(11,4),(3,-1),(7,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((67 / 39): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((484 / 273): ℝ)
       · have hr:= hm
@@ -2336,13 +2336,13 @@ lemma x2611_12360_table1_aux26 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((202 / 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((484 / 273): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 3 0 1 [(5,1),(8,3),(14,9),(9,4),(10,5),(11,6),(16,12),(18,15),(21,20),(7,3),(3,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux27 (b: ℝ) (hl: ((202 / 91): ℝ) ≤ b) (hr: b ≤ ((57 / 13): ℝ)) :
     x2611_12360_gap 17 (Set.range (fun k: Fin 22 => ((-((2 / 3): ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (17: ℝ)))) ≤ ((133 / 39): ℝ):= by
   have H:= x2611_12360_table1_aux6 17 22 ((2 / 3)) b ((133 / 39)) (by norm_num)
@@ -2356,13 +2356,13 @@ lemma x2611_12360_table1_aux27 (b: ℝ) (hl: ((202 / 91): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((94 / 39): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 17 0 1 [(14,-4),(8,-10),(9,-9),(10,-8),(6,-11),(1,-13),(0,-13),(7,-10),(17,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((107 / 39): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((119 / 39): ℝ)
       · have hr:= hm
@@ -2370,13 +2370,13 @@ lemma x2611_12360_table1_aux27 (b: ℝ) (hl: ((202 / 91): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((119 / 39): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 7 0 1 [(21,18),(18,13),(13,6),(8,1),(9,2),(10,3),(15,9),(17,12),(6,0),(4,-1),(7,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((406 / 117): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((352 / 91): ℝ)
     · have hr:= hm
@@ -2386,13 +2386,13 @@ lemma x2611_12360_table1_aux27 (b: ℝ) (hl: ((202 / 91): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((146 / 39): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 2 0 1 [(7,3),(8,4),(17,15),(21,22),(14,11),(18,17),(2,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((352 / 91): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((991 / 234): ℝ)
       · have hr:= hm
@@ -2400,13 +2400,13 @@ lemma x2611_12360_table1_aux27 (b: ℝ) (hl: ((202 / 91): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((991 / 234): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 13 0 1 [(20,11),(21,13),(8,-5),(9,-4),(1,-9),(3,-8),(6,-6),(13,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux28 (b: ℝ) (hl: ((57 / 13): ℝ) ≤ b) (hr: b ≤ ((262 / 39): ℝ)) :
     x2611_12360_gap 17 (Set.range (fun k: Fin 22 => ((-((2 / 3): ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (17: ℝ)))) ≤ ((133 / 39): ℝ):= by
   have H:= x2611_12360_table1_aux6 17 22 ((2 / 3)) b ((133 / 39)) (by norm_num)
@@ -2420,13 +2420,13 @@ lemma x2611_12360_table1_aux28 (b: ℝ) (hl: ((57 / 13): ℝ) ≤ b) (hr: b ≤ 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((1334 / 273): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 17 0 1 [(12,-7),(11,-8),(14,-4),(19,4),(20,6),(21,8),(17,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((66 / 13): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((70 / 13): ℝ)
       · have hr:= hm
@@ -2434,13 +2434,13 @@ lemma x2611_12360_table1_aux28 (b: ℝ) (hl: ((57 / 13): ℝ) ≤ b) (hr: b ≤ 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((70 / 13): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 12 0 1 [(6,-6),(7,-5),(8,-4),(4,-7),(13,2),(15,5),(12,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((1303 / 234): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((566 / 91): ℝ)
     · have hr:= hm
@@ -2450,13 +2450,13 @@ lemma x2611_12360_table1_aux28 (b: ℝ) (hl: ((57 / 13): ℝ) ≤ b) (hr: b ≤ 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((223 / 39): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 4 0 1 [(0,-2),(2,-1),(5,1),(19,19),(20,21),(14,11),(11,7),(6,2),(7,3),(8,4),(13,10),(15,13),(18,18),(4,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((566 / 91): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((250 / 39): ℝ)
       · have hr:= hm
@@ -2464,13 +2464,13 @@ lemma x2611_12360_table1_aux28 (b: ℝ) (hl: ((57 / 13): ℝ) ≤ b) (hr: b ≤ 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((250 / 39): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 20 0 1 [(12,-13),(16,-7),(14,-10),(11,-14),(5,-20),(6,-19),(15,-8),(19,-1),(20,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux29 (b: ℝ) (hl: ((262 / 39): ℝ) ≤ b) (hr: b ≤ ((346 / 39): ℝ)) :
     x2611_12360_gap 17 (Set.range (fun k: Fin 22 => ((-((2 / 3): ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (17: ℝ)))) ≤ ((133 / 39): ℝ):= by
   have H:= x2611_12360_table1_aux6 17 22 ((2 / 3)) b ((133 / 39)) (by norm_num)
@@ -2484,13 +2484,13 @@ lemma x2611_12360_table1_aux29 (b: ℝ) (hl: ((262 / 39): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((1615 / 234): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 3 0 1 [(12,9),(14,12),(11,8),(18,19),(19,21),(8,5),(3,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((271 / 39): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((98 / 13): ℝ)
       · have hr:= hm
@@ -2498,13 +2498,13 @@ lemma x2611_12360_table1_aux29 (b: ℝ) (hl: ((262 / 39): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((98 / 13): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 15 0 1 [(10,-7),(9,-8),(12,-4),(17,4),(18,6),(19,8),(15,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((302 / 39): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((1927 / 234): ℝ)
     · have hr:= hm
@@ -2514,13 +2514,13 @@ lemma x2611_12360_table1_aux29 (b: ℝ) (hl: ((262 / 39): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((314 / 39): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 10 0 1 [(4,-6),(5,-5),(6,-4),(2,-7),(11,2),(13,5),(10,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((1927 / 234): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((323 / 39): ℝ)
       · have hr:= hm
@@ -2528,13 +2528,13 @@ lemma x2611_12360_table1_aux29 (b: ℝ) (hl: ((262 / 39): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((323 / 39): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 2 0 1 [(0,-1),(3,1),(17,19),(18,21),(19,23),(9,7),(4,2),(5,3),(7,5),(15,16),(11,10),(13,13),(16,18),(2,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux30 (b: ℝ) (hl: ((346 / 39): ℝ) ≤ b) (hr: b ≤ ((2551 / 234): ℝ)) :
     x2611_12360_gap 17 (Set.range (fun k: Fin 22 => ((-((2 / 3): ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (17: ℝ)))) ≤ ((133 / 39): ℝ):= by
   have H:= x2611_12360_table1_aux6 17 22 ((2 / 3)) b ((133 / 39)) (by norm_num)
@@ -2548,13 +2548,13 @@ lemma x2611_12360_table1_aux30 (b: ℝ) (hl: ((346 / 39): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((118 / 13): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 18 0 1 [(10,-13),(14,-7),(12,-10),(9,-14),(3,-20),(4,-19),(13,-8),(17,-1),(18,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((122 / 13): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((2239 / 234): ℝ)
       · have hr:= hm
@@ -2562,13 +2562,13 @@ lemma x2611_12360_table1_aux30 (b: ℝ) (hl: ((346 / 39): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((2239 / 234): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 1 0 1 [(10,9),(12,12),(15,17),(21,29),(0,0),(4,3),(6,5),(1,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((125 / 13): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((406 / 39): ℝ)
     · have hr:= hm
@@ -2578,13 +2578,13 @@ lemma x2611_12360_table1_aux30 (b: ℝ) (hl: ((346 / 39): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((131 / 13): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 10 0 1 [(15,8),(16,10),(17,12),(13,5),(8,-2),(7,-3),(4,-6),(10,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((406 / 39): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((418 / 39): ℝ)
       · have hr:= hm
@@ -2592,13 +2592,13 @@ lemma x2611_12360_table1_aux30 (b: ℝ) (hl: ((346 / 39): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((418 / 39): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 8 0 1 [(2,-6),(3,-5),(4,-4),(0,-7),(9,2),(11,5),(8,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux31 (b: ℝ) (hl: ((2551 / 234): ℝ) ≤ b) (hr: b ≤ ((170 / 13): ℝ)) :
     x2611_12360_gap 17 (Set.range (fun k: Fin 22 => ((-((2 / 3): ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (17: ℝ)))) ≤ ((133 / 39): ℝ):= by
   have H:= x2611_12360_table1_aux6 17 22 ((2 / 3)) b ((133 / 39)) (by norm_num)
@@ -2612,13 +2612,13 @@ lemma x2611_12360_table1_aux31 (b: ℝ) (hl: ((2551 / 234): ℝ) ≤ b) (hr: b �
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((427 / 39): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 7 0 1 [(2,-5),(3,-4),(5,-2),(13,9),(9,3),(11,6),(14,11),(20,23),(19,21),(16,15),(7,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((445 / 39): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((458 / 39): ℝ)
       · have hr:= hm
@@ -2626,13 +2626,13 @@ lemma x2611_12360_table1_aux31 (b: ℝ) (hl: ((2551 / 234): ℝ) ≤ b) (hr: b �
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((458 / 39): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 10 0 1 [(7,-4),(1,-10),(2,-9),(11,2),(15,9),(16,11),(8,-2),(12,4),(10,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((470 / 39): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((4345 / 351): ℝ)
     · have hr:= hm
@@ -2642,13 +2642,13 @@ lemma x2611_12360_table1_aux31 (b: ℝ) (hl: ((2551 / 234): ℝ) ≤ b) (hr: b �
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((2863 / 234): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 19 0 1 [(14,-10),(15,-8),(16,-6),(21,5),(12,-13),(10,-16),(13,-11),(19,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((4345 / 351): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((497 / 39): ℝ)
       · have hr:= hm
@@ -2656,13 +2656,13 @@ lemma x2611_12360_table1_aux31 (b: ℝ) (hl: ((2551 / 234): ℝ) ≤ b) (hr: b �
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((497 / 39): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 14 0 1 [(15,2),(11,-5),(6,-12),(5,-13),(2,-16),(8,-9),(13,-1),(14,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux32 (b: ℝ) (hl: ((170 / 13): ℝ) ≤ b) (hr: b ≤ ((2172 / 143): ℝ)) :
     x2611_12360_gap 17 (Set.range (fun k: Fin 22 => ((-((2 / 3): ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (17: ℝ)))) ≤ ((133 / 39): ℝ):= by
   have H:= x2611_12360_table1_aux6 17 22 ((2 / 3)) b ((133 / 39)) (by norm_num)
@@ -2676,13 +2676,13 @@ lemma x2611_12360_table1_aux32 (b: ℝ) (hl: ((170 / 13): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((174 / 13): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 7 0 1 [(9,3),(6,-1),(0,-7),(1,-6),(15,14),(20,25),(7,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((3175 / 234): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((4813 / 351): ℝ)
       · have hr:= hm
@@ -2690,13 +2690,13 @@ lemma x2611_12360_table1_aux32 (b: ℝ) (hl: ((170 / 13): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((4813 / 351): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 14 0 1 [(5,-14),(0,-19),(1,-18),(2,-17),(11,-5),(7,-11),(9,-8),(12,-3),(18,9),(17,7),(14,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((183 / 13): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((574 / 39): ℝ)
     · have hr:= hm
@@ -2706,13 +2706,13 @@ lemma x2611_12360_table1_aux32 (b: ℝ) (hl: ((170 / 13): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((562 / 39): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 10 0 1 [(19,18),(21,23),(5,-7),(11,2),(4,-8),(7,-4),(9,-1),(13,6),(14,8),(6,-5),(10,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((574 / 39): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((4033 / 273): ℝ)
       · have hr:= hm
@@ -2720,13 +2720,13 @@ lemma x2611_12360_table1_aux32 (b: ℝ) (hl: ((170 / 13): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((4033 / 273): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 14 0 1 [(19,11),(21,16),(10,-7),(8,-10),(11,-5),(17,7),(12,-3),(13,-1),(14,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux33 (b: ℝ) (hl: ((2172 / 143): ℝ) ≤ b) (hr: b ≤ (17: ℝ)) :
     x2611_12360_gap 17 (Set.range (fun k: Fin 22 => ((-((2 / 3): ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (17: ℝ)))) ≤ ((133 / 39): ℝ):= by
   have H:= x2611_12360_table1_aux6 17 22 ((2 / 3)) b ((133 / 39)) (by norm_num)
@@ -2738,7 +2738,7 @@ lemma x2611_12360_table1_aux33 (b: ℝ) (hl: ((2172 / 143): ℝ) ≤ b) (hr: b �
       · norm_num
       · simp
       · norm_num [List.isChain_cons,List.isChain_nil]
-        all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+        all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((601 / 39): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((614 / 39): ℝ)
       · have hr:= hm
@@ -2746,13 +2746,13 @@ lemma x2611_12360_table1_aux33 (b: ℝ) (hl: ((2172 / 143): ℝ) ≤ b) (hr: b �
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((614 / 39): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 9 0 1 [(18,18),(20,23),(4,-7),(10,2),(3,-8),(6,-4),(8,-1),(12,6),(13,8),(5,-5),(9,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((626 / 39): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((7088 / 429): ℝ)
     · have hr:= hm
@@ -2762,13 +2762,13 @@ lemma x2611_12360_table1_aux33 (b: ℝ) (hl: ((2172 / 143): ℝ) ≤ b) (hr: b �
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((4397 / 273): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 13 0 1 [(18,11),(20,16),(9,-7),(7,-10),(10,-5),(16,7),(11,-3),(12,-1),(13,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((7088 / 429): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((653 / 39): ℝ)
       · have hr:= hm
@@ -2776,13 +2776,13 @@ lemma x2611_12360_table1_aux33 (b: ℝ) (hl: ((2172 / 143): ℝ) ≤ b) (hr: b �
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((653 / 39): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 5 0 1 [(10,8),(11,10),(12,12),(8,5),(3,-2),(2,-3),(9,7),(5,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux34: x2611_12360_G 17 22 ((2 / 3): ℝ) ≤ ((133 / 39): ℝ):= by
   apply x2611_12360_table1_aux4 17 22 ((2 / 3)) ((133 / 39)) (by norm_num)
   intro b hl hr
@@ -2859,13 +2859,13 @@ lemma x2611_12360_table1_aux36 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((87 / 2
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((11 / 70): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 4 0 1 [(11,4),(12,5),(3,0),(2,0),(9,3),(7,2),(10,4),(4,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((3 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((19 / 14): ℝ)
       · have hr:= hm
@@ -2873,13 +2873,13 @@ lemma x2611_12360_table1_aux36 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((87 / 2
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((19 / 14): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 3 0 1 [(10,4),(11,5),(2,0),(1,0),(8,3),(6,2),(9,4),(3,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((39 / 20): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((63 / 20): ℝ)
     · have hr:= hm
@@ -2889,13 +2889,13 @@ lemma x2611_12360_table1_aux36 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((87 / 2
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((179 / 70): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 1 0 1 [(0,0),(7,3),(5,2),(8,4),(2,1),(9,5),(10,6),(1,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((63 / 20): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((263 / 70): ℝ)
       · have hr:= hm
@@ -2903,13 +2903,13 @@ lemma x2611_12360_table1_aux36 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((87 / 2
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((263 / 70): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 21 0 1 [(6,-18),(4,-19),(7,-17),(1,-20),(8,-16),(9,-15),(10,-14),(16,-7),(18,-4),(21,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux37 (b: ℝ) (hl: ((87 / 20): ℝ) ≤ b) (hr: b ≤ ((121 / 14): ℝ)) :
     x2611_12360_gap 17 (Set.range (fun k: Fin 22 => ((-((3 / 5): ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (17: ℝ)))) ≤ ((39 / 10): ℝ):= by
   have H:= x2611_12360_table1_aux6 17 22 ((3 / 5)) b ((39 / 10)) (by norm_num)
@@ -2923,13 +2923,13 @@ lemma x2611_12360_table1_aux37 (b: ℝ) (hl: ((87 / 20): ℝ) ≤ b) (hr: b ≤ 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((347 / 70): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 20 0 1 [(5,-18),(3,-19),(6,-17),(0,-20),(7,-16),(8,-15),(9,-14),(15,-7),(17,-4),(20,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((111 / 20): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((431 / 70): ℝ)
       · have hr:= hm
@@ -2937,13 +2937,13 @@ lemma x2611_12360_table1_aux37 (b: ℝ) (hl: ((87 / 20): ℝ) ≤ b) (hr: b ≤ 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((431 / 70): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 12 0 1 [(15,4),(21,14),(14,3),(16,6),(19,11),(12,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((437 / 70): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((521 / 70): ℝ)
     · have hr:= hm
@@ -2953,13 +2953,13 @@ lemma x2611_12360_table1_aux37 (b: ℝ) (hl: ((87 / 20): ℝ) ≤ b) (hr: b ≤ 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((139 / 20): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 11 0 1 [(14,4),(19,12),(20,14),(13,3),(15,6),(12,2),(18,11),(11,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((521 / 70): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((161 / 20): ℝ)
       · have hr:= hm
@@ -2967,13 +2967,13 @@ lemma x2611_12360_table1_aux37 (b: ℝ) (hl: ((87 / 20): ℝ) ≤ b) (hr: b ≤ 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((161 / 20): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 10 0 1 [(13,4),(18,12),(19,14),(21,18),(14,6),(11,2),(17,11),(10,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux38 (b: ℝ) (hl: ((121 / 14): ℝ) ≤ b) (hr: b ≤ ((857 / 70): ℝ)) :
     x2611_12360_gap 17 (Set.range (fun k: Fin 22 => ((-((3 / 5): ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (17: ℝ)))) ≤ ((39 / 10): ℝ):= by
   have H:= x2611_12360_table1_aux6 17 22 ((3 / 5)) b ((39 / 10)) (by norm_num)
@@ -2987,13 +2987,13 @@ lemma x2611_12360_table1_aux38 (b: ℝ) (hl: ((121 / 14): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((37 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 9 0 1 [(12,4),(17,12),(18,14),(20,18),(13,6),(10,2),(16,11),(9,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((689 / 70): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((823 / 80): ℝ)
       · have hr:= hm
@@ -3001,13 +3001,13 @@ lemma x2611_12360_table1_aux38 (b: ℝ) (hl: ((121 / 14): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((823 / 80): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 16 0 1 [(10,-9),(14,-3),(2,-17),(3,-16),(5,-14),(16,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((211 / 20): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((919 / 80): ℝ)
     · have hr:= hm
@@ -3017,13 +3017,13 @@ lemma x2611_12360_table1_aux38 (b: ℝ) (hl: ((121 / 14): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((773 / 70): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 10 0 1 [(12,3),(15,8),(9,-1),(1,-9),(8,-2),(2,-8),(3,-7),(4,-6),(10,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((919 / 80): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((47 / 4): ℝ)
       · have hr:= hm
@@ -3031,13 +3031,13 @@ lemma x2611_12360_table1_aux38 (b: ℝ) (hl: ((121 / 14): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((47 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 16 0 1 [(18,4),(11,-8),(8,-12),(14,-3),(7,-13),(10,-9),(15,-1),(16,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux39 (b: ℝ) (hl: ((857 / 70): ℝ) ≤ b) (hr: b ≤ ((1109 / 70): ℝ)) :
     x2611_12360_gap 17 (Set.range (fun k: Fin 22 => ((-((3 / 5): ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (17: ℝ)))) ≤ ((39 / 10): ℝ):= by
   have H:= x2611_12360_table1_aux6 17 22 ((3 / 5)) b ((39 / 10)) (by norm_num)
@@ -3051,13 +3051,13 @@ lemma x2611_12360_table1_aux39 (b: ℝ) (hl: ((857 / 70): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((203 / 16): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 14 0 1 [(21,14),(20,12),(16,4),(10,-6),(7,-10),(0,-17),(1,-16),(3,-14),(14,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((133 / 10): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((949 / 70): ℝ)
       · have hr:= hm
@@ -3065,13 +3065,13 @@ lemma x2611_12360_table1_aux39 (b: ℝ) (hl: ((857 / 70): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((949 / 70): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 10 0 1 [(13,5),(7,-4),(14,7),(15,9),(6,-5),(5,-6),(12,4),(10,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((283 / 20): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((1033 / 70): ℝ)
     · have hr:= hm
@@ -3081,13 +3081,13 @@ lemma x2611_12360_table1_aux39 (b: ℝ) (hl: ((857 / 70): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((205 / 14): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 9 0 1 [(12,5),(20,21),(13,7),(14,9),(15,11),(21,24),(9,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((1033 / 70): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((307 / 20): ℝ)
       · have hr:= hm
@@ -3095,13 +3095,13 @@ lemma x2611_12360_table1_aux39 (b: ℝ) (hl: ((857 / 70): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((307 / 20): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 4 0 1 [(7,4),(12,12),(13,14),(15,18),(8,6),(5,2),(11,11),(4,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux40 (b: ℝ) (hl: ((1109 / 70): ℝ) ≤ b) (hr: b ≤ (17: ℝ)) :
     x2611_12360_gap 17 (Set.range (fun k: Fin 22 => ((-((3 / 5): ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (17: ℝ)))) ≤ ((39 / 10): ℝ):= by
   have H:= x2611_12360_table1_aux6 17 22 ((3 / 5)) b ((39 / 10)) (by norm_num)
@@ -3111,7 +3111,7 @@ lemma x2611_12360_table1_aux40 (b: ℝ) (hl: ((1109 / 70): ℝ) ≤ b) (hr: b �
     · norm_num
     · simp
     · norm_num [List.isChain_cons,List.isChain_nil]
-      all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+      all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((1117 / 70): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((331 / 20): ℝ)
     · have hr:= hm
@@ -3119,13 +3119,13 @@ lemma x2611_12360_table1_aux40 (b: ℝ) (hl: ((1109 / 70): ℝ) ≤ b) (hr: b �
       · norm_num
       · simp
       · norm_num [List.isChain_cons,List.isChain_nil]
-        all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+        all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((331 / 20): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       apply H 3 0 1 [(6,4),(11,12),(12,14),(14,18),(7,6),(4,2),(10,11),(3,1)]
       · norm_num
       · simp
       · norm_num [List.isChain_cons,List.isChain_nil]
-        all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+        all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux41: x2611_12360_G 17 22 ((3 / 5): ℝ) ≤ ((39 / 10): ℝ):= by
   apply x2611_12360_table1_aux4 17 22 ((3 / 5)) ((39 / 10)) (by norm_num)
   intro b hl hr
@@ -3190,13 +3190,13 @@ lemma x2611_12360_table1_aux43 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ (6: ℝ)
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: (1: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 11 0 1 [(10,-5),(16,33),(13,12),(12,6),(3,-27),(7,-17),(9,-9),(8,-13),(11,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: (2: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ (3: ℝ)
       · have hr:= hm
@@ -3204,13 +3204,13 @@ lemma x2611_12360_table1_aux43 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ (6: ℝ)
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: (3: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 15 0 1 [(14,-7),(20,43),(17,16),(16,8),(7,-43),(11,-25),(13,-13),(12,-19),(15,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: (4: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ (5: ℝ)
     · have hr:= hm
@@ -3220,13 +3220,13 @@ lemma x2611_12360_table1_aux43 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ (6: ℝ)
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((35 / 8): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 3 0 1 [(4,2),(17,70),(16,62),(19,88),(18,79),(9,19),(13,41),(15,55),(3,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: (5: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((17 / 3): ℝ)
       · have hr:= hm
@@ -3234,13 +3234,13 @@ lemma x2611_12360_table1_aux43 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ (6: ℝ)
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((17 / 3): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 17 0 1 [(5,-66),(6,-63),(18,9),(21,38),(20,28),(11,-41),(15,-15),(17,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux44 (b: ℝ) (hl: (6: ℝ) ≤ b) (hr: b ≤ ((43 / 3): ℝ)) :
     x2611_12360_gap 29 (Set.range (fun k: Fin 22 => ((-(7: ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (29: ℝ)))) ≤ (6: ℝ):= by
   have H:= x2611_12360_table1_aux6 29 22 (7) b (6) (by norm_num)
@@ -3254,13 +3254,13 @@ lemma x2611_12360_table1_aux44 (b: ℝ) (hl: (6: ℝ) ≤ b) (hr: b ≤ ((43 / 3
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((22 / 3): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 10 0 1 [(7,-13),(8,-9),(2,-25),(5,-19),(6,-16),(13,18),(11,6),(12,12),(10,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((25 / 3): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((28 / 3): ℝ)
       · have hr:= hm
@@ -3268,13 +3268,13 @@ lemma x2611_12360_table1_aux44 (b: ℝ) (hl: (6: ℝ) ≤ b) (hr: b ≤ ((43 / 3
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((28 / 3): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 14 0 1 [(11,-19),(12,-13),(6,-41),(9,-29),(10,-24),(17,24),(15,8),(16,16),(14,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((31 / 3): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((37 / 3): ℝ)
     · have hr:= hm
@@ -3284,13 +3284,13 @@ lemma x2611_12360_table1_aux44 (b: ℝ) (hl: (6: ℝ) ≤ b) (hr: b ≤ ((43 / 3
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((34 / 3): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 21 0 1 [(19,-20),(20,-10),(18,-29),(15,-54),(16,-46),(10,-86),(13,-68),(14,-61),(21,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((37 / 3): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((40 / 3): ℝ)
       · have hr:= hm
@@ -3298,13 +3298,13 @@ lemma x2611_12360_table1_aux44 (b: ℝ) (hl: (6: ℝ) ≤ b) (hr: b ≤ ((43 / 3
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((40 / 3): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 7 0 1 [(19,81),(20,91),(14,39),(17,63),(2,-13),(4,-9),(3,-11),(6,-3),(5,-6),(8,5),(7,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux45 (b: ℝ) (hl: ((43 / 3): ℝ) ≤ b) (hr: b ≤ ((62 / 3): ℝ)) :
     x2611_12360_gap 29 (Set.range (fun k: Fin 22 => ((-(7: ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (29: ℝ)))) ≤ (6: ℝ):= by
   have H:= x2611_12360_table1_aux6 29 22 (7) b (6) (by norm_num)
@@ -3318,13 +3318,13 @@ lemma x2611_12360_table1_aux45 (b: ℝ) (hl: ((43 / 3): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: (15: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 8 0 1 [(7,-4),(10,10),(9,5),(15,43),(12,22),(11,16),(2,-17),(6,-7),(8,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: (16: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ (17: ℝ)
       · have hr:= hm
@@ -3332,13 +3332,13 @@ lemma x2611_12360_table1_aux45 (b: ℝ) (hl: ((43 / 3): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: (17: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 14 0 1 [(13,-7),(19,43),(16,16),(15,8),(6,-43),(10,-25),(12,-13),(11,-19),(14,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: (18: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((59 / 3): ℝ)
     · have hr:= hm
@@ -3348,13 +3348,13 @@ lemma x2611_12360_table1_aux45 (b: ℝ) (hl: ((43 / 3): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: (19: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 0 0 1 [(1,1),(8,21),(14,57),(16,73),(15,65),(18,91),(3,5),(0,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((59 / 3): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ (20: ℝ)
       · have hr:= hm
@@ -3362,13 +3362,13 @@ lemma x2611_12360_table1_aux45 (b: ℝ) (hl: ((43 / 3): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: (20: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 10 0 1 [(16,42),(18,60),(17,51),(20,80),(5,-21),(2,-28),(3,-26),(10,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux46 (b: ℝ) (hl: ((62 / 3): ℝ) ≤ b) (hr: b ≤ ((85 / 3): ℝ)) :
     x2611_12360_gap 29 (Set.range (fun k: Fin 22 => ((-(7: ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (29: ℝ)))) ≤ (6: ℝ):= by
   have H:= x2611_12360_table1_aux6 29 22 (7) b (6) (by norm_num)
@@ -3382,13 +3382,13 @@ lemma x2611_12360_table1_aux46 (b: ℝ) (hl: ((62 / 3): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: (21: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 12 0 1 [(10,-12),(11,-6),(9,-17),(6,-30),(7,-26),(1,-42),(4,-36),(5,-33),(12,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((67 / 3): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((70 / 3): ℝ)
       · have hr:= hm
@@ -3396,13 +3396,13 @@ lemma x2611_12360_table1_aux46 (b: ℝ) (hl: ((62 / 3): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((70 / 3): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 16 0 1 [(14,-16),(15,-8),(13,-23),(10,-42),(11,-36),(5,-64),(8,-52),(9,-47),(16,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((73 / 3): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((79 / 3): ℝ)
     · have hr:= hm
@@ -3412,13 +3412,13 @@ lemma x2611_12360_table1_aux46 (b: ℝ) (hl: ((62 / 3): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((76 / 3): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 17 0 1 [(14,-25),(15,-17),(9,-57),(12,-39),(13,-32),(20,30),(18,10),(19,20),(17,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((79 / 3): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((82 / 3): ℝ)
       · have hr:= hm
@@ -3426,13 +3426,13 @@ lemma x2611_12360_table1_aux46 (b: ℝ) (hl: ((62 / 3): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((82 / 3): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 16 0 1 [(1,-76),(3,-72),(2,-74),(5,-66),(10,-43),(15,-8),(21,50),(18,19),(19,29),(13,-23),(16,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux47 (b: ℝ) (hl: ((85 / 3): ℝ) ≤ b) (hr: b ≤ (29: ℝ)) :
     x2611_12360_gap 29 (Set.range (fun k: Fin 22 => ((-(7: ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (29: ℝ)))) ≤ (6: ℝ):= by
   have H:= x2611_12360_table1_aux6 29 22 (7) b (6) (by norm_num)
@@ -3440,7 +3440,7 @@ lemma x2611_12360_table1_aux47 (b: ℝ) (hl: ((85 / 3): ℝ) ≤ b) (hr: b ≤ (
   · norm_num
   · simp
   · norm_num [List.isChain_cons,List.isChain_nil]
-    all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+    all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux48: x2611_12360_G 29 22 (7: ℝ) ≤ (6: ℝ):= by
   apply x2611_12360_table1_aux4 29 22 (7) (6) (by norm_num)
   intro b hl hr
@@ -3505,13 +3505,13 @@ lemma x2611_12360_table1_aux50 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((71 / 1
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((1 / 6): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 10 0 1 [(9,-9),(5,-36),(8,-17),(2,-46),(4,-40),(7,-24),(18,109),(19,127),(20,146),(10,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((2 / 3): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((7 / 6): ℝ)
       · have hr:= hm
@@ -3519,13 +3519,13 @@ lemma x2611_12360_table1_aux50 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((71 / 1
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((7 / 6): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 10 0 1 [(6,-31),(9,-9),(3,-44),(5,-36),(8,-17),(19,127),(20,146),(21,166),(11,11),(10,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((5 / 3): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((8 / 3): ℝ)
     · have hr:= hm
@@ -3535,13 +3535,13 @@ lemma x2611_12360_table1_aux50 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((71 / 1
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((13 / 6): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 12 0 1 [(11,-11),(7,-46),(10,-21),(0,-70),(6,-52),(9,-30),(20,125),(21,145),(8,-38),(12,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((8 / 3): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((19 / 6): ℝ)
       · have hr:= hm
@@ -3549,13 +3549,13 @@ lemma x2611_12360_table1_aux50 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((71 / 1
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((19 / 6): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 14 0 1 [(13,-13),(6,-78),(0,-96),(12,-25),(8,-64),(11,-36),(5,-83),(7,-71),(15,15),(14,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux51 (b: ℝ) (hl: ((71 / 18): ℝ) ≤ b) (hr: b ≤ ((143 / 18): ℝ)) :
     x2611_12360_gap 29 (Set.range (fun k: Fin 22 => ((-(14: ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (29: ℝ)))) ≤ ((17 / 3): ℝ):= by
   have H:= x2611_12360_table1_aux6 29 22 (14) b ((17 / 3)) (by norm_num)
@@ -3569,13 +3569,13 @@ lemma x2611_12360_table1_aux51 (b: ℝ) (hl: ((71 / 18): ℝ) ≤ b) (hr: b ≤ 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((25 / 6): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 7 0 1 [(1,-24),(13,59),(9,16),(12,47),(6,-6),(8,8),(16,102),(15,87),(14,73),(7,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((89 / 18): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((31 / 6): ℝ)
       · have hr:= hm
@@ -3583,13 +3583,13 @@ lemma x2611_12360_table1_aux51 (b: ℝ) (hl: ((71 / 18): ℝ) ≤ b) (hr: b ≤ 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((31 / 6): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 8 0 1 [(2,-30),(14,65),(10,18),(13,52),(7,-7),(9,9),(17,111),(16,95),(15,80),(8,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((107 / 18): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((125 / 18): ℝ)
     · have hr:= hm
@@ -3599,13 +3599,13 @@ lemma x2611_12360_table1_aux51 (b: ℝ) (hl: ((71 / 18): ℝ) ≤ b) (hr: b ≤ 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((37 / 6): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 17 0 1 [(16,-16),(9,-102),(3,-138),(15,-31),(11,-82),(14,-45),(8,-110),(10,-92),(18,18),(17,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((125 / 18): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((43 / 6): ℝ)
       · have hr:= hm
@@ -3613,13 +3613,13 @@ lemma x2611_12360_table1_aux51 (b: ℝ) (hl: ((71 / 18): ℝ) ≤ b) (hr: b ≤ 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((43 / 6): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 19 0 1 [(18,-18),(17,-35),(10,-128),(4,-170),(16,-51),(12,-106),(15,-66),(9,-137),(11,-117),(19,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux52 (b: ℝ) (hl: ((143 / 18): ℝ) ≤ b) (hr: b ≤ ((79 / 6): ℝ)) :
     x2611_12360_gap 29 (Set.range (fun k: Fin 22 => ((-(14: ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (29: ℝ)))) ≤ ((17 / 3): ℝ):= by
   have H:= x2611_12360_table1_aux6 29 22 (14) b ((17 / 3)) (by norm_num)
@@ -3633,13 +3633,13 @@ lemma x2611_12360_table1_aux52 (b: ℝ) (hl: ((143 / 18): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((26 / 3): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 21 0 1 [(8,-186),(12,-146),(19,-39),(18,-57),(4,-210),(7,-193),(17,-74),(13,-133),(16,-90),(21,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((55 / 6): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((179 / 18): ℝ)
       · have hr:= hm
@@ -3647,13 +3647,13 @@ lemma x2611_12360_table1_aux52 (b: ℝ) (hl: ((143 / 18): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((179 / 18): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 8 0 1 [(2,-31),(6,-14),(3,-28),(9,9),(13,53),(4,-24),(0,-33),(1,-32),(8,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((32 / 3): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((107 / 9): ℝ)
     · have hr:= hm
@@ -3663,13 +3663,13 @@ lemma x2611_12360_table1_aux52 (b: ℝ) (hl: ((143 / 18): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((100 / 9): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 10 0 1 [(14,48),(8,-18),(0,-52),(1,-51),(2,-49),(9,-9),(15,63),(3,-46),(7,-25),(4,-42),(10,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((107 / 9): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((115 / 9): ℝ)
       · have hr:= hm
@@ -3677,13 +3677,13 @@ lemma x2611_12360_table1_aux52 (b: ℝ) (hl: ((143 / 18): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((115 / 9): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 21 0 1 [(17,-75),(20,-20),(0,-222),(2,-219),(3,-216),(4,-212),(8,-187),(11,-158),(21,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux53 (b: ℝ) (hl: ((79 / 6): ℝ) ≤ b) (hr: b ≤ ((160 / 9): ℝ)) :
     x2611_12360_gap 29 (Set.range (fun k: Fin 22 => ((-(14: ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (29: ℝ)))) ≤ ((17 / 3): ℝ):= by
   have H:= x2611_12360_table1_aux6 29 22 (14) b ((17 / 3)) (by norm_num)
@@ -3697,13 +3697,13 @@ lemma x2611_12360_table1_aux53 (b: ℝ) (hl: ((79 / 6): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((125 / 9): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 10 0 1 [(7,-26),(13,35),(17,95),(1,-52),(3,-47),(4,-43),(5,-38),(9,-9),(12,23),(6,-32),(10,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((133 / 9): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((269 / 18): ℝ)
       · have hr:= hm
@@ -3711,13 +3711,13 @@ lemma x2611_12360_table1_aux53 (b: ℝ) (hl: ((79 / 6): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((269 / 18): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 13 0 1 [(7,-61),(11,-24),(8,-53),(14,14),(18,78),(2,-85),(4,-78),(5,-73),(6,-67),(13,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((142 / 9): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((151 / 9): ℝ)
     · have hr:= hm
@@ -3727,13 +3727,13 @@ lemma x2611_12360_table1_aux53 (b: ℝ) (hl: ((79 / 6): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((287 / 18): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 14 0 1 [(8,-67),(12,-26),(9,-58),(15,15),(19,83),(3,-96),(5,-87),(6,-81),(7,-74),(14,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((151 / 9): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((305 / 18): ℝ)
       · have hr:= hm
@@ -3741,13 +3741,13 @@ lemma x2611_12360_table1_aux53 (b: ℝ) (hl: ((79 / 6): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((305 / 18): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 15 0 1 [(9,-73),(13,-28),(10,-63),(16,16),(20,88),(4,-107),(6,-96),(7,-89),(8,-81),(15,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux54 (b: ℝ) (hl: ((160 / 9): ℝ) ≤ b) (hr: b ≤ ((65 / 3): ℝ)) :
     x2611_12360_gap 29 (Set.range (fun k: Fin 22 => ((-(14: ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (29: ℝ)))) ≤ ((17 / 3): ℝ):= by
   have H:= x2611_12360_table1_aux6 29 22 (14) b ((17 / 3)) (by norm_num)
@@ -3761,13 +3761,13 @@ lemma x2611_12360_table1_aux54 (b: ℝ) (hl: ((160 / 9): ℝ) ≤ b) (hr: b ≤ 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((323 / 18): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 16 0 1 [(10,-79),(14,-30),(11,-68),(17,17),(21,93),(5,-118),(7,-105),(8,-97),(9,-88),(16,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((169 / 9): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((341 / 18): ℝ)
       · have hr:= hm
@@ -3775,13 +3775,13 @@ lemma x2611_12360_table1_aux54 (b: ℝ) (hl: ((160 / 9): ℝ) ≤ b) (hr: b ≤ 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((341 / 18): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 17 0 1 [(11,-85),(15,-32),(12,-73),(18,18),(16,-16),(8,-114),(9,-105),(10,-95),(17,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((178 / 9): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((62 / 3): ℝ)
     · have hr:= hm
@@ -3791,13 +3791,13 @@ lemma x2611_12360_table1_aux54 (b: ℝ) (hl: ((160 / 9): ℝ) ≤ b) (hr: b ≤ 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((119 / 6): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 18 0 1 [(12,-91),(16,-34),(13,-78),(6,-147),(7,-140),(9,-123),(10,-113),(11,-102),(15,-49),(18,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((62 / 3): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((125 / 6): ℝ)
       · have hr:= hm
@@ -3805,13 +3805,13 @@ lemma x2611_12360_table1_aux54 (b: ℝ) (hl: ((160 / 9): ℝ) ≤ b) (hr: b ≤ 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((125 / 6): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 17 0 1 [(14,-47),(7,-123),(8,-115),(10,-96),(11,-85),(12,-73),(16,-16),(19,37),(13,-60),(17,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux55 (b: ℝ) (hl: ((65 / 3): ℝ) ≤ b) (hr: b ≤ ((77 / 3): ℝ)) :
     x2611_12360_gap 29 (Set.range (fun k: Fin 22 => ((-(14: ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (29: ℝ)))) ≤ ((17 / 3): ℝ):= by
   have H:= x2611_12360_table1_aux6 29 22 (14) b ((17 / 3)) (by norm_num)
@@ -3825,13 +3825,13 @@ lemma x2611_12360_table1_aux55 (b: ℝ) (hl: ((65 / 3): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((460 / 21): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 20 0 1 [(14,-103),(18,-38),(15,-88),(21,21),(19,-19),(11,-141),(12,-129),(13,-116),(20,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((205 / 9): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((481 / 21): ℝ)
       · have hr:= hm
@@ -3839,13 +3839,13 @@ lemma x2611_12360_table1_aux55 (b: ℝ) (hl: ((65 / 3): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((481 / 21): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 13 0 1 [(14,14),(21,138),(15,29),(19,98),(16,45),(9,-45),(10,-35),(12,-12),(13,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((71 / 3): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((74 / 3): ℝ)
     · have hr:= hm
@@ -3855,13 +3855,13 @@ lemma x2611_12360_table1_aux55 (b: ℝ) (hl: ((65 / 3): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((502 / 21): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 14 0 1 [(15,15),(5,-90),(4,-95),(0,-106),(3,-99),(16,31),(20,104),(17,48),(10,-49),(11,-38),(13,-13),(14,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((74 / 3): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((151 / 6): ℝ)
       · have hr:= hm
@@ -3869,13 +3869,13 @@ lemma x2611_12360_table1_aux55 (b: ℝ) (hl: ((65 / 3): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((151 / 6): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 15 0 1 [(16,16),(6,-99),(5,-105),(17,33),(21,110),(18,51),(11,-53),(14,-14),(15,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux56 (b: ℝ) (hl: ((77 / 3): ℝ) ≤ b) (hr: b ≤ (29: ℝ)) :
     x2611_12360_gap 29 (Set.range (fun k: Fin 22 => ((-(14: ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (29: ℝ)))) ≤ ((17 / 3): ℝ):= by
   have H:= x2611_12360_table1_aux6 29 22 (14) b ((17 / 3)) (by norm_num)
@@ -3887,7 +3887,7 @@ lemma x2611_12360_table1_aux56 (b: ℝ) (hl: ((77 / 3): ℝ) ≤ b) (hr: b ≤ (
       · norm_num
       · simp
       · norm_num [List.isChain_cons,List.isChain_nil]
-        all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+        all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((157 / 6): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((80 / 3): ℝ)
       · have hr:= hm
@@ -3895,13 +3895,13 @@ lemma x2611_12360_table1_aux56 (b: ℝ) (hl: ((77 / 3): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((80 / 3): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 3 0 1 [(0,-7),(6,16),(2,-3),(5,10),(10,51),(16,132),(17,149),(18,167),(3,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((163 / 6): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((169 / 6): ℝ)
     · have hr:= hm
@@ -3911,13 +3911,13 @@ lemma x2611_12360_table1_aux56 (b: ℝ) (hl: ((77 / 3): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((83 / 3): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 17 0 1 [(18,18),(19,37),(4,-144),(1,-154),(7,-125),(3,-148),(6,-132),(11,-86),(17,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((169 / 6): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((86 / 3): ℝ)
       · have hr:= hm
@@ -3925,13 +3925,13 @@ lemma x2611_12360_table1_aux56 (b: ℝ) (hl: ((77 / 3): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((86 / 3): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 7 0 1 [(12,51),(18,144),(19,163),(20,183),(0,-30),(8,9),(4,-18),(7,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux57: x2611_12360_G 29 22 (14: ℝ) ≤ ((17 / 3): ℝ):= by
   apply x2611_12360_table1_aux4 29 22 (14) ((17 / 3)) (by norm_num)
   intro b hl hr
@@ -4004,13 +4004,13 @@ lemma x2611_12360_table1_aux59 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((13 / 2
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((47 / 32): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 7 0 1 [(6,0),(5,0),(4,0),(3,0),(2,0),(8,1),(12,2),(15,3),(7,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((79 / 32): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((111 / 32): ℝ)
       · have hr:= hm
@@ -4018,13 +4018,13 @@ lemma x2611_12360_table1_aux59 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((13 / 2
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((111 / 32): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 0 0 1 [(5,1),(12,3),(17,5),(19,6),(14,4),(11,3),(3,1),(2,1),(1,1),(0,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((143 / 32): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((11 / 2): ℝ)
     · have hr:= hm
@@ -4034,13 +4034,13 @@ lemma x2611_12360_table1_aux59 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((13 / 2
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: (5: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 10 0 1 [(17,3),(12,1),(9,0),(14,2),(16,3),(8,0),(4,-1),(7,0),(10,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((11 / 2): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ (6: ℝ)
       · have hr:= hm
@@ -4048,13 +4048,13 @@ lemma x2611_12360_table1_aux59 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((13 / 2
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: (6: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 12 0 1 [(14,1),(6,-2),(2,-3),(5,-2),(8,-1),(15,2),(10,0),(7,-1),(12,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux60 (b: ℝ) (hl: ((13 / 2): ℝ) ≤ b) (hr: b ≤ ((19 / 2): ℝ)) :
     x2611_12360_gap 29 (Set.range (fun k: Fin 22 => ((-((1 / 4): ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (29: ℝ)))) ≤ ((23 / 4): ℝ):= by
   have H:= x2611_12360_table1_aux6 29 22 ((1 / 4)) b ((23 / 4)) (by norm_num)
@@ -4068,13 +4068,13 @@ lemma x2611_12360_table1_aux60 (b: ℝ) (hl: ((13 / 2): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: (7: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 6 0 1 [(13,3),(8,1),(5,0),(10,2),(12,3),(4,0),(0,-1),(3,0),(6,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((15 / 2): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((383 / 48): ℝ)
       · have hr:= hm
@@ -4082,13 +4082,13 @@ lemma x2611_12360_table1_aux60 (b: ℝ) (hl: ((13 / 2): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((383 / 48): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 3 0 1 [(8,2),(10,3),(12,4),(7,2),(9,3),(11,4),(3,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: (8: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((17 / 2): ℝ)
     · have hr:= hm
@@ -4098,13 +4098,13 @@ lemma x2611_12360_table1_aux60 (b: ℝ) (hl: ((13 / 2): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((407 / 48): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 6 0 1 [(8,1),(10,2),(2,-1),(7,1),(9,2),(11,3),(6,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((17 / 2): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ (9: ℝ)
       · have hr:= hm
@@ -4112,13 +4112,13 @@ lemma x2611_12360_table1_aux60 (b: ℝ) (hl: ((13 / 2): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: (9: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 20 0 1 [(5,-8),(7,-7),(9,-6),(4,-8),(1,-9),(6,-7),(8,-6),(10,-5),(17,-1),(20,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux61 (b: ℝ) (hl: ((19 / 2): ℝ) ≤ b) (hr: b ≤ ((229 / 18): ℝ)) :
     x2611_12360_gap 29 (Set.range (fun k: Fin 22 => ((-((1 / 4): ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (29: ℝ)))) ≤ ((23 / 4): ℝ):= by
   have H:= x2611_12360_table1_aux6 29 22 ((1 / 4)) b ((23 / 4)) (by norm_num)
@@ -4132,13 +4132,13 @@ lemma x2611_12360_table1_aux61 (b: ℝ) (hl: ((19 / 2): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: (10: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 15 0 1 [(18,2),(0,-7),(7,-4),(19,3),(14,0),(17,2),(8,-3),(15,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((103 / 10): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((21 / 2): ℝ)
       · have hr:= hm
@@ -4146,13 +4146,13 @@ lemma x2611_12360_table1_aux61 (b: ℝ) (hl: ((19 / 2): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((21 / 2): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 13 0 1 [(16,2),(7,-3),(14,1),(17,3),(4,-4),(6,-3),(18,4),(13,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((54 / 5): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((211 / 18): ℝ)
     · have hr:= hm
@@ -4162,13 +4162,13 @@ lemma x2611_12360_table1_aux61 (b: ℝ) (hl: ((19 / 2): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: (11: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 4 0 1 [(6,1),(13,5),(16,7),(11,4),(20,10),(17,8),(21,11),(12,5),(15,7),(2,0),(4,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((211 / 18): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((110 / 9): ℝ)
       · have hr:= hm
@@ -4176,13 +4176,13 @@ lemma x2611_12360_table1_aux61 (b: ℝ) (hl: ((19 / 2): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((110 / 9): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 2 0 1 [(11,5),(14,7),(9,4),(12,6),(19,11),(10,5),(13,7),(0,0),(2,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux62 (b: ℝ) (hl: ((229 / 18): ℝ) ≤ b) (hr: b ≤ ((807 / 40): ℝ)) :
     x2611_12360_gap 29 (Set.range (fun k: Fin 22 => ((-((1 / 4): ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (29: ℝ)))) ≤ ((23 / 4): ℝ):= by
   have H:= x2611_12360_table1_aux6 29 22 ((1 / 4)) b ((23 / 4)) (by norm_num)
@@ -4196,13 +4196,13 @@ lemma x2611_12360_table1_aux62 (b: ℝ) (hl: ((229 / 18): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((119 / 9): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 21 0 1 [(10,-8),(17,-3),(8,-9),(6,-10),(0,-13),(9,-8),(12,-6),(20,0),(21,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((247 / 18): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((128 / 9): ℝ)
       · have hr:= hm
@@ -4210,13 +4210,13 @@ lemma x2611_12360_table1_aux62 (b: ℝ) (hl: ((229 / 18): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((128 / 9): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 16 0 1 [(9,-5),(4,-8),(2,-9),(7,-6),(10,-4),(18,2),(19,3),(20,4),(21,5),(16,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((151 / 10): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((563 / 32): ℝ)
     · have hr:= hm
@@ -4226,13 +4226,13 @@ lemma x2611_12360_table1_aux62 (b: ℝ) (hl: ((229 / 18): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((163 / 10): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 19 0 1 [(21,2),(13,-5),(9,-8),(14,-4),(15,-3),(16,-2),(17,-1),(18,0),(19,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((563 / 32): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ (19: ℝ)
       · have hr:= hm
@@ -4240,13 +4240,13 @@ lemma x2611_12360_table1_aux62 (b: ℝ) (hl: ((229 / 18): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: (19: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 14 0 1 [(15,1),(18,4),(8,-5),(9,-4),(10,-3),(11,-2),(12,-1),(13,0),(14,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux63 (b: ℝ) (hl: ((807 / 40): ℝ) ≤ b) (hr: b ≤ ((911 / 32): ℝ)) :
     x2611_12360_gap 29 (Set.range (fun k: Fin 22 => ((-((1 / 4): ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (29: ℝ)))) ≤ ((23 / 4): ℝ):= by
   have H:= x2611_12360_table1_aux6 29 22 ((1 / 4)) b ((23 / 4)) (by norm_num)
@@ -4260,13 +4260,13 @@ lemma x2611_12360_table1_aux63 (b: ℝ) (hl: ((807 / 40): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((847 / 40): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 7 0 1 [(8,1),(9,2),(11,4),(14,7),(4,-2),(5,-1),(6,0),(7,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((887 / 40): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((927 / 40): ℝ)
       · have hr:= hm
@@ -4274,13 +4274,13 @@ lemma x2611_12360_table1_aux63 (b: ℝ) (hl: ((807 / 40): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((927 / 40): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 3 0 1 [(4,1),(5,2),(7,4),(10,7),(0,-2),(1,-1),(2,0),(3,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((967 / 40): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ (26: ℝ)
     · have hr:= hm
@@ -4290,13 +4290,13 @@ lemma x2611_12360_table1_aux63 (b: ℝ) (hl: ((807 / 40): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: (25: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 13 0 1 [(0,-13),(1,-12),(2,-11),(3,-10),(6,-7),(18,6),(17,5),(16,4),(15,3),(14,2),(13,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: (26: ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((136 / 5): ℝ)
       · have hr:= hm
@@ -4304,13 +4304,13 @@ lemma x2611_12360_table1_aux63 (b: ℝ) (hl: ((807 / 40): ℝ) ≤ b) (hr: b ≤
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((136 / 5): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 21 0 1 [(13,-10),(12,-11),(11,-12),(10,-13),(9,-14),(8,-15),(7,-16),(14,-8),(18,-3),(21,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux64 (b: ℝ) (hl: ((911 / 32): ℝ) ≤ b) (hr: b ≤ (29: ℝ)) :
     x2611_12360_gap 29 (Set.range (fun k: Fin 22 => ((-((1 / 4): ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (29: ℝ)))) ≤ ((23 / 4): ℝ):= by
   have H:= x2611_12360_table1_aux6 29 22 ((1 / 4)) b ((23 / 4)) (by norm_num)
@@ -4318,7 +4318,7 @@ lemma x2611_12360_table1_aux64 (b: ℝ) (hl: ((911 / 32): ℝ) ≤ b) (hr: b ≤
   · norm_num
   · simp
   · norm_num [List.isChain_cons,List.isChain_nil]
-    all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+    all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux65: x2611_12360_G 29 22 ((1 / 4): ℝ) ≤ ((23 / 4): ℝ):= by
   apply x2611_12360_table1_aux4 29 22 ((1 / 4)) ((23 / 4)) (by norm_num)
   intro b hl hr
@@ -4387,13 +4387,13 @@ lemma x2611_12360_table1_aux67 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((601 / 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((755 / 1056): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 7 0 1 [(12,47),(9,16),(18,136),(0,-24),(6,-6),(8,8),(21,194),(13,60),(16,103),(5,-11),(7,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((1235 / 1056): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((743 / 528): ℝ)
       · have hr:= hm
@@ -4401,13 +4401,13 @@ lemma x2611_12360_table1_aux67 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((601 / 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((743 / 528): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 19 0 1 [(15,-67),(18,-18),(9,-138),(14,-81),(11,-118),(2,-176),(8,-146),(10,-128),(19,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((983 / 528): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((133 / 48): ℝ)
     · have hr:= hm
@@ -4417,13 +4417,13 @@ lemma x2611_12360_table1_aux67 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((601 / 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((1223 / 528): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 21 0 1 [(17,-75),(20,-20),(11,-158),(16,-91),(13,-134),(4,-210),(10,-168),(12,-146),(21,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((133 / 48): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((401 / 132): ℝ)
       · have hr:= hm
@@ -4431,13 +4431,13 @@ lemma x2611_12360_table1_aux67 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((601 / 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((401 / 132): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 21 0 1 [(10,-169),(12,-147),(17,-75),(14,-121),(0,-219),(5,-206),(11,-158),(13,-134),(18,-57),(21,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux68 (b: ℝ) (hl: ((601 / 168): ℝ) ≤ b) (hr: b ≤ ((89 / 12): ℝ)) :
     x2611_12360_gap 29 (Set.range (fun k: Fin 22 => ((-((157 / 11): ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (29: ℝ)))) ≤ ((731 / 132): ℝ):= by
   have H:= x2611_12360_table1_aux6 29 22 ((157 / 11)) b ((731 / 132)) (by norm_num)
@@ -4451,13 +4451,13 @@ lemma x2611_12360_table1_aux68 (b: ℝ) (hl: ((601 / 168): ℝ) ≤ b) (hr: b �
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((7451 / 1848): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 17 0 1 [(12,-72),(14,-46),(19,36),(16,-16),(2,-142),(7,-119),(13,-59),(15,-31),(20,56),(17,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((8291 / 1848): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((679 / 132): ℝ)
       · have hr:= hm
@@ -4465,13 +4465,13 @@ lemma x2611_12360_table1_aux68 (b: ℝ) (hl: ((601 / 168): ℝ) ≤ b) (hr: b �
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((679 / 132): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 6 0 1 [(1,-18),(4,-10),(15,95),(17,127),(2,-16),(5,-5),(12,55),(16,111),(18,145),(6,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((739 / 132): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((859 / 132): ℝ)
     · have hr:= hm
@@ -4481,13 +4481,13 @@ lemma x2611_12360_table1_aux68 (b: ℝ) (hl: ((601 / 168): ℝ) ≤ b) (hr: b �
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((799 / 132): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 19 0 1 [(4,-173),(7,-156),(14,-82),(18,-18),(20,20),(8,-148),(3,-176),(6,-162),(17,-35),(19,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((859 / 132): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((919 / 132): ℝ)
       · have hr:= hm
@@ -4495,13 +4495,13 @@ lemma x2611_12360_table1_aux68 (b: ℝ) (hl: ((601 / 168): ℝ) ≤ b) (hr: b �
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((919 / 132): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 16 0 1 [(7,-104),(10,-78),(5,-116),(8,-96),(19,53),(21,93),(6,-110),(9,-87),(16,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux69 (b: ℝ) (hl: ((89 / 12): ℝ) ≤ b) (hr: b ≤ ((1459 / 132): ℝ)) :
     x2611_12360_gap 29 (Set.range (fun k: Fin 22 => ((-((157 / 11): ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (29: ℝ)))) ≤ ((731 / 132): ℝ):= by
   have H:= x2611_12360_table1_aux6 29 22 ((157 / 11)) b ((731 / 132)) (by norm_num)
@@ -4515,13 +4515,13 @@ lemma x2611_12360_table1_aux69 (b: ℝ) (hl: ((89 / 12): ℝ) ≤ b) (hr: b ≤ 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((1039 / 132): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 10 0 1 [(15,63),(13,35),(5,-38),(11,11),(18,113),(9,-9),(12,23),(7,-25),(10,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((1099 / 132): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((1159 / 132): ℝ)
       · have hr:= hm
@@ -4529,13 +4529,13 @@ lemma x2611_12360_table1_aux69 (b: ℝ) (hl: ((89 / 12): ℝ) ≤ b) (hr: b ≤ 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((1159 / 132): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 9 0 1 [(12,32),(17,105),(15,73),(7,-16),(13,45),(20,161),(11,21),(14,59),(9,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((1219 / 132): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((1339 / 132): ℝ)
     · have hr:= hm
@@ -4545,13 +4545,13 @@ lemma x2611_12360_table1_aux69 (b: ℝ) (hl: ((89 / 12): ℝ) ≤ b) (hr: b ≤ 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((1279 / 132): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 2 0 1 [(7,24),(16,129),(11,61),(14,99),(19,182),(17,146),(0,-2),(1,-1),(2,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((1339 / 132): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((1399 / 132): ℝ)
       · have hr:= hm
@@ -4559,13 +4559,13 @@ lemma x2611_12360_table1_aux69 (b: ℝ) (hl: ((89 / 12): ℝ) ≤ b) (hr: b ≤ 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((1399 / 132): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 13 0 1 [(16,44),(21,137),(1,-87),(2,-85),(3,-82),(4,-78),(9,-44),(18,79),(13,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux70 (b: ℝ) (hl: ((1459 / 132): ℝ) ≤ b) (hr: b ≤ ((25043 / 1320): ℝ)) :
     x2611_12360_gap 29 (Set.range (fun k: Fin 22 => ((-((157 / 11): ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (29: ℝ)))) ≤ ((731 / 132): ℝ):= by
   have H:= x2611_12360_table1_aux6 29 22 ((157 / 11)) b ((731 / 132)) (by norm_num)
@@ -4579,13 +4579,13 @@ lemma x2611_12360_table1_aux70 (b: ℝ) (hl: ((1459 / 132): ℝ) ≤ b) (hr: b �
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((9467 / 792): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 7 0 1 [(12,49),(8,8),(1,-26),(2,-24),(3,-21),(4,-17),(5,-12),(6,-6),(7,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((6959 / 528): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((15107 / 1056): ℝ)
       · have hr:= hm
@@ -4593,13 +4593,13 @@ lemma x2611_12360_table1_aux70 (b: ℝ) (hl: ((1459 / 132): ℝ) ≤ b) (hr: b �
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((15107 / 1056): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 17 0 1 [(13,-61),(6,-130),(7,-123),(8,-115),(9,-106),(10,-96),(11,-85),(12,-73),(17,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((8159 / 528): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((829 / 48): ℝ)
     · have hr:= hm
@@ -4609,13 +4609,13 @@ lemma x2611_12360_table1_aux70 (b: ℝ) (hl: ((1459 / 132): ℝ) ≤ b) (hr: b �
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((8639 / 528): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 16 0 1 [(21,94),(17,17),(9,-90),(11,-69),(12,-57),(13,-44),(14,-30),(15,-15),(16,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((829 / 48): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((23843 / 1320): ℝ)
       · have hr:= hm
@@ -4623,13 +4623,13 @@ lemma x2611_12360_table1_aux70 (b: ℝ) (hl: ((1459 / 132): ℝ) ≤ b) (hr: b �
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((23843 / 1320): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 18 0 1 [(19,19),(20,39),(10,-115),(12,-92),(14,-65),(15,-50),(16,-34),(17,-17),(18,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux71 (b: ℝ) (hl: ((25043 / 1320): ℝ) ≤ b) (hr: b ≤ ((13895 / 528): ℝ)) :
     x2611_12360_gap 29 (Set.range (fun k: Fin 22 => ((-((157 / 11): ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (29: ℝ)))) ≤ ((731 / 132): ℝ):= by
   have H:= x2611_12360_table1_aux6 29 22 ((157 / 11)) b ((731 / 132)) (by norm_num)
@@ -4643,13 +4643,13 @@ lemma x2611_12360_table1_aux71 (b: ℝ) (hl: ((25043 / 1320): ℝ) ≤ b) (hr: b
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((25643 / 1320): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 2 0 1 [(1,-2),(0,-3),(8,34),(15,118),(17,151),(18,169),(19,188),(20,208),(4,8),(3,4),(2,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((2675 / 132): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((2795 / 132): ℝ)
       · have hr:= hm
@@ -4657,13 +4657,13 @@ lemma x2611_12360_table1_aux71 (b: ℝ) (hl: ((25043 / 1320): ℝ) ≤ b) (hr: b
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((2795 / 132): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 9 0 1 [(8,-9),(7,-17),(6,-24),(5,-30),(4,-35),(12,34),(10,11),(9,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((265 / 12): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((12695 / 528): ℝ)
     · have hr:= hm
@@ -4673,13 +4673,13 @@ lemma x2611_12360_table1_aux71 (b: ℝ) (hl: ((25043 / 1320): ℝ) ≤ b) (hr: b
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((3035 / 132): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 10 0 1 [(9,-10),(4,-46),(0,-57),(8,-19),(16,82),(14,51),(13,37),(12,24),(11,12),(10,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((12695 / 528): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((3335 / 132): ℝ)
       · have hr:= hm
@@ -4687,13 +4687,13 @@ lemma x2611_12360_table1_aux71 (b: ℝ) (hl: ((25043 / 1320): ℝ) ≤ b) (hr: b
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((3335 / 132): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 18 0 1 [(17,-18),(16,-35),(15,-51),(14,-66),(9,-127),(5,-158),(13,-80),(21,61),(19,20),(18,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux72 (b: ℝ) (hl: ((13895 / 528): ℝ) ≤ b) (hr: b ≤ (29: ℝ)) :
     x2611_12360_gap 29 (Set.range (fun k: Fin 22 => ((-((157 / 11): ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (29: ℝ)))) ≤ ((731 / 132): ℝ):= by
   have H:= x2611_12360_table1_aux6 29 22 ((157 / 11)) b ((731 / 132)) (by norm_num)
@@ -4705,13 +4705,13 @@ lemma x2611_12360_table1_aux72 (b: ℝ) (hl: ((13895 / 528): ℝ) ≤ b) (hr: b 
       · norm_num
       · simp
       · norm_num [List.isChain_cons,List.isChain_nil]
-        all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+        all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((28979 / 1056): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       apply H 17 0 1 [(1,-157),(3,-151),(16,-17),(8,-119),(11,-88),(0,-158),(2,-154),(10,-99),(18,19),(17,1)]
       · norm_num
       · simp
       · norm_num [List.isChain_cons,List.isChain_nil]
-        all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+        all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((29459 / 1056): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((29939 / 1056): ℝ)
     · have hr:= hm
@@ -4719,7 +4719,7 @@ lemma x2611_12360_table1_aux72 (b: ℝ) (hl: ((13895 / 528): ℝ) ≤ b) (hr: b 
       · norm_num
       · simp
       · norm_num [List.isChain_cons,List.isChain_nil]
-        all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+        all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((29939 / 1056): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((30419 / 1056): ℝ)
       · have hr:= hm
@@ -4727,13 +4727,13 @@ lemma x2611_12360_table1_aux72 (b: ℝ) (hl: ((13895 / 528): ℝ) ≤ b) (hr: b 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((30419 / 1056): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 1 0 1 [(3,6),(5,16),(13,95),(21,237),(4,11),(6,23),(19,196),(1,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux73: x2611_12360_G 29 22 ((157 / 11): ℝ) ≤ ((731 / 132): ℝ):= by
   apply x2611_12360_table1_aux4 29 22 ((157 / 11)) ((731 / 132)) (by norm_num)
   intro b hl hr
@@ -4802,13 +4802,13 @@ lemma x2611_12360_table1_aux75 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((29 / 4
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((15 / 16): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 4 0 1 [(7,4),(16,28),(17,32),(6,3),(11,13),(15,25),(4,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((63 / 44): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((9 / 4): ℝ)
       · have hr:= hm
@@ -4816,13 +4816,13 @@ lemma x2611_12360_table1_aux75 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((29 / 4
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((9 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 17 0 1 [(20,13),(7,-28),(8,-26),(15,-7),(11,-19),(19,9),(16,-3),(17,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((13 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((21 / 4): ℝ)
     · have hr:= hm
@@ -4832,13 +4832,13 @@ lemma x2611_12360_table1_aux75 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((29 / 4
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((17 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 2 0 1 [(5,3),(8,8),(14,24),(12,18),(6,5),(10,13),(2,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((21 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((25 / 4): ℝ)
       · have hr:= hm
@@ -4846,13 +4846,13 @@ lemma x2611_12360_table1_aux75 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((29 / 4
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((25 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 12 0 1 [(15,10),(18,22),(17,18),(14,7),(11,-2),(12,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux76 (b: ℝ) (hl: ((29 / 4): ℝ) ≤ b) (hr: b ≤ ((111 / 8): ℝ)) :
     x2611_12360_gap 33 (Set.range (fun k: Fin 22 => ((-((15 / 4): ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (33: ℝ)))) ≤ ((15 / 2): ℝ):= by
   have H:= x2611_12360_table1_aux6 33 22 ((15 / 4)) b ((15 / 2)) (by norm_num)
@@ -4866,13 +4866,13 @@ lemma x2611_12360_table1_aux76 (b: ℝ) (hl: ((29 / 4): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((135 / 16): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 3 0 1 [(6,4),(15,28),(16,32),(5,3),(10,13),(14,25),(3,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((393 / 44): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((39 / 4): ℝ)
       · have hr:= hm
@@ -4880,13 +4880,13 @@ lemma x2611_12360_table1_aux76 (b: ℝ) (hl: ((29 / 4): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((39 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 16 0 1 [(19,13),(6,-28),(7,-26),(14,-7),(10,-19),(18,9),(15,-3),(16,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((43 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((51 / 4): ℝ)
     · have hr:= hm
@@ -4896,13 +4896,13 @@ lemma x2611_12360_table1_aux76 (b: ℝ) (hl: ((29 / 4): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((47 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 5 0 1 [(9,8),(1,-4),(4,-1),(7,4),(13,20),(11,14),(5,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((51 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((207 / 16): ℝ)
       · have hr:= hm
@@ -4910,13 +4910,13 @@ lemma x2611_12360_table1_aux76 (b: ℝ) (hl: ((29 / 4): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((207 / 16): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 18 0 1 [(14,-16),(9,-31),(17,-4),(20,10),(8,-33),(10,-28),(11,-25),(18,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux77 (b: ℝ) (hl: ((111 / 8): ℝ) ≤ b) (hr: b ≤ ((85 / 4): ℝ)) :
     x2611_12360_gap 33 (Set.range (fun k: Fin 22 => ((-((15 / 4): ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (33: ℝ)))) ≤ ((15 / 2): ℝ):= by
   have H:= x2611_12360_table1_aux6 33 22 ((15 / 4)) b ((15 / 2)) (by norm_num)
@@ -4930,13 +4930,13 @@ lemma x2611_12360_table1_aux77 (b: ℝ) (hl: ((111 / 8): ℝ) ≤ b) (hr: b ≤ 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((59 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 13 0 1 [(5,-20),(8,-14),(7,-16),(4,-21),(1,-24),(2,-23),(9,-11),(13,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((255 / 16): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((723 / 44): ℝ)
       · have hr:= hm
@@ -4944,13 +4944,13 @@ lemma x2611_12360_table1_aux77 (b: ℝ) (hl: ((111 / 8): ℝ) ≤ b) (hr: b ≤ 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((723 / 44): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 0 0 1 [(4,4),(9,14),(19,51),(17,42),(2,2),(8,12),(6,8),(0,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((69 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((77 / 4): ℝ)
     · have hr:= hm
@@ -4960,13 +4960,13 @@ lemma x2611_12360_table1_aux77 (b: ℝ) (hl: ((111 / 8): ℝ) ≤ b) (hr: b ≤ 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((73 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 9 0 1 [(12,9),(11,6),(8,-2),(5,-8),(6,-6),(9,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((77 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((81 / 4): ℝ)
       · have hr:= hm
@@ -4974,13 +4974,13 @@ lemma x2611_12360_table1_aux77 (b: ℝ) (hl: ((111 / 8): ℝ) ≤ b) (hr: b ≤ 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((81 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 19 0 1 [(5,-47),(9,-38),(10,-35),(17,-9),(13,-25),(21,11),(18,-4),(19,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux78 (b: ℝ) (hl: ((85 / 4): ℝ) ≤ b) (hr: b ≤ ((111 / 4): ℝ)) :
     x2611_12360_gap 33 (Set.range (fun k: Fin 22 => ((-((15 / 4): ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (33: ℝ)))) ≤ ((15 / 2): ℝ):= by
   have H:= x2611_12360_table1_aux6 33 22 ((15 / 4)) b ((15 / 2)) (by norm_num)
@@ -4994,13 +4994,13 @@ lemma x2611_12360_table1_aux78 (b: ℝ) (hl: ((85 / 4): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((89 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 12 0 1 [(4,-20),(7,-14),(6,-16),(3,-21),(0,-24),(1,-23),(8,-11),(12,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((375 / 16): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((195 / 8): ℝ)
       · have hr:= hm
@@ -5008,13 +5008,13 @@ lemma x2611_12360_table1_aux78 (b: ℝ) (hl: ((85 / 4): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((195 / 8): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 14 0 1 [(17,13),(20,28),(19,23),(16,9),(13,-3),(14,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((101 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((1185 / 44): ℝ)
     · have hr:= hm
@@ -5024,13 +5024,13 @@ lemma x2611_12360_table1_aux78 (b: ℝ) (hl: ((85 / 4): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((423 / 16): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 5 0 1 [(8,7),(17,40),(18,45),(7,5),(12,20),(16,36),(5,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((1185 / 44): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((441 / 16): ℝ)
       · have hr:= hm
@@ -5038,13 +5038,13 @@ lemma x2611_12360_table1_aux78 (b: ℝ) (hl: ((85 / 4): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((441 / 16): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 3 0 1 [(12,23),(20,59),(5,4),(18,49),(21,65),(3,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux79 (b: ℝ) (hl: ((111 / 4): ℝ) ≤ b) (hr: b ≤ (33: ℝ)) :
     x2611_12360_gap 33 (Set.range (fun k: Fin 22 => ((-((15 / 4): ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (33: ℝ)))) ≤ ((15 / 2): ℝ):= by
   have H:= x2611_12360_table1_aux6 33 22 ((15 / 4)) b ((15 / 2)) (by norm_num)
@@ -5056,7 +5056,7 @@ lemma x2611_12360_table1_aux79 (b: ℝ) (hl: ((111 / 4): ℝ) ≤ b) (hr: b ≤ 
       · norm_num
       · simp
       · norm_num [List.isChain_cons,List.isChain_nil]
-        all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+        all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((115 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((119 / 4): ℝ)
       · have hr:= hm
@@ -5064,13 +5064,13 @@ lemma x2611_12360_table1_aux79 (b: ℝ) (hl: ((111 / 4): ℝ) ≤ b) (hr: b ≤ 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((119 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 3 0 1 [(6,6),(9,14),(15,36),(13,28),(7,9),(11,21),(3,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((123 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((127 / 4): ℝ)
     · have hr:= hm
@@ -5078,7 +5078,7 @@ lemma x2611_12360_table1_aux79 (b: ℝ) (hl: ((111 / 4): ℝ) ≤ b) (hr: b ≤ 
       · norm_num
       · simp
       · norm_num [List.isChain_cons,List.isChain_nil]
-        all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+        all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((127 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((131 / 4): ℝ)
       · have hr:= hm
@@ -5086,13 +5086,13 @@ lemma x2611_12360_table1_aux79 (b: ℝ) (hl: ((111 / 4): ℝ) ≤ b) (hr: b ≤ 
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((131 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 4 0 1 [(11,19),(15,35),(20,60),(8,10),(13,27),(19,55),(4,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux80: x2611_12360_G 33 22 ((15 / 4): ℝ) ≤ ((15 / 2): ℝ):= by
   apply x2611_12360_table1_aux4 33 22 ((15 / 4)) ((15 / 2)) (by norm_num)
   intro b hl hr
@@ -5157,13 +5157,13 @@ lemma x2611_12360_table1_aux82 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((45 / 4
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((5 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 15 0 1 [(19,24),(20,31),(4,-37),(0,-40),(2,-39),(3,-38),(8,-28),(16,6),(17,12),(13,-9),(15,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((11 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((17 / 4): ℝ)
       · have hr:= hm
@@ -5171,13 +5171,13 @@ lemma x2611_12360_table1_aux82 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((45 / 4
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((17 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 17 0 1 [(19,13),(11,-30),(7,-43),(9,-37),(13,-21),(14,-16),(18,7),(21,28),(17,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((23 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((35 / 4): ℝ)
     · have hr:= hm
@@ -5187,13 +5187,13 @@ lemma x2611_12360_table1_aux82 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((45 / 4
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((29 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 8 0 1 [(12,15),(15,30),(11,11),(13,20),(5,-7),(1,-12),(3,-10),(7,-2),(8,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((35 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((39 / 4): ℝ)
       · have hr:= hm
@@ -5201,13 +5201,13 @@ lemma x2611_12360_table1_aux82 (b: ℝ) (hl: (0: ℝ) ≤ b) (hr: b ≤ ((45 / 4
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((39 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 2 0 1 [(6,7),(4,3),(5,5),(7,10),(10,20),(3,2),(2,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux83 (b: ℝ) (hl: ((45 / 4): ℝ) ≤ b) (hr: b ≤ ((91 / 4): ℝ)) :
     x2611_12360_gap 33 (Set.range (fun k: Fin 22 => ((-((23 / 4): ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (33: ℝ)))) ≤ (8: ℝ):= by
   have H:= x2611_12360_table1_aux6 33 22 ((23 / 4)) b (8) (by norm_num)
@@ -5221,13 +5221,13 @@ lemma x2611_12360_table1_aux83 (b: ℝ) (hl: ((45 / 4): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((51 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 14 0 1 [(13,-5),(11,-14),(1,-39),(2,-38),(7,-28),(15,6),(16,12),(12,-9),(14,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((57 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((63 / 4): ℝ)
       · have hr:= hm
@@ -5235,13 +5235,13 @@ lemma x2611_12360_table1_aux83 (b: ℝ) (hl: ((45 / 4): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((63 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 13 0 1 [(17,23),(20,44),(16,17),(18,30),(10,-13),(6,-26),(8,-20),(12,-4),(13,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((69 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((81 / 4): ℝ)
     · have hr:= hm
@@ -5251,13 +5251,13 @@ lemma x2611_12360_table1_aux83 (b: ℝ) (hl: ((45 / 4): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((75 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 14 0 1 [(10,-19),(12,-10),(4,-37),(0,-42),(2,-40),(6,-32),(7,-29),(11,-14),(14,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((81 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((85 / 4): ℝ)
       · have hr:= hm
@@ -5265,13 +5265,13 @@ lemma x2611_12360_table1_aux83 (b: ℝ) (hl: ((45 / 4): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((85 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 5 0 1 [(3,-4),(4,-2),(6,3),(7,6),(12,26),(20,76),(21,84),(17,55),(19,69),(5,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux84 (b: ℝ) (hl: ((91 / 4): ℝ) ≤ b) (hr: b ≤ (33: ℝ)) :
     x2611_12360_gap 33 (Set.range (fun k: Fin 22 => ((-((23 / 4): ℝ) * (k.val: ℝ)^2 - b * k.val: ℝ): AddCircle (33: ℝ)))) ≤ (8: ℝ):= by
   have H:= x2611_12360_table1_aux6 33 22 ((23 / 4)) b (8) (by norm_num)
@@ -5285,13 +5285,13 @@ lemma x2611_12360_table1_aux84 (b: ℝ) (hl: ((91 / 4): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((97 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 13 0 1 [(12,-5),(10,-14),(0,-39),(1,-38),(6,-28),(14,6),(15,12),(11,-9),(13,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((103 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((109 / 4): ℝ)
       · have hr:= hm
@@ -5299,13 +5299,13 @@ lemma x2611_12360_table1_aux84 (b: ℝ) (hl: ((91 / 4): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((109 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 15 0 1 [(17,13),(9,-30),(5,-43),(7,-37),(11,-21),(12,-16),(16,7),(19,28),(15,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
   · have hl: ((115 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
     by_cases hm: b ≤ ((125 / 4): ℝ)
     · have hr:= hm
@@ -5315,13 +5315,13 @@ lemma x2611_12360_table1_aux84 (b: ℝ) (hl: ((91 / 4): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((121 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 14 0 1 [(7,-32),(6,-35),(10,-20),(13,-5),(16,13),(20,42),(14,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
     · have hl: ((125 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
       by_cases hm: b ≤ ((131 / 4): ℝ)
       · have hr:= hm
@@ -5329,13 +5329,13 @@ lemma x2611_12360_table1_aux84 (b: ℝ) (hl: ((91 / 4): ℝ) ≤ b) (hr: b ≤ (
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
       · have hl: ((131 / 4): ℝ) ≤ b:= le_of_lt (lt_of_not_ge hm)
         apply H 11 0 1 [(19,50),(20,58),(3,-27),(5,-22),(6,-19),(11,1)]
         · norm_num
         · simp
         · norm_num [List.isChain_cons,List.isChain_nil]
-          all_goals (repeat' constructor)<;>first | linarith only[hl,hr] | simp
+          all_goals (repeat' apply And.intro)<;>first | linarith only[hl,hr] | simp
 lemma x2611_12360_table1_aux85: x2611_12360_G 33 22 ((23 / 4): ℝ) ≤ (8: ℝ):= by
   apply x2611_12360_table1_aux4 33 22 ((23 / 4)) (8) (by norm_num)
   intro b hl hr
@@ -5555,7 +5555,7 @@ lemma x2611_10200_lem4_1_aux1
       (L + 1 ≤ n → n < 2 * L - 1 → c < 0 → -c < f (n : ℤ)) := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       by_cases hn : n < L
       · exact ⟨hinit n (by omega), by omega, by omega⟩
       have hLn : (L : ℤ) ≤ (n : ℤ) := by omega
@@ -5976,7 +5976,7 @@ lemma x2611_10200_two_unit_formulas_aux1 (m : ℕ) :
     x2611_10200_a 2 (m : ℤ) = (Nat.fib (m + 5) : ℤ) - (m : ℤ) - 4 := by
   have hr := x2611_10200_coeff_recurrence_initial 2 (by omega)
   induction m using Nat.strong_induction_on with
-  | h m ih =>
+  | ind m ih =>
     by_cases hm : m ≤ 2
     · have ha := hr.2 m hm
       interval_cases m <;> norm_num [Nat.fib] at ha ⊢ <;> exact ha
@@ -6020,7 +6020,7 @@ lemma x2611_10200_lem2_1_aux1 (g k N : ℕ) (hg : 1 ≤ g) (hk : 1 ≤ k)
   have hp : ∀ n : ℕ, 1 ≤ n → 1 ≤ H n ∧ (2 ≤ n → H (n - 1) ≤ H n) := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro hn
       by_cases hn1 : n = 1
       · subst n
@@ -6279,9 +6279,7 @@ lemma x2611_15210_cor4_4_aux7 :
       x2611_15210_cor4_4_aux6).div
       ((tendsto_const_nhds (x := (5 : ℝ))).mul
         ((tendsto_const_nhds (x := (2 : ℝ))).sub hinv)) (by norm_num) using 1
-    · funext m
-      rfl
-    · norm_num
+    all_goals first | (funext m; rfl) | norm_num
   have hexp := Real.continuous_exp.continuousAt.tendsto.comp ht
   have hlim : Real.exp ((2 * Real.log 7 - Real.log 4) / 10) =
       (7 / 2 : ℝ) ^ ((1 : ℝ) / 5) := by
@@ -6532,9 +6530,7 @@ lemma x2611_15210_rem4_3_aux3 :
       (x2611_15210_rem4_3_aux2 9 36 (by norm_num) (by norm_num))).div
       ((tendsto_const_nhds (x := (5 : ℝ))).mul
         ((tendsto_const_nhds (x := (2 : ℝ))).sub hinv)) (by norm_num) using 1
-    · funext m
-      rfl
-    · norm_num
+    all_goals first | (funext m; rfl) | norm_num
   have hexp := Real.continuous_exp.continuousAt.tendsto.comp ht
   have hlim : Real.exp ((2 * Real.log 9 - Real.log 4) / 10) =
       (9 / 2 : ℝ) ^ ((1 : ℝ) / 5) := by
@@ -6788,7 +6784,9 @@ lemma x2611_14160_remark3_4_aux7 (p : ℕ) (hp : Nat.Prime p) (hodd : Odd p) :
 theorem x2611_14160_remark3_4 (p : ℕ) (hp : Nat.Prime p) (hodd : Odd p) :
   2*p+1 ≤ x2611_14160_zeroSumRamsey (completeBipartiteGraph (Fin p) (Fin p)) p := by
   have hex := x2611_14160_remark3_4_aux2 p hp.pos
-  apply le_csInf hex
+  unfold x2611_14160_zeroSumRamsey
+  apply le_csInf (s := {N : ℕ | x2611_14160_zeroSumForces
+    (completeBipartiteGraph (Fin p) (Fin p)) p N}) hex
   intro N hN
   by_contra hsmall
   have hNle : N ≤ 2*p := by omega

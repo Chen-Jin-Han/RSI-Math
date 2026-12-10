@@ -7,7 +7,7 @@
   "source": "curation of Mathlib2.bld_nilpotent_rank_bound_aux1",
   "original": "",
   "proposed_by": "curator_1",
-  "hash": "1775987882",
+  "hash": "3360189368",
   "type": "∀ (K : Type u_1) [inst : Field K] (ι : Type u_2) [inst_1 : Fintype ι] [inst_2 : DecidableEq ι] (A : Matrix ι ι K) (j : ℕ), (j + 1) * A.rank ≤ j * Fintype.card ι + (A ^ (j + 1)).rank",
   "attempts": [],
   "created_at": "2026-11-15T03:04:28+0800",

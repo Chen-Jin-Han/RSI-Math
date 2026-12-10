@@ -7,7 +7,7 @@
   "source": "https://arxiv.org/abs/2611.16458",
   "original": "With the notation above, we have\n\n(2.5)\n\n $P_{H_{u}(\\Sigma)}(q)=(q-1)Z_{\\Sigma}(q).$ \n\nEquivalently,\n $\\chi_{H_{u}(\\Sigma)}(q)=(q-2)\\chi_{\\Sigma}(q)$ .",
   "proposed_by": "audit-b1-resume",
-  "hash": "3593674861",
+  "hash": "4066288",
   "type": "∀ (V : Type u_1) [inst : Finite V] (P N : SimpleGraph V) (u : V), (∀ (v w : V), N.Adj v w → v = u ∨ w = u) → Mathlib2.x2611_16458_zeroFree (Mathlib2.x2611_16458_split P N u) ⊥ = (Polynomial.X - 1) * Mathlib2.x2611_16458_zeroFree P N ∧ (Mathlib2.x2611_16458_zeroFree (Mathlib2.x2611_16458_split P N u) ⊥).comp (Polynomial.X - 1) = (Polynomial.X - Polynomial.C 2) * (Mathlib2.x2611_16458_zeroFree P N).comp (Polynomial.X - 1)",
   "attempts": [],
   "created_at": "2026-11-16T12:32:45+0800",

@@ -7,7 +7,7 @@
   "source": "",
   "original": "",
   "proposed_by": "conj_field",
-  "hash": "2904741547",
+  "hash": "2532739686",
   "type": "∀ (K : Type) [inst : Field K] [inst_1 : Fintype K] (f : Polynomial K), (∀ (a : K), Polynomial.eval a f = 0) ↔ Polynomial.X ^ Fintype.card K - Polynomial.X ∣ f",
   "attempts": [],
   "created_at": "2026-11-15T08:23:29+0800",

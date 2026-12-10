@@ -219,15 +219,15 @@ theorem x2111_11901_thm3_1_disproof :
   have hL1 : x2111_11901_L α 1 = 1 := by
     rw [x2111_11901_L, Fin.sum_univ_four, hu0, hu1, hu2, hu3]
     change (4 : ZMod 5) * 0 ^ 4 + 3 * 1 ^ 4 + 2 * 2 ^ 4 + 1 * 3 ^ 4 = 1
-    rfl
+    reduce_mod_char
   have hL2 : x2111_11901_L α 2 = 0 := by
     rw [x2111_11901_L, Fin.sum_univ_four, hu0, hu1, hu2, hu3]
     change (4 : ZMod 5) * 0 ^ 5 + 3 * 1 ^ 5 + 2 * 2 ^ 5 + 1 * 3 ^ 5 = 0
-    rfl
+    reduce_mod_char
   have hL3 : x2111_11901_L α 3 = 0 := by
     rw [x2111_11901_L, Fin.sum_univ_four, hu0, hu1, hu2, hu3]
     change (4 : ZMod 5) * 0 ^ 6 + 3 * 1 ^ 6 + 2 * 2 ^ 6 + 1 * 3 ^ 6 = 0
-    rfl
+    reduce_mod_char
   have hIcc : Finset.Icc 1 2 = {1, 2} := by
     ext x
     simp only [Finset.mem_Icc, Finset.mem_insert, Finset.mem_singleton]
@@ -255,7 +255,7 @@ theorem x2111_11901_thm3_1_disproof :
       (4 : ZMod 5) * (0 ^ 3 - 0 ^ 2 + 4) * 0 ^ 2 +
       3 * (1 ^ 3 - 1 ^ 2 + 4) * 1 ^ 2 +
       2 * (2 ^ 3 - 2 ^ 2 + 4) * 2 ^ 2 +
-      1 * (3 ^ 3 - 3 ^ 2 + 4) * 3 ^ 2 = 4 := rfl
+      1 * (3 ^ 3 - 3 ^ 2 + 4) * 3 ^ 2 = 4 := by reduce_mod_char
   change (4 : ZMod 5) * (0 ^ 3 - 0 ^ 2 + 4) * 0 ^ 2 +
       3 * (1 ^ 3 - 1 ^ 2 + 4) * 1 ^ 2 +
       2 * (2 ^ 3 - 2 ^ 2 + 4) * 2 ^ 2 +
@@ -263,6 +263,7 @@ theorem x2111_11901_thm3_1_disproof :
   rw [hval] at h0
   have h40 : (4 : ℕ) = 0 := congr_arg ZMod.val h0
   omega
+
 end
 
 -- forge:entry x2603_04912_thm3_1 kind=proved origin=paper
@@ -1780,7 +1781,7 @@ theorem x2210_12249_thm2_5_ii_disproof :
       exact hm1_nsq r.down (by simpa using congrArg ULift.down hr)))
     ((quadraticChar_one_iff_isSquare
       (fun hz => h1mc_ne_0 (by simpa using congrArg ULift.down hz))).mpr
-      ⟨2, ULift.ext _ _ (by simpa using h1mc_sq)⟩)
+      ⟨2, ULift.ext (by simpa using h1mc_sq)⟩)
     ((quadraticChar_dichotomy h1pc_ne_0_u).resolve_left (fun h1 => by
       rcases (quadraticChar_one_iff_isSquare h1pc_ne_0_u).mp h1 with ⟨r, hr⟩
       exact h1pc_nsq r.down (by simpa using congrArg ULift.down hr)))
@@ -1796,12 +1797,12 @@ theorem x2210_12249_thm2_5_ii_disproof :
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
       simpa using congrArg ULift.down hx
     · intro x₁ _ x₂ _ heq
-      exact ULift.ext _ _ heq
+      exact ULift.ext heq
     · intro x hx
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
       refine ⟨ULift.up x, ?_, rfl⟩
       simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      exact ULift.ext _ _ (by simpa using hx)
+      exact ULift.ext (by simpa using hx)
   have h_omega0 :
       x2210_12249_omega (fun x : ULift (ZMod 7) => x ^ ((7 ^ 1 + 1) / 2)) 4 0 = 2 := by
     have hpow : (7 ^ 1 + 1) / 2 = 4 := by norm_num
@@ -1814,7 +1815,7 @@ theorem x2210_12249_thm2_5_ii_disproof :
       rw [← hcd b]
       exact hb
     · intro b₁ _ b₂ _ heq
-      exact ULift.ext _ _ heq
+      exact ULift.ext heq
     · intro b hb
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hb
       refine ⟨ULift.up b, ?_, rfl⟩
@@ -1833,7 +1834,7 @@ theorem x2210_12249_thm2_5_ii_disproof :
       rw [← hcd b]
       exact hb
     · intro b₁ _ b₂ _ heq
-      exact ULift.ext _ _ heq
+      exact ULift.ext heq
     · intro b hb
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hb
       refine ⟨ULift.up b, ?_, rfl⟩
@@ -1843,6 +1844,7 @@ theorem x2210_12249_thm2_5_ii_disproof :
   rw [h_omega0] at h0
   rw [h_omega2] at h2
   linarith
+
 end
 
 -- forge:entry x2210_12249_thm2_5_iii kind=disproved origin=paper
@@ -1896,7 +1898,7 @@ theorem x2210_12249_thm2_5_iii_disproof :
       h1mc_nsq r.down (by simpa using congrArg ULift.down hr))
     ((quadraticChar_one_iff_isSquare
       (fun hz => h1pc_ne_0 (by simpa using congrArg ULift.down hz))).mpr
-      ⟨2, ULift.ext _ _ (by simpa using h1pc_sq)⟩)
+      ⟨2, ULift.ext (by simpa using h1pc_sq)⟩)
   have h1 := h7.2.1
   have hcd : ∀ b : ULift (ZMod 7),
       x2210_12249_cDDT (fun x : ULift (ZMod 7) => x ^ 4) 3 1 b =
@@ -1908,12 +1910,12 @@ theorem x2210_12249_thm2_5_iii_disproof :
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
       simpa using congrArg ULift.down hx
     · intro x₁ _ x₂ _ heq
-      exact ULift.ext _ _ heq
+      exact ULift.ext heq
     · intro x hx
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
       refine ⟨ULift.up x, ?_, rfl⟩
       simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      exact ULift.ext _ _ (by simpa using hx)
+      exact ULift.ext (by simpa using hx)
   have h_omega :
       x2210_12249_omega (fun x : ULift (ZMod 7) => x ^ ((7 ^ 1 + 1) / 2)) 3 1 = 3 := by
     have hpow : (7 ^ 1 + 1) / 2 = 4 := by norm_num
@@ -1925,7 +1927,7 @@ theorem x2210_12249_thm2_5_iii_disproof :
       rw [← hcd b]
       exact hb
     · intro b₁ _ b₂ _ heq
-      exact ULift.ext _ _ heq
+      exact ULift.ext heq
     · intro b hb
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hb
       refine ⟨ULift.up b, ?_, rfl⟩
@@ -1945,17 +1947,18 @@ theorem x2210_12249_thm2_5_iii_disproof :
         simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp ⊢
         simpa using congrArg ULift.down hp
       · intro p₁ _ p₂ _ heq
-        exact Prod.ext (ULift.ext _ _ (congrArg Prod.fst heq))
-          (ULift.ext _ _ (congrArg Prod.snd heq))
+        exact Prod.ext (ULift.ext (congrArg Prod.fst heq))
+          (ULift.ext (congrArg Prod.snd heq))
       · intro p hp
         simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp
         refine ⟨(ULift.up p.1, ULift.up p.2), ?_, rfl⟩
         simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        exact ULift.ext _ _ (by simpa using hp)
+        exact ULift.ext (by simpa using hp)
     rw [hpts, hcard_eq]
     norm_num
   rw [h_omega, h_trace] at h1
   norm_num at h1
+
 end
 
 -- forge:entry x2111_11901_thm4_6 kind=disproved origin=paper
@@ -2401,7 +2404,7 @@ theorem x2210_12249_thm2_4_i_disproof :
     (ULift (QuadraticAlgebra (ZMod 3) (-1) 0))
     (by simp [Fintype.card_ulift, hcard_qa])
     (ULift.up c0)
-    (ULift.ext _ _ (by simpa using hc0_sq))
+    (ULift.ext (by simpa using hc0_sq))
     ⟨1, rfl⟩
     (Or.inl (by decide))
   have h0 := h3.1
@@ -2489,6 +2492,7 @@ theorem x2210_12249_thm2_4_i_disproof :
       exact hb
   rw [h_omega] at h0
   norm_num at h0
+
 end
 
 -- forge:entry x2107_11599_lem5 kind=disproved origin=paper

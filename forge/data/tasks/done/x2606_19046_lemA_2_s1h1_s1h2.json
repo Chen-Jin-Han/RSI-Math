@@ -7,7 +7,7 @@
   "source": "x2606_19046_lemA_2_s1h1",
   "original": "",
   "proposed_by": "zhao-pilot-prove2-opus-med-w1",
-  "hash": "2305615209",
+  "hash": "807309722",
   "type": "∀ (n1 n2 n3 : ℕ) (ℓ : ℝ) (r k m n k : ℕ) (A B : Matrix (Fin m) (Fin n) ℂ) (m n k : ℕ) (M : Matrix (Fin m) (Fin n) ℂ), ∃ u v, (∀ (i j : Fin k), i ≠ j → inner ℂ (u i) (u j) = 0) ∧ (∀ (i : Fin k), ‖u i‖ ≤ 1) ∧ (∀ (i j : Fin k), i ≠ j → inner ℂ (v i) (v j) = 0) ∧ (∀ (i : Fin k), ‖v i‖ ≤ 1) ∧ ∑ j ∈ Finset.range k, Mathlib2.x2606_19046_matSV M j = ∑ i, RCLike.re (inner ℂ (u i) ((Matrix.toEuclideanLin M) (v i)))",
   "attempts": [],
   "created_at": "2026-11-26T10:44:08+0800",

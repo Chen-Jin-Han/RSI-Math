@@ -7,7 +7,7 @@
   "source": "builds on Mathlib2.poly_no_consecutive_powerful",
   "original": "",
   "proposed_by": "conj_build6",
-  "hash": "1661450759",
+  "hash": "1723120086",
   "type": "∀ {k : Type u_1} [inst : Field k] [DecidableEq k] [CharZero k] (n : ℕ), 2 ≤ n → ∀ (f h : Polynomial k), f * (f + 1) = h ^ n → f.natDegree = 0",
   "attempts": [],
   "created_at": "2026-11-15T08:20:06+0800",

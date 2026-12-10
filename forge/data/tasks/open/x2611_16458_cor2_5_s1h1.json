@@ -7,7 +7,7 @@
   "source": "x2611_16458_cor2_5",
   "original": "",
   "proposed_by": "queue-r6-w0",
-  "hash": "1390061538",
+  "hash": "275304893",
   "type": "∀ {V : Type u_1} [inst : Finite V] (P N : SimpleGraph V) (u : V), (∀ (v w : V), N.Adj v w → v = u ∨ w = u) → Mathlib2.x2611_16458_zeroFree (Mathlib2.x2611_16458_split P N u) ⊥ = (Polynomial.X - 1) * Mathlib2.x2611_16458_zeroFree P N",
   "attempts": [],
   "created_at": "2026-11-16T03:30:24+0800",

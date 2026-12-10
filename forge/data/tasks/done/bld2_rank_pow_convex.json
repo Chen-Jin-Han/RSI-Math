@@ -7,7 +7,7 @@
   "source": "builds on Mathlib2.bld_frobenius_rank_inequality",
   "original": "",
   "proposed_by": "conj_build2",
-  "hash": "433632236",
+  "hash": "4291868991",
   "type": "∀ (K : Type u_1) [inst : Field K] (ι : Type u_2) [inst_1 : Fintype ι] [inst_2 : DecidableEq ι] (A : Matrix ι ι K) (k : ℕ), 2 * (A ^ (k + 1)).rank ≤ (A ^ k).rank + (A ^ (k + 2)).rank",
   "attempts": [],
   "created_at": "2026-11-15T02:49:19+0800",

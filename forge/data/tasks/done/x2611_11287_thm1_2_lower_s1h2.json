@@ -7,7 +7,7 @@
   "source": "x2611_11287_thm1_2_lower",
   "original": "",
   "proposed_by": "queue-r7-w5",
-  "hash": "1750789092",
+  "hash": "3566041854",
   "type": "∀ (F : Type u_1) [inst : Field F] [CharZero F] (n : ℕ) (A : Matrix (Fin n) (Fin n) ℤ), Module.finrank ℤ ↥(Subalgebra.toSubmodule (Subalgebra.centralizer ℤ {A})) = Module.finrank F ↥(Subalgebra.toSubmodule (Subalgebra.centralizer F {A.map ⇑(Int.castRingHom F)}))",
   "attempts": [],
   "created_at": "2026-11-16T11:14:13+0800",

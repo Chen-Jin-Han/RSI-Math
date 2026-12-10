@@ -1,14 +1,14 @@
 {
   "name": "x2611_15512_lem2_4_s1h2",
-  "statement": ": ∀ {α : Type*} {L : Type*} {R : Type*} [inst : Fintype L] [inst_1 : Fintype R] (E : Finset α) (l : α → L) (r : α → R), Set.InjOn (fun (a : α) => (l a, r a)) (↑E : Set α) → ∀ (d : α →₀ ℕ), (Finsupp.degree : (α →₀ ℕ) → ℕ) d = 5 → MvPolynomial.coeff d (x2611_15512_graph_q E l r) ≤ MvPolynomial.coeff d (x2611_15512_graph_d E l r)",
-  "closed": "∀ {α : Type*} {L : Type*} {R : Type*} [inst : Fintype L] [inst_1 : Fintype R] (E : Finset α) (l : α → L) (r : α → R), Set.InjOn (fun (a : α) => (l a, r a)) (↑E : Set α) → ∀ (d : α →₀ ℕ), (Finsupp.degree : (α →₀ ℕ) → ℕ) d = 5 → MvPolynomial.coeff d (x2611_15512_graph_q E l r) ≤ MvPolynomial.coeff d (x2611_15512_graph_d E l r)",
+  "statement": ": ∀ {α : Type*} {L : Type*} {R : Type*} [inst : Fintype L] [inst_1 : Fintype R] (E : Finset α) (l : α → L) (r : α → R), Set.InjOn (fun (a : α) => (l a, r a)) (↑E : Set α) → ∀ (d : α →₀ ℕ), (Finsupp.degree : (α →₀ ℕ) → ℕ) d = 5 → (x2611_15512_graph_q E l r).coeff d ≤ (x2611_15512_graph_d E l r).coeff d",
+  "closed": "∀ {α : Type*} {L : Type*} {R : Type*} [inst : Fintype L] [inst_1 : Fintype R] (E : Finset α) (l : α → L) (r : α → R), Set.InjOn (fun (a : α) => (l a, r a)) (↑E : Set α) → ∀ (d : α →₀ ℕ), (Finsupp.degree : (α →₀ ℕ) → ℕ) d = 5 → (x2611_15512_graph_q E l r).coeff d ≤ (x2611_15512_graph_d E l r).coeff d",
   "informal": "x2611_15512_lem2_4 的证明骨架中第 2 个空洞",
   "origin": "decomposition",
   "source": "x2611_15512_lem2_4",
   "original": "",
   "proposed_by": "queue-r7-w6",
-  "hash": "1785957229",
-  "type": "∀ {α : Type u_1} {L : Type u_2} {R : Type u_3} [inst : Fintype L] [inst_1 : Fintype R] (E : Finset α) (l : α → L) (r : α → R), Set.InjOn (fun a => (l a, r a)) ↑E → ∀ (d : α →₀ ℕ), Finsupp.degree d = 5 → MvPolynomial.coeff d (Mathlib2.x2611_15512_graph_q E l r) ≤ MvPolynomial.coeff d (Mathlib2.x2611_15512_graph_d E l r)",
+  "hash": "559471023",
+  "type": "∀ {α : Type u_1} {L : Type u_2} {R : Type u_3} [inst : Fintype L] [inst_1 : Fintype R] (E : Finset α) (l : α → L) (r : α → R), Set.InjOn (fun a => (l a, r a)) ↑E → ∀ (d : α →₀ ℕ), Finsupp.degree d = 5 → (Mathlib2.x2611_15512_graph_q E l r).coeff d ≤ (Mathlib2.x2611_15512_graph_d E l r).coeff d",
   "attempts": [],
   "created_at": "2026-11-16T12:47:47+0800",
   "status": "open"

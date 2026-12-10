@@ -7,7 +7,7 @@
   "source": "https://arxiv.org/abs/2605.08603",
   "original": "",
   "proposed_by": "replay-goldbach-bench",
-  "hash": "1421278664",
+  "hash": "1794079665",
   "type": "∀ (n : ℕ), 9 ≤ n → ∀ ℱ ⊆ Finset.powersetCard 4 (Finset.Icc 1 n), (↑ℱ).Intersecting → 3 ≤ Mathlib2.x2605_08603_tau ℱ → (∀ F ∈ ℱ, 2 ≤ (F ∩ Finset.Icc 1 5).card) → ∀ (P P' : Finset ℕ), P ∈ Finset.powersetCard 2 (Finset.Icc 1 5) → P' ∈ Finset.powersetCard 2 (Finset.Icc 1 5) → P ∩ P' = ∅ → (Mathlib2.x2605_08603_slice ℱ P (Finset.Icc 1 5)).card + (Mathlib2.x2605_08603_slice ℱ P' (Finset.Icc 1 5)).card + (Mathlib2.x2605_08603_slice ℱ (Finset.Icc 1 5 \\ P) (Finset.Icc 1 5)).card + (Mathlib2.x2605_08603_slice ℱ (Finset.Icc 1 5 \\ P') (Finset.Icc 1 5)).card ≤ 3 * (n - 6) ∧ ((Mathlib2.x2605_08603_slice ℱ P (Finset.Icc 1 5)).card + (Mathlib2.x2605_08603_slice ℱ P' (Finset.Icc 1 5)).card + (Mathlib2.x2605_08603_slice ℱ (Finset.Icc 1 5 \\ P) (Finset.Icc 1 5)).card + (Mathlib2.x2605_08603_slice ℱ (Finset.Icc 1 5 \\ P') (Finset.Icc 1 5)).card = 3 * (n - 6) ↔ (Mathlib2.x2605_08603_slice ℱ P (Finset.Icc 1 5)).card = 0 ∧ (Mathlib2.x2605_08603_slice ℱ P' (Finset.Icc 1 5)).card = 2 * n - 13 ∨ (Mathlib2.x2605_08603_slice ℱ P' (Finset.Icc 1 5)).card = 0 ∧ (Mathlib2.x2605_08603_slice ℱ P (Finset.Icc 1 5)).card = 2 * n - 13)",
   "attempts": [],
   "created_at": "2026-12-08T00:12:11+0800",

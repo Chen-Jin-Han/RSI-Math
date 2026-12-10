@@ -155,24 +155,24 @@ lemma x2611_16899_thm1_eq2_s1h1_aux6
     {σ R : Type*} [Fintype σ] [CommSemiring R]
     (b : σ → ℕ) (m : σ →₀ ℕ) (P : MvPolynomial σ R)
     (h : ¬ Finsupp.equivFunOnFinite.symm b ≤ m) :
-    MvPolynomial.coeff m ((∏ i, MvPolynomial.X i ^ b i) * P) = 0 := by
+    ((∏ i, MvPolynomial.X i ^ b i) * P).coeff m = 0 := by
   classical
   rw [MvPolynomial.prod_X_pow]
   have he : Finsupp.indicator Finset.univ (fun i _ => b i) =
       Finsupp.equivFunOnFinite.symm b := by ext i; simp
   rw [he, MvPolynomial.coeff_monomial_mul', if_neg h]
 
-theorem x2611_16899_thm1_eq2_s1h1 : ∀ (n : ℕ) (τ : RatFunc ℚ) (A : (Fin n → ℕ) → MvPolynomial (Fin n) (RatFunc ℚ)), x2611_16899_atom_family n τ A → ∀ (b : Fin n → ℕ), ∑ i : Fin n, b i = n → MvPolynomial.coeff ((Finsupp.equivFunOnFinite.symm : (Fin n → ℕ) → Fin n →₀ ℕ) fun (i : Fin n) => 1 + (n + 1) * (↑i : ℕ)) (A b * ∏ ij : Fin n × Fin n, if ij.1 < ij.2 then (MvPolynomial.X ij.2 - MvPolynomial.X ij.1) * ∑ k ∈ Finset.range (n + 1), (MvPolynomial.C : RatFunc ℚ → MvPolynomial (Fin n) (RatFunc ℚ)) (τ ^ k) * MvPolynomial.X ij.1 ^ k * MvPolynomial.X ij.2 ^ (n - k) else 1) = if b = fun (x : Fin n) => 1 then 1 else 0 := by
+theorem x2611_16899_thm1_eq2_s1h1 : ∀ (n : ℕ) (τ : RatFunc ℚ) (A : (Fin n → ℕ) → MvPolynomial (Fin n) (RatFunc ℚ)), x2611_16899_atom_family n τ A → ∀ (b : Fin n → ℕ), ∑ i : Fin n, b i = n → (A b * ∏ ij : Fin n × Fin n, if ij.1 < ij.2 then (MvPolynomial.X ij.2 - MvPolynomial.X ij.1) * ∑ k ∈ Finset.range (n + 1), (MvPolynomial.C : RatFunc ℚ → MvPolynomial (Fin n) (RatFunc ℚ)) (τ ^ k) * MvPolynomial.X ij.1 ^ k * MvPolynomial.X ij.2 ^ (n - k) else 1).coeff ((Finsupp.equivFunOnFinite.symm : (Fin n → ℕ) → Fin n →₀ ℕ) fun (i : Fin n) => 1 + (n + 1) * (↑i : ℕ)) = if b = fun (x : Fin n) => 1 then 1 else 0 := by
   classical
   have H :
       (∀ (n : ℕ) (τ : RatFunc ℚ),
-        MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm
-          (fun i : Fin n => (n + 1) * i.val)) (∏ ij : Fin n × Fin n, if ij.1 < ij.2 then
+        (∏ ij : Fin n × Fin n, if ij.1 < ij.2 then
           (MvPolynomial.X ij.2 - MvPolynomial.X ij.1) *
             ∑ k ∈ Finset.range (n + 1),
               MvPolynomial.C (τ ^ k) * MvPolynomial.X ij.1 ^ k *
                 MvPolynomial.X ij.2 ^ (n - k)
-        else 1) = 1) ∧
+        else 1).coeff (Finsupp.equivFunOnFinite.symm
+          (fun i : Fin n => (n + 1) * i.val)) = 1) ∧
       (∀ (n : ℕ) (τ : RatFunc ℚ),
         ∀ (i j : Fin n) (f g : MvPolynomial (Fin n) (RatFunc ℚ)),
           j.val = i.val + 1 → f.totalDegree ≤ n →
@@ -181,17 +181,17 @@ theorem x2611_16899_thm1_eq2_s1h1 : ∀ (n : ℕ) (τ : RatFunc ℚ) (A : (Fin n
               (f - MvPolynomial.rename (Equiv.swap i j) f) +
             MvPolynomial.C τ * (MvPolynomial.X i - MvPolynomial.X j) *
               MvPolynomial.rename (Equiv.swap i j) f →
-          MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm (fun i : Fin n => 1 + (n + 1) * i.val)) (g * (∏ ij : Fin n × Fin n, if ij.1 < ij.2 then
+          (g * (∏ ij : Fin n × Fin n, if ij.1 < ij.2 then
           (MvPolynomial.X ij.2 - MvPolynomial.X ij.1) *
             ∑ k ∈ Finset.range (n + 1),
               MvPolynomial.C (τ ^ k) * MvPolynomial.X ij.1 ^ k *
                 MvPolynomial.X ij.2 ^ (n - k)
-        else 1)) = τ * MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm (fun i : Fin n => 1 + (n + 1) * i.val)) (f * (∏ ij : Fin n × Fin n, if ij.1 < ij.2 then
+        else 1)).coeff (Finsupp.equivFunOnFinite.symm (fun i : Fin n => 1 + (n + 1) * i.val)) = τ * (f * (∏ ij : Fin n × Fin n, if ij.1 < ij.2 then
           (MvPolynomial.X ij.2 - MvPolynomial.X ij.1) *
             ∑ k ∈ Finset.range (n + 1),
               MvPolynomial.C (τ ^ k) * MvPolynomial.X ij.1 ^ k *
                 MvPolynomial.X ij.2 ^ (n - k)
-        else 1))) := by
+        else 1)).coeff (Finsupp.equivFunOnFinite.symm (fun i : Fin n => 1 + (n + 1) * i.val))) := by
     constructor
     · exact x2611_16899_thm1_eq2_s1h1_s1h1
     · intro n τ i j f g hij hf h
@@ -206,7 +206,7 @@ theorem x2611_16899_thm1_eq2_s1h1 : ∀ (n : ℕ) (τ : RatFunc ℚ) (A : (Fin n
         else 1
   let m : Fin n →₀ ℕ := Finsupp.equivFunOnFinite.symm (fun i : Fin n => 1 + (n + 1) * i.val)
   change ∀ b : Fin n → ℕ, (∑ i, b i) = n →
-    MvPolynomial.coeff m (A b * W) = if b = (fun _ => 1) then 1 else 0
+    (A b * W).coeff m = if b = (fun _ => 1) then 1 else 0
   apply x2611_16899_thm1_eq2_s1h1_aux2 n
   · intro b hb hs
     rw [hA.1 b hb]
@@ -254,8 +254,8 @@ theorem x2611_16899_thm1_eq2_s1h1 : ∀ (n : ℕ) (τ : RatFunc ℚ) (A : (Fin n
       omega
     rw [if_neg hne]
     calc
-      MvPolynomial.coeff m (A b * W) =
-          τ * MvPolynomial.coeff m (A (b ∘ Equiv.swap i j) * W) :=
+      (A b * W).coeff m =
+          τ * (A (b ∘ Equiv.swap i j) * W).coeff m :=
         hstep n τ i j _ _ hij hdegree (hA.2 b i j hij hb)
       _ = 0 := by rw [ih hsum, if_neg hneswap, mul_zero]
 end

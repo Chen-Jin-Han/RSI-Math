@@ -130,15 +130,15 @@ theorem r3_imo1990_sq_dvd_two_pow_add_one_s2h2 : (∀ (c m q : ℕ), m ≠ 0 →
     have h1 : 2 ∣ 1 := (Nat.dvd_add_right h2').mp h2
     omega
   haveI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hl := padicValNat.pow_add_pow (x := 2) (y := 1) (p := 3) (by decide) (by norm_num) (by norm_num) hodd
+  have hl := Nat.multiplicity_pow_add_pow (x := 2) (y := 1) (p := 3) (by decide) (by norm_num) (by norm_num) hodd
   rw [one_pow] at hl
-  have e1 : padicValNat 3 (2 + 1) = 1 := by norm_num
-  have hv : 3 ^ (padicValNat 3 n) ∣ n := pow_padicValNat_dvd
-  have h4 : 3 ^ (padicValNat 3 n * 2) ∣ 2 ^ n + 1 := by
+  have e1 : multiplicity 3 (2 + 1) = 1 := Nat.Prime.multiplicity_self
+  have hv : 3 ^ (multiplicity 3 n) ∣ n := pow_multiplicity_dvd 3 n
+  have h4 : 3 ^ (multiplicity 3 n * 2) ∣ 2 ^ n + 1 := by
     rw [pow_mul]; exact (pow_dvd_pow_of_dvd hv 2).trans h
-  have h5 := (padicValNat_dvd_iff_le (by positivity)).mp h4
-  have h6 : 2 ≤ padicValNat 3 n :=
-    (padicValNat_dvd_iff_le hn0).mp (by rw [show (3 : ℕ) ^ 2 = 9 by norm_num]; exact h9)
+  have h5 := (multiplicity_dvd_iff_le (by positivity)).mp h4
+  have h6 : 2 ≤ multiplicity 3 n :=
+    (multiplicity_dvd_iff_le hn0).mp (by rw [show (3 : ℕ) ^ 2 = 9 by norm_num]; exact h9)
   omega
 end
 

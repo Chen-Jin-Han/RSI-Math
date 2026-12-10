@@ -7,7 +7,7 @@
   "source": "https://arxiv.org/abs/2611.14160",
   "original": "Let $a>b\\geq 1$ and $s\\geq 1$ be integers.\n\n(i) \n\nIf $6s\\leq b+1$ , then\n\n $R(T_{a,b},\\mathbb{Z}_{a+b})\\geq 2a+s-1.$ \n\nMore generally, let $T$ be a tree with $m$ edges and bipartition sizes\n $t_{1}\\leq t_{2}$ , let $L,s\\geq 1$ , and suppose that for some vertex $c$ each\ncomponent of $T-c$ has at most $L$ vertices and that $T-c$ contains a\nmatching of size $s$ . If\n\n $\\deg_{T}(c)>m/2\\qquad\\text{and}\\qquad L(L+1)s\\leq t_{1},$ \n\nthen $R(T,\\mathbb{Z}_{m})\\geq 2t_{2}+s-1$ .",
   "proposed_by": "audit-b1-resume",
-  "hash": "2857434828",
+  "hash": "301318121",
   "type": "(∀ (a b s : ℕ), b < a → 1 ≤ b → 1 ≤ s → 6 * s ≤ b + 1 → 2 * a + s - 1 ≤ Mathlib2.x2611_14160_zeroSumRamsey (Mathlib2.x2611_14160_subdividedStar a b) (a + b)) ∧ ∀ (V : Type) [inst : Fintype V] (T : SimpleGraph V) (m t₁ t₂ L s : ℕ) (B₁ B₂ : Finset V) (c : V), T.IsTree → Nat.card ↑T.edgeSet = m → t₁ ≤ t₂ → T.IsBipartiteWith ↑B₁ ↑B₂ → ↑B₁ ∪ ↑B₂ = Set.univ → B₁.card = t₁ → B₂.card = t₂ → 1 ≤ L → 1 ≤ s → (∀ (C : (SimpleGraph.induce {v | v ≠ c} T).ConnectedComponent), Nat.card ↑C.supp ≤ L) → (∃ M, M.IsMatching ∧ Nat.card ↑M.edgeSet = s) → m < 2 * Nat.card ↑(T.neighborSet c) → L * (L + 1) * s ≤ t₁ → 2 * t₂ + s - 1 ≤ Mathlib2.x2611_14160_zeroSumRamsey T m",
   "attempts": [],
   "created_at": "2026-11-16T12:13:56+0800",

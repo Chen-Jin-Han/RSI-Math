@@ -7,7 +7,7 @@
   "source": "https://arxiv.org/abs/2210.12249",
   "original": "",
   "proposed_by": "replay-goldbach-bench",
-  "hash": "290700523",
+  "hash": "1338405170",
   "type": "∀ (p n : ℕ), Nat.Prime p → p ≠ 2 → 1 ≤ n → ∀ (F : Type u_1) [inst : Field F] [inst_1 : Fintype F] [inst_2 : DecidableEq F], Fintype.card F = p ^ n → ∀ (c : F), c ≠ 0 → c ≠ 1 → c ≠ -1 → (quadraticChar F) (-1) = 1 → (quadraticChar F) (1 - c) = 1 → (quadraticChar F) (1 + c) = -1 → (↑(Mathlib2.x2210_12249_omega (fun x => x ^ ((p ^ n + 1) / 2)) c 1) = (↑p ^ n + ↑(Mathlib2.x2210_12249_ecTrace c) + 1) / 4 + if (quadraticChar F) 2 = 1 ∧ (quadraticChar F) c = 1 then 2 else if (quadraticChar F) c = -1 then 1 else 0) ∧ ↑(Mathlib2.x2210_12249_omega (fun x => x ^ ((p ^ n + 1) / 2)) c 2) = (↑p ^ n - ↑(Mathlib2.x2210_12249_ecTrace c) - 7) / 4 ∧ (↑(Mathlib2.x2210_12249_omega (fun x => x ^ ((p ^ n + 1) / 2)) c 3) = if (quadraticChar F) c = -1 then 1 else 0) ∧ ↑(Mathlib2.x2210_12249_omega (fun x => x ^ ((p ^ n + 1) / 2)) c 4) = (↑p ^ n + ↑(Mathlib2.x2210_12249_ecTrace c) - 3 - 4 * ↑((quadraticChar F) 2) * (1 + ↑((quadraticChar F) c))) / 16 ∧ ↑(Mathlib2.x2210_12249_omega (fun x => x ^ ((p ^ n + 1) / 2)) c 0) = ↑p ^ n - (↑(Mathlib2.x2210_12249_omega (fun x => x ^ ((p ^ n + 1) / 2)) c 1) + ↑(Mathlib2.x2210_12249_omega (fun x => x ^ ((p ^ n + 1) / 2)) c 2) + ↑(Mathlib2.x2210_12249_omega (fun x => x ^ ((p ^ n + 1) / 2)) c 3) + ↑(Mathlib2.x2210_12249_omega (fun x => x ^ ((p ^ n + 1) / 2)) c 4)) ∧ ∀ (i : ℕ), 4 < i → Mathlib2.x2210_12249_omega (fun x => x ^ ((p ^ n + 1) / 2)) c i = 0",
   "attempts": [],
   "created_at": "2026-12-08T00:10:38+0800",

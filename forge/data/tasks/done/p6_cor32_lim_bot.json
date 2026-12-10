@@ -7,7 +7,7 @@
   "source": "arXiv:2611.07141v1 Corollary 3.2 (12), n→-∞",
   "original": "lim_{n→-∞} P_n = (-σ_k, 0)",
   "proposed_by": "paper_6",
-  "hash": "3119193446",
+  "hash": "2741912563",
   "type": "∀ (k : ℤ), 1 ≤ k → Filter.Tendsto (fun n => ↑(Mathlib2.p6_kfib k (2 * n)) / ↑(Mathlib2.p6_kfib k (2 * n + 1))) Filter.atBot (nhds (-((↑k + √(↑k ^ 2 + 4)) / 2))) ∧ Filter.Tendsto (fun n => 1 / ↑(Mathlib2.p6_kfib k (2 * n + 1))) Filter.atBot (nhds 0)",
   "attempts": [],
   "created_at": "2026-11-15T08:48:42+0800",

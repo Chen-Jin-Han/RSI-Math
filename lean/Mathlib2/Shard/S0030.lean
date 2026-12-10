@@ -372,7 +372,7 @@ theorem arith_card_divisors_odd_iff_isSquare (n : ℕ) (hn : 0 < n) : Odd n.divi
   rw [Nat.card_divisors hn.ne', arith_card_divisors_odd_iff_isSquare_aux1]
   have e : n = ∏ p ∈ n.primeFactors, p ^ n.factorization p := by
     rw [← Nat.prod_factorization_eq_prod_primeFactors]
-    exact (Nat.factorization_prod_pow_eq_self hn.ne').symm
+    exact (Nat.prod_factorization_pow_eq_self hn.ne').symm
   constructor
   · intro h
     refine ⟨∏ p ∈ n.primeFactors, p ^ (n.factorization p / 2), ?_⟩
@@ -429,7 +429,7 @@ theorem arith_orderOf_two_zmod_three_pow (n : ℕ) : orderOf (2 : ZMod (3 ^ (n +
   have h3 : 3 ≤ 3 ^ (n + 1) := by
     have : 0 < 3 ^ n := by positivity
     rw [pow_succ]; omega
-  refine orderOf_eq_of_pow_and_pow_div_prime (by positivity) ?_ ?_
+  refine orderOf_eq_of_pow_and_pow_div_prime ?_ ?_
   · rw [mul_comm, pow_mul, key n]; norm_num
   · intro p hp hdvd
     rcases (Nat.Prime.dvd_mul hp).mp hdvd with h | h

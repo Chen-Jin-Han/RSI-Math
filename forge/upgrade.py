@@ -16,7 +16,7 @@ from .scheduler import FORGE, Scheduler
 SHARDS = PROJECT / 'Mathlib2' / 'Shard'
 LOG = DATA / 'runs'
 
-REPAIR_PROMPT = '''You are repairing a Lean 4 library after a Mathlib upgrade (Mathlib v4.24 -> {target}). Working directory: {root}.
+REPAIR_PROMPT = '''You are repairing a Lean 4 library after a Mathlib upgrade (to {target}). Working directory: {root}.
 The file {path} no longer compiles. Your job is to make it compile again by changing PROOFS ONLY.
 
 Rules (checked automatically afterwards; any violation is rejected and reverted):
@@ -34,9 +34,75 @@ You have about {minutes} minutes. Edit only {path}. End with one line: RESULT: f
 
 # 经过审核的陈述迁移：只收 Mathlib 官方弃用说明给出的等价替换，每条注明出处。
 # 修复分片前先对陈述做这些替换；核对“陈述不变”时以替换后的文本为准；修完后台账与任务里的陈述同步替换。
+_OPEN, _CLOSE = '([{⟨', ')]}⟩'
+
+
+def _lean_arg(text, i):
+    """从 i 开始（先跳过空白和换行）读一个 Lean 应用参数：成对括号括起的一段，或一个标识符。
+    返回 (参数文本, 结束位置)；下一个字符不能开始参数（右括号、运算符、行尾的 `:=` 等）时返回 (None, i)。"""
+    j = i
+    while j < len(text) and text[j] in ' \t\n':
+        j += 1
+    if j >= len(text):
+        return None, i
+    if text[j] in _OPEN:
+        depth, k = 0, j
+        while k < len(text):
+            if text[k] in _OPEN:
+                depth += 1
+            elif text[k] in _CLOSE:
+                depth -= 1
+                if depth == 0:
+                    return text[j:k + 1], k + 1
+            k += 1
+        return None, i
+    m = re.match(r"[^\W\d][\w.'!?₀-₉]*", text[j:])
+    if not m or m.group(0) in ('fun', 'by', 'then', 'else', 'with', 'at', 'from'):
+        return None, i
+    return m.group(0), j + m.end()
+
+
+_BARE_COEFF = re.compile(r"(?<![\w.'])coeff(?=\s+(?:(?:m|d|e|_|ab\.1)(?![\w'.])|\(Finsupp\.))")
+
+
+def _bare_mvpoly_coeff(text):
+    """`open MvPolynomial` 之后的裸写 `coeff m p`：旧版解析到 MvPolynomial.coeff，新版会解析到别的 coeff（比如同时
+    打开的 Polynomial.coeff，参数顺序不同）。只改第一个参数明显是单项式指数（m、d、e、_、ab.1、Finsupp. 开头）的，
+    先补全为 MvPolynomial.coeff 再交给 _mvpoly_coeff；改错了类型检查会报错，不会悄悄换义。"""
+    at = re.search(r'^open .*\bMvPolynomial\b', text, re.M)
+    if not at:
+        return text, 0
+    head, tail = text[:at.end()], text[at.end():]
+    tail, count = _BARE_COEFF.subn('MvPolynomial.coeff', tail)
+    return head + tail, count
+
+
+def _mvpoly_coeff(text):
+    """`MvPolynomial.coeff m p` → `p.coeff m`。Mathlib 2026-07 的 MonoidAlgebra 重构删掉了 MvPolynomial.coeff，
+    系数改为 AddMonoidAlgebra 的字段 `AddMonoidAlgebra.coeff p : σ →₀ R`（参数顺序与旧版相反）；旧定义就是
+    `p m`，两者逐点相同。只给了一个参数的写成 `(fun p => AddMonoidAlgebra.coeff p m)`。"""
+    out, count, i = [], 0, 0
+    for m in re.finditer(r'MvPolynomial\.coeff(?![\w\'.])', text):
+        if m.start() < i:
+            continue
+        first, j = _lean_arg(text, m.end())
+        if first is None:
+            continue
+        second, k = _lean_arg(text, j)
+        new = (f'{second}.coeff {first}' if second is not None else f'(fun p => AddMonoidAlgebra.coeff p {first})')
+        out.append(text[i:m.start()] + new)
+        i, count = (k if second is not None else j), count + 1
+    out.append(text[i:])
+    return ''.join(out), count
+
+
 MIGRATIONS = [
     (re.compile(r'\[CancelCommMonoidWithZero (\w+)\]'), r'[CommMonoidWithZero \1] [IsCancelMulZero \1]',
      'Mathlib 2026-01-11 弃用 CancelCommMonoidWithZero：“Use `[CommMonoidWithZero M₀] [IsCancelMulZero M₀]`.”'),
+    (None, _bare_mvpoly_coeff, '同上：`open MvPolynomial` 下的裸写 `coeff m p` 先补全为 `MvPolynomial.coeff m p`'),
+    (None, _mvpoly_coeff,
+     'Mathlib 2026-07 MonoidAlgebra 重构删除 MvPolynomial.coeff，改为字段 AddMonoidAlgebra.coeff：'
+     '`MvPolynomial.coeff m p` 写作 `p.coeff m`（Mathlib/Algebra/MvPolynomial/Basic.lean 的 ext、coeff_mul 均用新写法）'),
 ]
 
 
@@ -44,7 +110,7 @@ def migrate(text):
     """对文本做全部陈述迁移，返回 (新文本, 用到的迁移说明列表)。"""
     used = []
     for pattern, replacement, why in MIGRATIONS:
-        text, count = pattern.subn(replacement, text)
+        text, count = replacement(text) if pattern is None else pattern.subn(replacement, text)
         if count:
             used.append(why)
     return text, used
@@ -111,9 +177,9 @@ def check_repair(before, after):
     return problems
 
 
-def repair(run, target, attempts=3, minutes=25, start=None, effort='xhigh'):
+def repair(run, target, attempts=3, minutes=25, start=None, effort='xhigh', agent_cmd=None):
     """按顺序修复全部分片。返回每个分片的结果；遇到修不好的分片就停下。"""
-    agent = Scheduler(run, workers=1, max_tasks=10 ** 6, budget_minutes=10 ** 5, task_minutes=minutes, effort=effort)
+    agent = Scheduler(run, workers=1, max_tasks=10 ** 6, budget_minutes=10 ** 5, task_minutes=minutes, effort=effort, agent_cmd=agent_cmd)
     (agent.scratch / 'repair').mkdir(parents=True, exist_ok=True)
     LOG.mkdir(parents=True, exist_ok=True)
     log = LOG / f'{run}.jsonl'
@@ -275,7 +341,7 @@ def stub_pass(start=None):
         path.write_text(original, encoding='utf-8')
         code, output = lake_build(f'Mathlib2.Shard.{shard}')
         names = []
-        for _ in range(6):  # 打桩后可能暴露出新的报错，最多几轮
+        for _ in range(50):  # 打桩后会暴露出新的报错（Lean 每次只报一部分），一直打到编过或打不动
             if code == 0:
                 break
             new, stubbed = stub_declarations(path.read_text(encoding='utf-8'), _error_lines(output, shard))
@@ -293,7 +359,7 @@ def stub_pass(start=None):
     return stubs, blocked
 
 
-PARALLEL_PROMPT = '''You are repairing a Lean 4 library after a Mathlib upgrade (Mathlib v4.24 -> {target}). Working directory: {root}.
+PARALLEL_PROMPT = '''You are repairing a Lean 4 library after a Mathlib upgrade (to {target}). Working directory: {root}.
 In {path}, the proofs of these declarations no longer compiled and were temporarily replaced by `sorry`:
 {names}
 The original (old-Mathlib) file is saved at {original} for reference: reuse its proof ideas, adapting renamed lemmas,
@@ -309,7 +375,7 @@ You have about {minutes} minutes. End with one line: RESULT: fixed | stuck.
 '''
 
 
-def parallel_repair(run, target, workers=4, attempts=3, minutes=25, start=None, effort='xhigh'):
+def parallel_repair(run, target, workers=4, attempts=3, minutes=25, start=None, effort='xhigh', agent_cmd=None):
     """打桩 → 并行修 → 验收。返回各分片结果；最后按顺序完整编译一次。"""
     LOG.mkdir(parents=True, exist_ok=True)
     log = LOG / f'{run}.jsonl'
@@ -330,7 +396,7 @@ def parallel_repair(run, target, workers=4, attempts=3, minutes=25, start=None, 
         original, names = stubs[shard]
         path = SHARDS / f'{shard}.lean'
         (saved / f'{shard}.lean').write_text(original, encoding='utf-8')
-        agent = Scheduler(f'{run}-{shard}', workers=1, max_tasks=10 ** 6, budget_minutes=10 ** 5, task_minutes=minutes, effort=effort)
+        agent = Scheduler(f'{run}-{shard}', workers=1, max_tasks=10 ** 6, budget_minutes=10 ** 5, task_minutes=minutes, effort=effort, agent_cmd=agent_cmd)
         for attempt in range(1, attempts + 1):
             began = time.time()
             prompt = PARALLEL_PROMPT.format(target=target, root=ROOT, path=path.relative_to(ROOT), names='\n'.join(f'- {n}' for n in names),
@@ -368,15 +434,30 @@ def rehash(data=DATA):
     from . import bench
     from .verify import statement_hashes
     report = {}
+    from .statement import StatementError, split_signature
+
+    def signature(item):
+        try:
+            split_signature(item['statement'])
+            return True
+        except StatementError:
+            return False
+
     for path in sorted(bench.BENCH.glob('*.jsonl')):
-        items = bench.load(path.stem)
+        everything = bench.load(path.stem)
+        # 哥德巴赫台的题集存的是完整定理文本（带 `:=`），不是签名，不走结构哈希的查重和评测题保护：原样保留
+        items = [i for i in everything if signature(i)]
+        if len(items) < len(everything):
+            report.setdefault('not_signatures', {})[path.stem] = len(everything) - len(items)
+        if not items:
+            continue
         hashes = statement_hashes([i['statement'] for i in items], opens=[i.get('opens', '') for i in items],
                                   preambles=[i.get('preamble', '') for i in items], timeout=2400)
         lost = [i['name'] for i, h in zip(items, hashes) if h is None]
         for item, digest in zip(items, hashes):
             if digest:
                 item['hash'] = digest
-        path.write_text(''.join(json.dumps(i, ensure_ascii=False) + '\n' for i in items), encoding='utf-8')
+        path.write_text(''.join(json.dumps(i, ensure_ascii=False) + '\n' for i in everything), encoding='utf-8')
         report[f'bench/{path.stem}'] = dict(items=len(items), unhashable=lost)
     ledger = data / 'ledger.jsonl'
     entries = [json.loads(line) for line in ledger.read_text(encoding='utf-8').splitlines() if line.strip()]

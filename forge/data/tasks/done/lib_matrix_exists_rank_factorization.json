@@ -7,7 +7,7 @@
   "source": "curation of Mathlib2.bld_frobenius_rank_inequality_aux1",
   "original": "",
   "proposed_by": "curator_1",
-  "hash": "2583902912",
+  "hash": "776296242",
   "type": "∀ (K : Type u_1) [inst : Field K] (n : Type u_2) (p : Type u_3) [Fintype n] [inst_2 : Fintype p] (B : Matrix n p K), ∃ M N, B = M * N",
   "attempts": [],
   "created_at": "2026-11-15T03:04:18+0800",
