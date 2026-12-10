@@ -1,0 +1,60 @@
+{
+  "observed_at_utc": "2026-12-10T12:19:26.049948+00:00",
+  "scope": "first bounded partial batch; no whole-paper validation claimed",
+  "deliveries": [
+    {
+      "paper": "2601.01079",
+      "pr": "https://github.com/dabuliudi/RSI-Math/pull/56",
+      "commit": "bd5dbc96d11903c3990dfe8e8ef62794c40ceb6b",
+      "branch": "data/audit-binary-20261210",
+      "state": "OPEN",
+      "merge_state": "UNSTABLE",
+      "checks": [],
+      "workflow_runs": [
+        {
+          "name": "ci",
+          "status": "completed",
+          "conclusion": "action_required",
+          "url": "https://github.com/dabuliudi/RSI-Math/actions/runs/48544238961"
+        }
+      ],
+      "working_tree_clean": true
+    },
+    {
+      "paper": "2208.09731",
+      "pr": "https://github.com/dabuliudi/RSI-Math/pull/57",
+      "commit": "28af97d0f349c1bec3b53ffd42650d3aca19aa95",
+      "branch": "data/audit-zero-forcing-20261210",
+      "state": "OPEN",
+      "merge_state": "UNSTABLE",
+      "checks": [],
+      "workflow_runs": [
+        {
+          "name": "ci",
+          "status": "completed",
+          "conclusion": "action_required",
+          "url": "https://github.com/dabuliudi/RSI-Math/actions/runs/48544262794"
+        }
+      ],
+      "working_tree_clean": true
+    },
+    {
+      "paper": "2003.00398",
+      "pr": "https://github.com/dabuliudi/RSI-Math/pull/58",
+      "commit": "560d9d252194dd4fb3dc8d3a317285343a03b897",
+      "branch": "data/audit-gamma-20261210",
+      "state": "OPEN",
+      "merge_state": "UNSTABLE",
+      "checks": [],
+      "workflow_runs": [
+        {
+          "name": "ci",
+          "status": "completed",
+          "conclusion": "action_required",
+          "url": "https://github.com/dabuliudi/RSI-Math/actions/runs/48544283119"
+        }
+      ],
+      "working_tree_clean": true
+    }
+  ]
+}
