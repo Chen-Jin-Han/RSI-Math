@@ -1,0 +1,260 @@
+{
+  "2601.01079": [
+    {
+      "query": "\"Novel Formula\" \"Quadratic\" extension:lean",
+      "total_count": 1,
+      "items": [
+        {
+          "repo": "google-deepmind/formal-papers-2026",
+          "path": "arxiv/2604.00900/Papers/arxiv_2604_00900/NovelFormulations.lean"
+        }
+      ],
+      "error": null
+    },
+    {
+      "query": "\"Leilei Yu\" \"quadratic\" extension:lean",
+      "total_count": 1,
+      "items": [
+        {
+          "repo": "google-deepmind/formal-papers-2023",
+          "path": "arxiv/2310.08271/Papers/arxiv_2310_08271/ExamplesAndErrata.lean"
+        }
+      ],
+      "error": null
+    }
+  ],
+  "2208.09731": [
+    {
+      "query": "\"zero forcing\" \"Wang\" extension:lean",
+      "total_count": 6,
+      "items": [
+        {
+          "repo": "google-deepmind/formal-papers-2024",
+          "path": "arxiv/2403.17715/Papers/arxiv_2403_17715/WangBound.lean"
+        },
+        {
+          "repo": "lean-dojo/PDEAtlas",
+          "path": "PDE/Fluid/NavierStokes/Nonuniqueness/Statement.lean"
+        },
+        {
+          "repo": "lean-dojo/PDEAtlas",
+          "path": "Blueprint/Chapters/Fluid/NavierStokes.lean"
+        },
+        {
+          "repo": "google-deepmind/formal-papers-2021",
+          "path": "arxiv/2106.00953/Papers/arxiv_2106_00953/CellConvergence.lean"
+        },
+        {
+          "repo": "smccolm/Lean",
+          "path": "Riemann Zeta/9. Zero Density, Large Values and Prime Transfer/77 Dong-Wang-Wang-Zhang, 2026/Extension/DongWangWangZhang2026/WeightedZeroForcing.lean"
+        },
+        {
+          "repo": "quantum-atlas-ai/qatlib",
+          "path": "Qatlib/Papers/CarlemanLin24/MainResults/TensorFlow.lean"
+        }
+      ],
+      "error": null
+    },
+    {
+      "query": "\"2208.09731\"",
+      "total_count": 10,
+      "items": [
+        {
+          "repo": "stringologytimes/StringologyTimes",
+          "path": "docs/output/weekly_arxiv/2022082.md"
+        },
+        {
+          "repo": "Lyken17/arXiv-stats",
+          "path": "info/22-Aug/23/paper_info.json"
+        },
+        {
+          "repo": "steph4n-gh/math-foundry",
+          "path": "autonomous_math/novelty/primary_sources.py"
+        },
+        {
+          "repo": "OpenNeuroDatasets/ds006480",
+          "path": "sub-11/eeg/sub-11_task-oddball_events.tsv"
+        },
+        {
+          "repo": "adamd1985/intra_day_futures_arb",
+          "path": "data/unstructureddata/GC/GC-20240227-20240328-TRADES-15m.csv"
+        },
+        {
+          "repo": "pit36/data_DA",
+          "path": "0_pre_diploma/10_9/10/18/reward_controller.csv"
+        },
+        {
+          "repo": "JosephCarrino/newScraping_2",
+          "path": "collectedNews/flow/ES/ABC/2024-01-05T17.30.09E1704475809.100389.json"
+        },
+        {
+          "repo": "steph4n-gh/math-foundry",
+          "path": "tests/unit/test_literature_proposals.py"
+        },
+        {
+          "repo": "steph4n-gh/math-foundry",
+          "path": "tests/unit/test_literature_guidance.py"
+        },
+        {
+          "repo": "nemarDatasets/on006480",
+          "path": "sub-11/eeg/sub-11_task-oddball_events.tsv"
+        }
+      ],
+      "error": null
+    }
+  ],
+  "2003.00398": [
+    {
+      "query": "\"degenerate gamma\" extension:lean",
+      "total_count": 3,
+      "items": [
+        {
+          "repo": "google-deepmind/formal-papers-2020",
+          "path": "arxiv/2002.02665/Papers/arxiv_2002_02665/PolyExp.lean"
+        },
+        {
+          "repo": "plby/lean-proofs",
+          "path": "src/latest/ErdosProblems/Erdos186/PZ/Intersection/AdjugateHierarchy.lean"
+        },
+        {
+          "repo": "subfish-zhou/goldbach-lean",
+          "path": "research/wu2008/src/MathlibNt/Wu2008DoubleSieve/Gamma16FourthRow.lean"
+        }
+      ],
+      "error": null
+    },
+    {
+      "query": "\"2003.00398\"",
+      "total_count": 36,
+      "items": [
+        {
+          "repo": "lexifina/switzerland-zurich-caselaw",
+          "path": "decisions/zh_verwaltungsgericht/2004/VB.2003.00398.md"
+        },
+        {
+          "repo": "hirowgit/2B3_python_owl_logic_database_course",
+          "path": "mpd02/2957.txt"
+        },
+        {
+          "repo": "hirowgit/2B3_python_owl_logic_database_course",
+          "path": "mpd01/2957.txt"
+        },
+        {
+          "repo": "hirowgit/2B3_python_owl_logic_database_course",
+          "path": "mpd01/2956.txt"
+        },
+        {
+          "repo": "AndrejAngelovski/deep_seek_hackathon",
+          "path": "papers/PMC6357431.txt"
+        },
+        {
+          "repo": "DreamBlooms/HansPub-15000-to-45000",
+          "path": "xml/36563.xml"
+        },
+        {
+          "repo": "lexifina/switzerland-zurich-caselaw",
+          "path": "decisions/zh_verwaltungsgericht/2025/VB.2024.00631.md"
+        },
+        {
+          "repo": "Marowalker/retrain_w2v",
+          "path": "data/pmc_data/non_comm_use.0-9A-B_txt/BMJ_Open/PMC4654379.txt"
+        },
+        {
+          "repo": "oniani/covid-19-chatbot",
+          "path": "data_raw/ace038ad5c62cabf0d49f6b8cc9aa0ee6f39a656.json"
+        },
+        {
+          "repo": "UCLA-BD2K/heartCases",
+          "path": "labValueExtraction/casereports_xml/PMC4550050.xml"
+        },
+        {
+          "repo": "lizichen/Scholars-Collaboration-Network",
+          "path": "PublicationsListRetrieval/publicationsList_CSV/7006690970.csv"
+        },
+        {
+          "repo": "chartgerink/journal-spiders",
+          "path": "journal-links/wiley_10.1111ISSN1365-2214.csv"
+        },
+        {
+          "repo": "epoch-research/LeanOpenProblems-results",
+          "path": "runs/oeis-lite-200usd-lit-gdm-qtmt9vugt4ro74ph/oeis_A237720_conjecture_ii/Submission/nt_ids.txt"
+        },
+        {
+          "repo": "huBioinfo/CytoCommunity",
+          "path": "Tutorial/Supervised/MIBI-TNBC_Input/patient29_Coordinates.txt"
+        },
+        {
+          "repo": "MSafiullah02/SearchEngine",
+          "path": "jsons/2a801bd03076f1afcac7477897352b6cd509f3b4.json"
+        },
+        {
+          "repo": "MSafiullah02/SearchEngine",
+          "path": "jsons/ace038ad5c62cabf0d49f6b8cc9aa0ee6f39a656.json"
+        },
+        {
+          "repo": "lattiric/search_engine_Data_Structure_Project_5",
+          "path": "cs2341_data/ace038ad5c62cabf0d49f6b8cc9aa0ee6f39a656.json"
+        },
+        {
+          "repo": "GuoXiang9399/D1Frame",
+          "path": "03.BEAST/BEAST.Root/1H2.root.data.txt"
+        },
+        {
+          "repo": "Sgandhi10/Coronavirus2020",
+          "path": "Data/comm_use_subset/comm_use_subset/ace038ad5c62cabf0d49f6b8cc9aa0ee6f39a656.json"
+        },
+        {
+          "repo": "MachineLearning4HealthcareHomework/HW2-Kaggle",
+          "path": "CORD-19-research-challenge/comm_use_subset/comm_use_subset/pmc_json/PMC6723718.xml.json"
+        },
+        {
+          "repo": "MachineLearning4HealthcareHomework/HW2-Kaggle",
+          "path": "CORD-19-research-challenge/comm_use_subset/comm_use_subset/pmc_json/PMC5794984.xml.json"
+        },
+        {
+          "repo": "aisonet/kaggle-Covid-19",
+          "path": "CORD-19-research-challenge/comm_use_subset/comm_use_subset/ace038ad5c62cabf0d49f6b8cc9aa0ee6f39a656.json"
+        },
+        {
+          "repo": "MachineLearning4HealthcareHomework/HW2-Kaggle",
+          "path": "CORD-19-research-challenge/comm_use_subset/comm_use_subset/pdf_json/ace038ad5c62cabf0d49f6b8cc9aa0ee6f39a656.json"
+        },
+        {
+          "repo": "yafeixu-xidian/CytoCommunity_Tutorials",
+          "path": "Tutorial/Supervised_MIBI_TNBC/MIBI_TNBC_KNNgraph_Input/patient29_Coordinates.txt"
+        },
+        {
+          "repo": "ottobs/BTC-USD-ETL-Challenge",
+          "path": "app/dataset/btcusd-2018-10-14.csv"
+        },
+        {
+          "repo": "random-streak/Internship_Work_Renga",
+          "path": "data/sunnic/sunnic_neuhardenberg/forecast_202508041715.csv"
+        },
+        {
+          "repo": "paolocole/Stock-Indexes-Historical-Data",
+          "path": "NET/USD/ALL-COUNTRY-DM-EM/REGION/NONE/NONE/STANDARD-LARGE-MID-CAP/KUKJE-INDEX-ACWI-EX-KOREA.csv"
+        },
+        {
+          "repo": "paolocole/Stock-Indexes-Historical-Data",
+          "path": "DAILY/NET/USD/ALL-COUNTRY-DM-EM/Region/NONE/NONE/STANDARD-LARGE-MID-CAP/KUKJE-INDEX-ACWI-EX-KOREA.csv"
+        },
+        {
+          "repo": "sdellicour/dispersal_capacities",
+          "path": "Scripts_&_data/Simulations_3/Based_on_posterior_trees_unconstrained/WNV_unif_S_200/TreeSimulations_2_ext/TreeExtractions_93.csv"
+        },
+        {
+          "repo": "cric96/experiments-2025-collective-state-machines",
+          "path": "data/simulation_seed-105.0_connection_range_percentage-0.1_variability-7.0_history_length-1200_drones-160.csv"
+        }
+      ],
+      "error": null
+    }
+  ],
+  "interpretation": {
+    "2601.01079": "Title/author keyword hits belong to other arXiv papers 2604.00900 and 2310.08271, not this candidate.",
+    "2208.09731": "ID hits are literature listings/planning or unrelated numeric data; no indexed Lean file under this ID was found.",
+    "2003.00398": "Related degenerate-Gamma definitions occur in the formalization of a different paper, arXiv:2002.02665 (PolyExp.lean). The selected paper ID has no indexed Lean file or formal-papers directory. Domain overlap does not establish a whole-paper prior audit.",
+    "limitation": "Search is incomplete and index-dependent. These checks do not prove absence of unpublished, differently named, or unindexed formalizations."
+  }
+}

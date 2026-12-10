@@ -1,0 +1,211 @@
+{
+  "formalizer": "A",
+  "status": "Frozen independent proposals; adaptations to shared definitions and compiled equivalences are separate artifacts.",
+  "target": "Lean4/Mathlib4 v4.33.1",
+  "sources_read": [
+    "audit-20261210/CLAUDE.md",
+    "audit-20261210/.claude/skills/project-lessons/SKILL.md",
+    "audit-20261210/forge/data/staging/papers/2601.01079.txt",
+    "audit-20261210/forge/data/staging/papers/2208.09731.txt",
+    "audit-20261210/forge/data/staging/papers/2003.00398.txt"
+  ],
+  "independence": "No other formalizer artifact read. No network operation performed. Mathlib source availability test returned false.",
+  "notation_warning": "Proposed Lean statement strings use locally defined names and are specification sketches, not checked Lean source. Each local definition is specified explicitly below.",
+  "papers": [
+    {
+      "arxiv": "2601.01079",
+      "source_version": "v2, 08 Apr 2026",
+      "title": "A Novel Formula for Solving Quadratic Equations over Binary Extension Fields",
+      "global_assumptions": [
+        "n : Nat; m = n+1, so positive extension degree is represented without natural subtraction.",
+        "K is a field, CharP K 2, Algebra (ZMod 2) K; beta : Basis (Fin (n+1)) (ZMod 2) K.",
+        "alpha : K and hpow : forall j, beta j = alpha ^ j.val. The primitive-element assumption from the paper may additionally be recorded; the algebraic claims only use this power basis. In particular beta 0 = 1.",
+        "Original finite extension cardinality is 2^(n+1). A finite basis over ZMod 2 already yields the intended finite dimensional representation; finiteness/cardinality need not be used in these three proofs.",
+        "c : K and i : Fin (n+1) -> ZMod 2 are arbitrary."
+      ],
+      "definitions": {
+        "coords": "coords x := beta.repr x, a vector Fin (n+1) -> ZMod 2.",
+        "decode": "decode i := beta.repr.symm i. This is w_i when i is the bit vector, rather than encoding the integer index and binary digits.",
+        "f": "f c x := x^2 + x + c.",
+        "B": "B r j := coords (beta j + (beta j)^2) r. Under hpow this is exactly b_r(alpha^j + alpha^(2*j)).",
+        "embedTail": "embedTail z := Fin.cons 0 z, so coordinate 0 is zero and coordinate j.succ is z j.",
+        "I0": "For ell : Fin (n+1), choose rho : Fin n -> Fin (n+1), injective, whose range is exactly the complement of ell. Set I0 r j := if r = rho j then 1 else 0. This is an identity with one zero row inserted.",
+        "J": "J r j := Fin.cases 0 (fun k => I0 r k) j; J is the square matrix (0 | I0).",
+        "row_witness": "P : Matrix (Fin (n+1)) (Fin (n+1)) (ZMod 2); P is invertible (e.g. IsUnit P), and P * B = J. Invertibility comes from elementary row operations; the displayed equality alone must not replace it."
+      },
+      "claims": [
+        {
+          "id": "ff_lemma2",
+          "original_label": "Lemma 2, equation (6)",
+          "original_statement": "If (i_0,i_1,...,i_{m-1}) is the binary vector of the finite field element w_i in F_{2^m}, then f(w_i)=0 if and only if (b_0(c),...,b_{m-1}(c))^T = B (i_0,...,i_{m-1})^T, where a_{ell,j}=b_ell(alpha^j+alpha^{2j}).",
+          "proposed_lean_statement": "theorem lemma2 (c : K) (i : Fin (n+1) -> ZMod 2) : f c (decode i) = 0 <-> coords c = B.mulVec i",
+          "proof_obligation": "Prove Frobenius additivity and ZMod-2 linearity, transport x -> x^2+x through the basis, and use characteristic two to remove the minus sign. No Reed-Muller lemma or unproved evaluation identity is needed.",
+          "fidelity": "Full general Lemma 2; integer enumeration w_i is replaced by its exact basis-coordinate vector.",
+          "exclusions": [
+            "No RM matrix statement",
+            "No complexity claim",
+            "No preassumed root/coordinate equivalence"
+          ]
+        },
+        {
+          "id": "ff_theorem1",
+          "original_label": "Theorem 1, equations (14)-(16)",
+          "original_statement": "Given the matrix pair (P,I_0) for F_{2^m}, which is shown in (14) and where the ell-th row of I_0 is an all-zero row, f(x) has roots in F_{2^m} if and only if the ell-th element of s=P(b_0(c),...,b_{m-1}(c))^T is zero.",
+          "additional_assumptions": [
+            "row_witness as defined above; rho injective and range exactly complement ell"
+          ],
+          "proposed_lean_statement": "theorem theorem1 (c : K) (hP : IsUnit P) (hPB : P * B = J) : (exists x : K, f c x = 0) <-> (P.mulVec (coords c)) ell = 0",
+          "proof_obligation": "Use Lemma 2 and invertibility to move between B i=coords c and J i=P coords c. Prove the range of J consists exactly of vectors vanishing at ell, using the explicit inserted identity. This proves the whole criterion, not only necessity.",
+          "fidelity": "Full conditional main theorem given a genuine row transformation pair, exactly as the paper's 'Given' formulation.",
+          "exclusions": [
+            "Existence/computation of P and rank(B)=m-1 are not established by this claim",
+            "No XOR or circuit latency claim",
+            "Invertibility is an explicit unpacking of row transformation, not a new solvability assumption"
+          ]
+        },
+        {
+          "id": "ff_theorem2",
+          "original_label": "Theorem 2, equation (17)",
+          "original_statement": "Given the matrix pair (P,I_0) for F_{2^m}, which is shown in (14), then f(w_i)=0 and f(w_i+1)=0, where i=sum_{j=1}^{m-1}i_j 2^j satisfies P(b_0(c),...,b_{m-1}(c))^T=I_0(i_1,...,i_{m-1})^T.",
+          "additional_assumptions": [
+            "row_witness as above",
+            "z : Fin n -> ZMod 2 and hsolve : P.mulVec (coords c) = I0.mulVec z"
+          ],
+          "proposed_lean_statement": "theorem theorem2 (hP : IsUnit P) (hPB : P * B = J) (z : Fin n -> ZMod 2) (hsolve : P.mulVec (coords c) = I0.mulVec z) : f c (decode (embedTail z)) = 0 /\\ f c (decode (embedTail z) + 1) = 0 /\\ decode (embedTail z) != decode (embedTail z) + 1",
+          "proof_obligation": "Derive J*(0,z)=I0*z, cancel P, apply Lemma 2, and prove f(x+1)=f(x) in characteristic two. Distinctness uses 1 != 0.",
+          "fidelity": "Full root reconstruction plus the distinctness stated in the surrounding paper; hsolve is a reduced system, not the original field root conclusion.",
+          "exclusions": [
+            "Does not assume f has a root",
+            "Does not formalize an actual row-reduction implementation",
+            "Does not claim that only these two roots exist unless separately proved"
+          ]
+        }
+      ]
+    },
+    {
+      "arxiv": "2208.09731",
+      "source_version": "v1 in text header; body date August 24, 2026",
+      "title": "Solving systems of linear equations through zero forcing set and application to lights out",
+      "global_assumptions": [
+        "F is an arbitrary field; V a finite decidable type; A : Matrix V V F; Z : Finset V.",
+        "A concrete valid chronological zero forcing schedule is supplied. Its targets t_k list V\\Z exactly once. The parent p_k is in Z or among earlier targets. A p_k t_k != 0. Every as-yet-uncolored v other than t_k has A p_k v = 0. Thus the diagonal entry of the already colored parent is included among known coordinates.",
+        "Parents are pairwise distinct (a property of a valid graph zero forcing schedule); T is V minus the range of parents. The no-further-unknown-neighbor condition may prove this property instead of storing it.",
+        "The schedule is input combinatorial data, not a hypothesis asserting any linear-algebra conclusion. There is no symmetry or nonsingularity assumption on A."
+      ],
+      "definitions": {
+        "known_k": "Z union {t_j | j<k}.",
+        "forcing_step": "Starting from x=0, replace coordinate t_k by (b p_k - sum_v A p_k v * x v) / A p_k t_k, leaving other coordinates fixed. Before this update x t_k=0, as in Figure 2.1.",
+        "L": "L b is the final fold of forcing_step over the supplied schedule, initialized at zero. It is defined as a function first, not postulated to be linear.",
+        "R": "R b := b - A.mulVec (L b).",
+        "extendZ": "extendZ y v := if h : v in Z then y <v,h> else 0, for y : Z -> F.",
+        "restrictT": "restrictT b t := b t.val, for t : T.",
+        "core": "B : Matrix T Z F, B t z := (R (fun v => A v z.val)) t.val. Once R is linear, B.mulVec y = restrictT (R (A.mulVec (extendZ y))).",
+        "reconstruct": "reconstruct b y := extendZ y + L (b - A.mulVec (extendZ y))."
+      },
+      "claims": [
+        {
+          "id": "lo_linearity",
+          "original_label": "Lemma 3.1",
+          "original_statement": "L and R are linear functions.",
+          "proposed_lean_statement": "theorem forcing_linear : IsLinearMap F (forcing A schedule) /\\ IsLinearMap F (fun b => b - A.mulVec (forcing A schedule b))",
+          "proof_obligation": "Induct on the fold and prove additivity/scalar compatibility of each coordinate update, with fixed nonzero pivots. Package the results as LinearMap only after this proof.",
+          "fidelity": "Full arbitrary-field statement for the actual forcing algorithm.",
+          "exclusions": [
+            "No assumption that L is linear",
+            "No use of the paper's malformed block matrix as a premise",
+            "No runtime bound"
+          ]
+        },
+        {
+          "id": "lo_residual",
+          "original_label": "Lemma 3.2; Proposition 2.2 and the paragraph introducing L,R in Section 3",
+          "original_statement": "Ra_v=0 for v not in Z. Section 3 also states supp(R(b)) subseteq T and supp(L(b)) subseteq V\\Z for all b.",
+          "proposed_lean_statement": "theorem forcing_residual : (forall b v, v in Z -> L b v = 0) /\\ (forall b v, v notin T -> R b v = 0) /\\ (forall v, v notin Z -> R (fun u => A u v) = 0)",
+          "proof_obligation": "Prove the loop invariant that each processed parent's equation is satisfied forever, using its zero entries on later targets. For v outside Z, the unit vector e_v is a solution of Ax=a_v with zero Z coordinates. A triangular induction then proves L a_v=e_v and R a_v=0.",
+          "fidelity": "General residual properties of the actual algorithm; contains the paper's full Lemma 3.2 and required invariant, rather than imposing them as assumptions.",
+          "exclusions": [
+            "No graph-specific grid structure",
+            "No rank result or full-system solution existence assumption"
+          ]
+        },
+        {
+          "id": "lo_core_reconstruction",
+          "original_label": "Theorem 2.3(3), Theorem 3.5, Figure 3.2 (algebraic correctness component)",
+          "original_statement": "Theorem 3.5: Let B be the core matrix of A, and Ax=b has at least one solution. If By=R_{T,*}b, then there exists x such that Ax=b and x_Z=y. Theorem 2.3(3): Given x' supported on Z, if Ax=b for some x with x_Z=x'_Z, then x=Forcing(A,Z,b-Ax')+x'.",
+          "proposed_lean_statement": "theorem core_reconstruction (b : V -> F) (y : Z -> F) : (B.mulVec y = restrictT (R b) <-> A.mulVec (reconstruct b y) = b) /\\ (forall z : Z, reconstruct b y z.val = y z) /\\ (forall x, A.mulVec x = b -> (forall z : Z, x z.val = y z) -> x = reconstruct b y)",
+          "proof_obligation": "Linearity gives b-A(reconstruct b y)=R(b-A extendZ y). Its support lies in T, so it vanishes exactly when the core equation holds. The support of L proves prescribed Z coordinates. The same forcing induction proves uniqueness (or apply Proposition 2.1 to a difference).",
+          "fidelity": "Combines full reconstruction and extension, and strengthens the specific-core Theorem 3.5 by removing its unnecessary consistency premise. This strengthened formulation is NOT asserted for the arbitrary M in Theorem 3.4.",
+          "exclusions": [
+            "No assumed conclusion Ax=b",
+            "No time/space bound",
+            "No grid transfer matrix claim",
+            "No claim Ax=b iff B*x_Z=R(b)_T for an arbitrary unreconstructed x"
+          ]
+        }
+      ]
+    },
+    {
+      "arxiv": "2003.00398",
+      "source_version": "v1, 01 Mar 2020",
+      "title": "On degenerate gamma functions",
+      "global_assumptions": [
+        "lambda : Real with 0<lambda and lambda<1; z : Complex; a := (lambda : Complex)^(-1).",
+        "Use Complex.Gamma with its Mathlib totalization; explicit regular-domain hypotheses retain the paper's pole exclusions.",
+        "These are claims about the explicit Gamma product H, not yet the integral-defined Gamma_lambda. Proving the integral-to-product identity (2.1), analytic continuation, meromorphicity, poles/residues, and identification of continuations is OUT OF SCOPE."
+      ],
+      "definitions": {
+        "H": "H lambda z := Complex.exp (-z * (Real.log lambda : Complex)) * Complex.Gamma z * Complex.Gamma ((lambda : Complex)^(-1) - z) / Complex.Gamma ((lambda : Complex)^(-1)). For positive lambda the exponential is the intended positive-base lambda^(-z).",
+        "Regular": "Regular lambda z := (forall n : Nat, z != -(n : Complex)) and (forall n : Nat, z != (lambda : Complex)^(-1) + (n : Complex)).",
+        "falling": "(1)_(k+1,lambda) := product over j in Finset.range(k+1) of (1 - (j : Complex)*(lambda : Complex)); the j=0 factor is 1."
+      },
+      "claims": [
+        {
+          "id": "gamma_reflection",
+          "original_label": "Lemma 2.1, final displayed symmetry identity",
+          "original_statement": "For any s in C minus {0,-1,-2,...,1/lambda,1/lambda+1,...}, lambda^s Gamma_lambda(s)=lambda^(1/lambda-s) Gamma_lambda(1/lambda-s).",
+          "proposed_lean_statement": "theorem product_reflection (hl : 0 < lambda) (hu : lambda < 1) (hz : Regular lambda z) : Complex.exp (z * (Real.log lambda : Complex)) * H lambda z = Complex.exp (((lambda : Complex)^(-1) - z) * (Real.log lambda : Complex)) * H lambda ((lambda : Complex)^(-1) - z)",
+          "proof_obligation": "Expand H, cancel opposite exponentials, use a-(a-z)=z, and commute the Gamma factors.",
+          "fidelity": "Exact reflection identity for the meromorphic expression specified in (2.1); explicitly partial relative to the original integral-defined function. The exclusion hz is retained for source fidelity even though the totalized algebraic identity should hold without it.",
+          "exclusions": [
+            "No claim of integral identification",
+            "No claim of meromorphicity or analytic continuation",
+            "No residues",
+            "No beta function"
+          ]
+        },
+        {
+          "id": "gamma_recurrence",
+          "original_label": "Theorem 2.2, equation (2.4)",
+          "original_statement": "Let lambda in (0,1). Then Gamma_lambda(s+1)=s/(1-lambda(s+1)) Gamma_lambda(s) for any s in C minus {0,-1,-2,...,1/lambda-1,1/lambda,1/lambda+1,...}.",
+          "proposed_lean_statement": "theorem product_recurrence (hl : 0 < lambda) (hu : lambda < 1) (hz : Regular lambda z) (hz1 : Regular lambda (z+1)) : H lambda (z+1) = z / (1 - (lambda : Complex) * (z+1)) * H lambda z",
+          "proof_obligation": "Apply Gamma recurrence to z and a-z-1 (both nonzero under the exclusions), split the exponential shift, derive exp(-(log lambda))=1/lambda, and clear the nonzero factor 1-lambda*(z+1). No recurrence for H is assumed.",
+          "fidelity": "Full stated recurrence domain, recast as simultaneous regularity at z and z+1; only about explicit H until (2.1) is proved.",
+          "exclusions": [
+            "No value assigned to a pole as a meromorphic value",
+            "No integral-to-expression equality",
+            "No limiting lambda->0 or lambda->1 result"
+          ]
+        },
+        {
+          "id": "gamma_positive_integer",
+          "original_label": "Theorem 2.3 (domain-restricted intended reading); equation (2.7)",
+          "original_statement": "Let lambda in (0,1). Then, for k in N, Gamma_lambda(k)=Gamma(k)/(1)_{k+1,lambda}.",
+          "additional_assumptions": [
+            "k : Nat, 1 <= k",
+            "forall j : Nat, 1 <= j -> j <= k -> 1 - (j : Complex)*(lambda : Complex) != 0; equivalently excludes positive-integer evaluation poles"
+          ],
+          "proposed_lean_statement": "theorem product_nat (hl : 0 < lambda) (hu : lambda < 1) (k : Nat) (hk : 1 <= k) (hden : forall j : Nat, 1 <= j -> j <= k -> 1 - (j : Complex) * (lambda : Complex) != 0) : H lambda (k : Complex) = Complex.Gamma (k : Complex) / (Finset.prod (Finset.range (k+1)) (fun j => 1 - (j : Complex) * (lambda : Complex)))",
+          "proof_obligation": "Base k=1 from ordinary Gamma recurrence at a-1, then induction using product_recurrence and finite-product multiplication. The exclusions supply regularity at each inductive point.",
+          "fidelity": "A substantive finite-product consequence, but an explicitly restricted reading rather than literal unrestricted Theorem 2.3.",
+          "exclusions": [
+            "k=0 excluded because Gamma_lambda has a pole there",
+            "Positive evaluation poles excluded",
+            "A totalized zero at a Gamma pole is not accepted as proof of the meromorphic statement"
+          ],
+          "status": "not_delivered; pending domain review"
+        }
+      ]
+    }
+  ],
+  "independence_scope": "Separate AI contexts under the same GitHub participant; not two different human participants."
+}

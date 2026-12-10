@@ -1,0 +1,255 @@
+{
+  "formalizer": "B",
+  "independent": true,
+  "target": "Lean4 / Mathlib4 v4.33.1",
+  "read_policy": "Only supplied CLAUDE/project-lessons and original three source text files; no formalizer artifacts read.",
+  "compiled": false,
+  "papers": [
+    {
+      "arxiv": "2601.01079",
+      "source_version": "v2, 08 Apr 2026",
+      "definitions": "m=n+1, n:Nat arbitrary. F is a finite field, CharP F 2, Algebra (ZMod 2) F. Supply alpha:F and e:Basis (Fin (n+1)) (ZMod 2) F with e j=alpha^j.val. bits(x) j=e.repr x j; decode(v)=e.equivFun.symm v. B l j=bits(alpha^j.val+alpha^(2*j.val)) l. I0 ell r j=if r=ell.succAbove j then 1 else 0. D ell r j=Fin.cases 0 (fun t=>I0 ell r t) j. lift0 y=Fin.cases 0 y. P,Q are inverse square matrices: P*Q=1 and Q*P=1. These definitions contain no root/solvability conclusion. Explicit power basis replaces primitive alpha by a disclosed broader hypothesis.",
+      "claims": [
+        {
+          "id": "ff_lemma2",
+          "original_label": "Lemma 2, equation (6)",
+          "original_statement": "If (i_0,...,i_(m-1)) is the binary vector of w_i, then f(w_i)=0 if and only if bits(c)=B*i, where B[l,j]=b_l(alpha^j+alpha^(2j)).",
+          "assumptions": [
+            "Arbitrary finite field of characteristic 2; power basis as defined; arbitrary c:F and coordinate vector v."
+          ],
+          "lean_statement": "theorem binary_quadratic_coordinate_iff (c : F) (v : Fin (n+1) -> ZMod 2) : (decode e v)^2 + decode e v + c = 0 <-> bits e c = (B e alpha).mulVec v",
+          "exclusions": [
+            "Does not formalize Reed-Muller evaluation detour or operation counts."
+          ],
+          "fidelity_checklist": {
+            "1_quantifiers_and_domains": "All indicated parameters universally quantified; finite dimension arbitrary, no fixed small instance.",
+            "2_explicit_and_implicit_assumptions": "Ambient field, characteristic, basis, valid forcing sequence, invertibility, and pole exclusions retained where relevant.",
+            "3_definitions_and_notation": "Every custom symbol defined below from source mathematical operations; no conclusion encoded in a definition.",
+            "4_conclusion_and_direction": "Both directions retained for iff claims; existence, reconstruction, and equality kept distinct.",
+            "5_boundary_and_degenerate_cases": "Dimension one included in binary field; empty forcing sequence and arbitrary field included; gamma poles excluded explicitly.",
+            "6_no_circular_or_strengthened_hypotheses": "No root existence assumed for solvability criterion; row transformation equations are source input data. Core lifting retains original consistency assumption.",
+            "7_scope_and_evidence": "Proposed Lean statements only; not elaborated or compiled. No theorem proved or admitted. Expression-level gamma results do not establish integral identification."
+          },
+          "notes": "Vector v replaces redundant natural-number binary encoding without dropping any field element. Arbitrary n includes m=1; no fixed special case.",
+          "status": "formulation_only_uncompiled"
+        },
+        {
+          "id": "ff_theorem1",
+          "original_label": "Theorem 1, equation (15)",
+          "original_statement": "Given (P,I0) in (14), where row ell of I0 is zero, f has roots if and only if coordinate ell of s=P*bits(c) is zero.",
+          "assumptions": [
+            "Common finite field/power basis setup; P*Q=1; Q*P=1; P*B=D ell."
+          ],
+          "lean_statement": "theorem binary_quadratic_solvable_iff (c : F) (P Q : Matrix (Fin (n+1)) (Fin (n+1)) (ZMod 2)) (ell : Fin (n+1)) (hPQ : P*Q=1) (hQP : Q*P=1) (hPB : P * B e alpha = D ell) : (Exists fun x : F => x^2+x+c=0) <-> (P.mulVec (bits e c)) ell = 0",
+          "exclusions": [
+            "Does not assert construction of P/Q or rank/RREF theorem. Source row-transformation invertibility is made explicit."
+          ],
+          "fidelity_checklist": {
+            "1_quantifiers_and_domains": "All indicated parameters universally quantified; finite dimension arbitrary, no fixed small instance.",
+            "2_explicit_and_implicit_assumptions": "Ambient field, characteristic, basis, valid forcing sequence, invertibility, and pole exclusions retained where relevant.",
+            "3_definitions_and_notation": "Every custom symbol defined below from source mathematical operations; no conclusion encoded in a definition.",
+            "4_conclusion_and_direction": "Both directions retained for iff claims; existence, reconstruction, and equality kept distinct.",
+            "5_boundary_and_degenerate_cases": "Dimension one included in binary field; empty forcing sequence and arbitrary field included; gamma poles excluded explicitly.",
+            "6_no_circular_or_strengthened_hypotheses": "No root existence assumed for solvability criterion; row transformation equations are source input data. Core lifting retains original consistency assumption.",
+            "7_scope_and_evidence": "Proposed Lean statements only; not elaborated or compiled. No theorem proved or admitted. Expression-level gamma results do not establish integral identification."
+          },
+          "notes": "D ell states the full inserted-identity structure, not merely a zero row, which would be insufficient. Arbitrary n includes m=1; no fixed special case.",
+          "status": "formulation_only_uncompiled"
+        },
+        {
+          "id": "ff_theorem2",
+          "original_label": "Theorem 2, equation (17)",
+          "original_statement": "Given (P,I0) in (14), f(w_i)=0 and f(w_i+1)=0 where i=sum_(j=1)^(m-1) i_j*2^j satisfies P*bits(c)=I0*(i_1,...,i_(m-1)).",
+          "assumptions": [
+            "Common setup; P,Q inverse; P*B=D ell; P.mulVec(bits c)=(I0 ell).mulVec y."
+          ],
+          "lean_statement": "theorem binary_quadratic_roots_from_transform (c : F) (P Q : Matrix (Fin (n+1)) (Fin (n+1)) (ZMod 2)) (ell : Fin (n+1)) (y : Fin n -> ZMod 2) (hPQ : P*Q=1) (hQP : Q*P=1) (hPB : P * B e alpha = D ell) (hy : P.mulVec (bits e c) = (I0 ell).mulVec y) : let x := decode e (lift0 y); (x^2+x+c=0) /\\ ((x+1)^2+(x+1)+c=0) /\\ x != x+1",
+          "exclusions": [
+            "Does not formalize XOR complexity. Distinctness is source background fact, included explicitly."
+          ],
+          "fidelity_checklist": {
+            "1_quantifiers_and_domains": "All indicated parameters universally quantified; finite dimension arbitrary, no fixed small instance.",
+            "2_explicit_and_implicit_assumptions": "Ambient field, characteristic, basis, valid forcing sequence, invertibility, and pole exclusions retained where relevant.",
+            "3_definitions_and_notation": "Every custom symbol defined below from source mathematical operations; no conclusion encoded in a definition.",
+            "4_conclusion_and_direction": "Both directions retained for iff claims; existence, reconstruction, and equality kept distinct.",
+            "5_boundary_and_degenerate_cases": "Dimension one included in binary field; empty forcing sequence and arbitrary field included; gamma poles excluded explicitly.",
+            "6_no_circular_or_strengthened_hypotheses": "No root existence assumed for solvability criterion; row transformation equations are source input data. Core lifting retains original consistency assumption.",
+            "7_scope_and_evidence": "Proposed Lean statements only; not elaborated or compiled. No theorem proved or admitted. Expression-level gamma results do not establish integral identification."
+          },
+          "notes": "No existence of y asserted without the solvability condition; no assumption that the reconstructed x is already a root. Arbitrary n includes m=1; no fixed special case.",
+          "status": "formulation_only_uncompiled"
+        }
+      ],
+      "issues": [
+        "Source calls inserted-zero-row matrix RREF although examples put zero row first; use explicit equation (14), not an RREF convention.",
+        "P is invertible as an elementary row transformation. Equation P*B=D alone is insufficient.",
+        "Explicit power-basis hypothesis is a disclosed generalization of primitive alpha."
+      ]
+    },
+    {
+      "arxiv": "2208.09731",
+      "source_version": "header v1, 20 Aug 2022; body date August 24, 2026",
+      "definitions": "V finite with decidable equality; K arbitrary field; A:Matrix V V K; Z:Finset V. s:List (V*V), pairs (parent,child). Valid A S [] means S=univ. Valid A S ((p,u)::rest) means p in S, u not in S, A p u !=0, every w not in S other than u has A p w=0, and Valid A (insert u S) rest. forceStep A b x (p,u)=Function.update x u ((b p-(A.mulVec x) p)/A p u). forcing A s b=s.foldl (forceStep A b) 0. residual A s b=b-A.mulVec(forcing A s b). T=univ minus (s.map Prod.fst).toFinset. core A s Z t z=residual A s (fun v=>A v z.val) t.val, with t:T and z:Z subtypes. All custom symbols declared using these definitions; no conclusion is built into Valid.",
+      "claims": [
+        {
+          "id": "lo_linear",
+          "original_label": "Lemma 3.1",
+          "original_statement": "L and R are linear functions.",
+          "assumptions": [
+            "Common arbitrary-field setup; hs:Valid A Z s."
+          ],
+          "lean_statement": "theorem forcing_and_residual_linear (hs : Valid A Z s) : (Exists fun l : (V -> K) ->_l[K] (V -> K) => forall b, l b = forcing A s b) /\\ (Exists fun r : (V -> K) ->_l[K] (V -> K) => forall b, r b = residual A s b)",
+          "exclusions": [
+            "No runtime claim."
+          ],
+          "fidelity_checklist": {
+            "1_quantifiers_and_domains": "All indicated parameters universally quantified; finite dimension arbitrary, no fixed small instance.",
+            "2_explicit_and_implicit_assumptions": "Ambient field, characteristic, basis, valid forcing sequence, invertibility, and pole exclusions retained where relevant.",
+            "3_definitions_and_notation": "Every custom symbol defined below from source mathematical operations; no conclusion encoded in a definition.",
+            "4_conclusion_and_direction": "Both directions retained for iff claims; existence, reconstruction, and equality kept distinct.",
+            "5_boundary_and_degenerate_cases": "Dimension one included in binary field; empty forcing sequence and arbitrary field included; gamma poles excluded explicitly.",
+            "6_no_circular_or_strengthened_hypotheses": "No root existence assumed for solvability criterion; row transformation equations are source input data. Core lifting retains original consistency assumption.",
+            "7_scope_and_evidence": "Proposed Lean statements only; not elaborated or compiled. No theorem proved or admitted. Expression-level gamma results do not establish integral identification."
+          },
+          "notes": "The ASCII token ->_l[K] denotes the Lean linear-map arrow; replace it with the standard Unicode linear-map notation during implementation. This is formulation text, not compiled code. Prove from actual fold updates, avoiding the source block-matrix index/sign issues.",
+          "status": "formulation_only_uncompiled"
+        },
+        {
+          "id": "lo_annihilate",
+          "original_label": "Lemma 3.2",
+          "original_statement": "R a_v=0 for v not in Z.",
+          "assumptions": [
+            "Common setup; hs:Valid A Z s; v not in Z."
+          ],
+          "lean_statement": "theorem residual_noninitial_column (hs : Valid A Z s) (v : V) (hv : v notin Z) : residual A s (fun w => A w v) = 0",
+          "exclusions": [
+            "No assertion for columns in Z."
+          ],
+          "fidelity_checklist": {
+            "1_quantifiers_and_domains": "All indicated parameters universally quantified; finite dimension arbitrary, no fixed small instance.",
+            "2_explicit_and_implicit_assumptions": "Ambient field, characteristic, basis, valid forcing sequence, invertibility, and pole exclusions retained where relevant.",
+            "3_definitions_and_notation": "Every custom symbol defined below from source mathematical operations; no conclusion encoded in a definition.",
+            "4_conclusion_and_direction": "Both directions retained for iff claims; existence, reconstruction, and equality kept distinct.",
+            "5_boundary_and_degenerate_cases": "Dimension one included in binary field; empty forcing sequence and arbitrary field included; gamma poles excluded explicitly.",
+            "6_no_circular_or_strengthened_hypotheses": "No root existence assumed for solvability criterion; row transformation equations are source input data. Core lifting retains original consistency assumption.",
+            "7_scope_and_evidence": "Proposed Lean statements only; not elaborated or compiled. No theorem proved or admitted. Expression-level gamma results do not establish integral identification."
+          },
+          "notes": "Forcing from zero of column a_v reconstructs the coordinate vector at v; pivot nonzero and completeness are supplied combinatorially by Valid.",
+          "status": "formulation_only_uncompiled"
+        },
+        {
+          "id": "lo_reconstruct",
+          "original_label": "Theorem 2.3, part 3",
+          "original_statement": "Given xprime in F^V supported on Z, if Ax=b and x_Z=xprime_Z, then x=Forcing(A,Z,b-A*xprime)+xprime.",
+          "assumptions": [
+            "Valid A Z s; xprime vanishes outside Z; A.mulVec x=b; x and xprime agree on Z."
+          ],
+          "lean_statement": "theorem forcing_reconstruction (hs : Valid A Z s) (b x xprime : V -> K) (hsupp : forall v, v notin Z -> xprime v = 0) (hx : A.mulVec x = b) (hZ : forall v, v in Z -> x v = xprime v) : x = forcing A s (b - A.mulVec xprime) + xprime",
+          "exclusions": [
+            "No complexity, minimum button count, or graph-family result."
+          ],
+          "fidelity_checklist": {
+            "1_quantifiers_and_domains": "All indicated parameters universally quantified; finite dimension arbitrary, no fixed small instance.",
+            "2_explicit_and_implicit_assumptions": "Ambient field, characteristic, basis, valid forcing sequence, invertibility, and pole exclusions retained where relevant.",
+            "3_definitions_and_notation": "Every custom symbol defined below from source mathematical operations; no conclusion encoded in a definition.",
+            "4_conclusion_and_direction": "Both directions retained for iff claims; existence, reconstruction, and equality kept distinct.",
+            "5_boundary_and_degenerate_cases": "Dimension one included in binary field; empty forcing sequence and arbitrary field included; gamma poles excluded explicitly.",
+            "6_no_circular_or_strengthened_hypotheses": "No root existence assumed for solvability criterion; row transformation equations are source input data. Core lifting retains original consistency assumption.",
+            "7_scope_and_evidence": "Proposed Lean statements only; not elaborated or compiled. No theorem proved or admitted. Expression-level gamma results do not establish integral identification."
+          },
+          "notes": "The solution hypothesis is necessary to reconstruct that particular solution; it is not the conclusion assumed verbatim.",
+          "status": "formulation_only_uncompiled"
+        },
+        {
+          "id": "lo_core_lift",
+          "original_label": "Theorem 3.5",
+          "original_statement": "Let B be the core matrix of A, and Ax=b have at least one solution. If By=R_(T,*)b, then there exists x with Ax=b and x_Z=y.",
+          "assumptions": [
+            "Valid A Z s; original system consistent; core system satisfied."
+          ],
+          "lean_statement": "theorem core_solution_lifts (hs : Valid A Z s) (b : V -> K) (y : {v // v in Z} -> K) (hconsistent : Exists fun x : V -> K => A.mulVec x = b) (hy : (core A s Z).mulVec y = fun t => residual A s b t.val) : Exists fun x : V -> K => A.mulVec x = b /\\ (forall z : {v // v in Z}, x z.val = y z)",
+          "exclusions": [
+            "Retains original consistency assumption. Does not claim arbitrary x solves Ax=b iff its restriction solves the core system; arbitrary tails need reconstruction."
+          ],
+          "fidelity_checklist": {
+            "1_quantifiers_and_domains": "All indicated parameters universally quantified; finite dimension arbitrary, no fixed small instance.",
+            "2_explicit_and_implicit_assumptions": "Ambient field, characteristic, basis, valid forcing sequence, invertibility, and pole exclusions retained where relevant.",
+            "3_definitions_and_notation": "Every custom symbol defined below from source mathematical operations; no conclusion encoded in a definition.",
+            "4_conclusion_and_direction": "Both directions retained for iff claims; existence, reconstruction, and equality kept distinct.",
+            "5_boundary_and_degenerate_cases": "Dimension one included in binary field; empty forcing sequence and arbitrary field included; gamma poles excluded explicitly.",
+            "6_no_circular_or_strengthened_hypotheses": "No root existence assumed for solvability criterion; row transformation equations are source input data. Core lifting retains original consistency assumption.",
+            "7_scope_and_evidence": "Proposed Lean statements only; not elaborated or compiled. No theorem proved or admitted. Expression-level gamma results do not establish integral identification."
+          },
+          "notes": "Can strengthen later using residual support and the explicit reconstruction, but that would be a separately labeled strengthening, not the exact source theorem.",
+          "status": "formulation_only_uncompiled"
+        }
+      ],
+      "issues": [
+        "Section 3 arbitrary-tail iff prose needs reconstruction. Selected exact theorem 3.5 retains consistency.",
+        "Displayed block update in Lemma 3.1 has apparent index/sign typos; use Figure 2.1 fold.",
+        "Runtime model and grid optimization excluded."
+      ]
+    },
+    {
+      "arxiv": "2003.00398",
+      "source_version": "v1, 01 Mar 2020",
+      "definitions": "lambda:Real with 0<lambda<1. a(lambda):Complex=(lambda:Complex)^(-1). E(lambda,s)=Complex.exp(-s*(Real.log lambda:Complex))*Complex.Gamma s*Complex.Gamma(a lambda-s)/Complex.Gamma(a lambda). Regular lambda s means for all n:Nat, s != -(n:Complex) and s != a lambda+(n:Complex). This is equation (2.1) RHS only. Positive-real-base complex powers mean exp(s*log lambda). No equality with the original integral is defined or assumed.",
+      "claims": [
+        {
+          "id": "ga_symmetry",
+          "original_label": "Lemma 2.1, second displayed identity",
+          "original_statement": "For lambda in (0,1) and s outside both pole progressions, lambda^s*Gamma_lambda(s)=lambda^(1/lambda-s)*Gamma_lambda(1/lambda-s).",
+          "assumptions": [
+            "0<lambda<1; Regular lambda s."
+          ],
+          "lean_statement": "theorem gamma_expression_weighted_reflection (lambda : Real) (hlambda : 0 < lambda /\\ lambda < 1) (s : Complex) (hs : Regular lambda s) : Complex.exp (s * (Real.log lambda : Complex)) * E lambda s = Complex.exp ((a lambda - s) * (Real.log lambda : Complex)) * E lambda (a lambda - s)",
+          "exclusions": [
+            "Only the meromorphic-expression identity. Does not prove integral convergence/equality, analytic continuation, pole orders, or residues."
+          ],
+          "fidelity_checklist": {
+            "1_quantifiers_and_domains": "All indicated parameters universally quantified; finite dimension arbitrary, no fixed small instance.",
+            "2_explicit_and_implicit_assumptions": "Ambient field, characteristic, basis, valid forcing sequence, invertibility, and pole exclusions retained where relevant.",
+            "3_definitions_and_notation": "Every custom symbol defined below from source mathematical operations; no conclusion encoded in a definition.",
+            "4_conclusion_and_direction": "Both directions retained for iff claims; existence, reconstruction, and equality kept distinct.",
+            "5_boundary_and_degenerate_cases": "Dimension one included in binary field; empty forcing sequence and arbitrary field included; gamma poles excluded explicitly.",
+            "6_no_circular_or_strengthened_hypotheses": "No root existence assumed for solvability criterion; row transformation equations are source input data. Core lifting retains original consistency assumption.",
+            "7_scope_and_evidence": "Proposed Lean statements only; not elaborated or compiled. No theorem proved or admitted. Expression-level gamma results do not establish integral identification."
+          },
+          "notes": "Symmetric Gamma factors give identity; even if it algebraically extends to totalized poles, that is not claimed as analytic meaning.",
+          "status": "formulation_only_uncompiled"
+        },
+        {
+          "id": "ga_recurrence",
+          "original_label": "Theorem 2.2, equation (2.4)",
+          "original_statement": "For lambda in (0,1), and s outside {0,-1,-2,...,1/lambda-1,1/lambda,1/lambda+1,...}, Gamma_lambda(s+1)=s/(1-lambda*(s+1))*Gamma_lambda(s).",
+          "assumptions": [
+            "0<lambda<1; Regular lambda s; Regular lambda (s+1)."
+          ],
+          "lean_statement": "theorem gamma_expression_recurrence (lambda : Real) (hlambda : 0 < lambda /\\ lambda < 1) (s : Complex) (hs : Regular lambda s) (hs1 : Regular lambda (s+1)) : E lambda (s+1) = (s / (1 - (lambda : Complex) * (s+1))) * E lambda s",
+          "exclusions": [
+            "Only equation (2.1) RHS; original integral identification unproved. No assertion at recurrence denominator zero or Gamma poles."
+          ],
+          "fidelity_checklist": {
+            "1_quantifiers_and_domains": "All indicated parameters universally quantified; finite dimension arbitrary, no fixed small instance.",
+            "2_explicit_and_implicit_assumptions": "Ambient field, characteristic, basis, valid forcing sequence, invertibility, and pole exclusions retained where relevant.",
+            "3_definitions_and_notation": "Every custom symbol defined below from source mathematical operations; no conclusion encoded in a definition.",
+            "4_conclusion_and_direction": "Both directions retained for iff claims; existence, reconstruction, and equality kept distinct.",
+            "5_boundary_and_degenerate_cases": "Dimension one included in binary field; empty forcing sequence and arbitrary field included; gamma poles excluded explicitly.",
+            "6_no_circular_or_strengthened_hypotheses": "No root existence assumed for solvability criterion; row transformation equations are source input data. Core lifting retains original consistency assumption.",
+            "7_scope_and_evidence": "Proposed Lean statements only; not elaborated or compiled. No theorem proved or admitted. Expression-level gamma results do not establish integral identification."
+          },
+          "notes": "The two Regular hypotheses are exactly the combined source exclusion set, not an arbitrary strip restriction. Gamma functional equations apply at s and a-s-1; both arguments nonzero follow from these exclusions.",
+          "status": "formulation_only_uncompiled"
+        }
+      ],
+      "issues": [
+        "Integral-to-expression bridge unproved. No full integral-defined theorem verification.",
+        "Theorem 2.3 omits lambda-dependent pole exclusions; not selected and not reported as an author error without checking versions.",
+        "No continuation, meromorphicity, residues, products, or contour theorem selected."
+      ]
+    }
+  ],
+  "encoding_note": "Repaired using plain ASCII transliteration. Original statement fields are faithful mathematical transcriptions rather than typographic facsimiles. Membership tokens in/notin and ->_l[K] in proposed signatures denote standard Lean notation; actual Gamma.lean uses valid Unicode Lean notation.",
+  "independence_scope": "Separate AI contexts under the same GitHub participant; not two different human participants.",
+  "status": "Frozen independent proposals; adaptations to shared definitions and compiled equivalences are separate artifacts."
+}

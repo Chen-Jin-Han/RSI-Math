@@ -1,0 +1,24 @@
+有 HTML 全文的论文 1/1：2611.00001
+......................................s...s....s.........................ssssssssssF.....usage: forge portfolio [-h] --run RUN --bench BENCH --problems PROBLEMS
+                       [--k K] [--workers WORKERS]
+                       [--task-minutes TASK_MINUTES]
+                       [--lemma-minutes LEMMA_MINUTES]
+                       [--lemma-attempts LEMMA_ATTEMPTS] [--revive]
+                       [--min-free-memory 0-90] [--split SPLIT]
+                       [--depth DEPTH] [--budget-minutes BUDGET_MINUTES]
+                       [--effort EFFORT]
+forge portfolio: error: argument --min-free-memory: 取 0（关闭）到 90
+..........................................................................................
+======================================================================
+FAIL: test_at_most_n_checks_run_at_once_and_a_slot_is_freed_on_exit (forge.tests.test_forge.LeanSlotTests.test_at_most_n_checks_run_at_once_and_a_slot_is_freed_on_exit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Science\RSI-Math\audit-20261210\forge\tests\test_forge.py", line 3023, in test_at_most_n_checks_run_at_once_and_a_slot_is_freed_on_exit
+    self.assertEqual(peak[0], 2)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 5 != 2
+
+----------------------------------------------------------------------
+Ran 179 tests in 137.015s
+
+FAILED (failures=1, skipped=13)
