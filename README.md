@@ -78,7 +78,7 @@ Windows 用 `forge.cmd` 代替 `./forge.sh`，步骤见 [forge/WINDOWS.md](forge
 | `./forge.sh regress` | 跑事故回归集 |
 | `./forge.sh desk tasks` | 论文审计台上没人审过的论文，按引用数排（知名论文优先） |
 | `./forge.sh desk claim` | 在审计台领最知名的一篇（也可以 `desk claim 2611.07141` 指定一篇） |
-| `./forge.sh audit-papers desk --run 名字` | 从审计台领没人审过的论文（先做自己领着的，每人同时最多 3 篇），用 Lean 体检 |
+| `./forge.sh audit-papers desk --run 名字` | 从审计台领没人审过的论文（先做自己领着的，每人同时最多 50 篇），用 Lean 体检 |
 
 ## 和论文审计台的分工
 
@@ -87,7 +87,7 @@ Windows 用 `forge.cmd` 代替 `./forge.sh`，步骤见 [forge/WINDOWS.md](forge
 本仓库只做 Lean：从审计台领论文，两个 agent 独立形式化、内核判定两版是否等价、证明或证伪，结果进 Mathlib2。审计台维护者用审计台仓库里的 `tools/export_from_forge.py`（体检结果）和 `tools/export_library.py`（定理库）导出到站点。
 
 - 想推荐论文：在审计台开标题为 `add <arXiv 编号>` 的 issue，不要往本仓库加。
-- 领取走审计台的机器人（`claim <编号>` issue），规则和参与者一样：每人同时最多 3 篇，24 小时没交就释放。
+- 领取走审计台的机器人（`claim <编号>` issue），规则和参与者一样：每人同时最多 50 篇，24 小时没交就释放。
 
 ## 目录
 

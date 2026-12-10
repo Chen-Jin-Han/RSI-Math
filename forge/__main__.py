@@ -129,7 +129,7 @@ def main(argv=None):
     p = sub.add_parser('equiv-check', help='论文体检：校验两版命题的等价证明或反例'); p.add_argument('name'); p.add_argument('file', type=Path)
     p = sub.add_parser('audit-papers', help='批量论文体检：两个 agent 独立形式化，内核判定两版是否等价，一致的进队列')
     p.add_argument('papers', help='arXiv 编号，逗号分隔；或一个每行一个编号的文件；或 desk（从论文审计台领没人审过的，按知名度）')
-    p.add_argument('--limit', type=int, default=3, help='desk 模式：这次最多体检几篇（含已领着的；每人同时最多领 3 篇）')
+    p.add_argument('--limit', type=int, default=3, help='desk 模式：这次最多体检几篇（含已领着的；每人同时最多领 50 篇）')
     p.add_argument('--run', required=True); p.add_argument('--workers', type=int, default=4)
     p.add_argument('--budget-minutes', type=int, default=600); p.add_argument('--task-minutes', type=int, default=40)
     p.add_argument('--no-propose', action='store_true', help='只判定忠实度，不把一致的命题放进队列')

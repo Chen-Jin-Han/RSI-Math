@@ -2003,7 +2003,7 @@ class AuditTests(unittest.TestCase):
 
 
 class DeskTests(unittest.TestCase):
-    """从论文审计台挑论文：没人碰过的按引用数排，先体检自己领着的，领取不超过每人 3 篇。不联网。"""
+    """从论文审计台挑论文：没人碰过的按引用数排，先体检自己领着的，领取不超过每人的领取上限。不联网。"""
 
     def setUp(self):
         from forge import desk
@@ -2025,8 +2025,9 @@ class DeskTests(unittest.TestCase):
         ready, new, skipped = self.desk.pick(self.snap, 'me', 3, lambda p: p != '2611.00009')
         self.assertEqual((ready, new, skipped), (['2611.00002', '2611.00001'], ['2611.00001'], ['2611.00009']))
         self.snap['claims'].update({f'2611.0001{i}': dict(user='me', status='claimed') for i in range(2)})
-        ready, new, _ = self.desk.pick(self.snap, 'me', 5, lambda p: True)
-        self.assertEqual(new, [])  # 已经领满 3 篇
+        with mock.patch.object(self.desk, 'MAX_CLAIMS', 3):
+            ready, new, _ = self.desk.pick(self.snap, 'me', 5, lambda p: True)
+        self.assertEqual(new, [])  # 已经领满上限（这里设为 3 篇）
 
 
 class LockTests(unittest.TestCase):

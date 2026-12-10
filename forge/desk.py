@@ -2,7 +2,7 @@
 本项目只做 Lean：领到的论文用 `forge audit-papers desk` 做双人形式化和内核判定，结果由审计台维护者导出到站点。
 
 「没人审过」= 审计台待领池里、没有任何领取或提交记录、站点和本地都没有体检结果的论文。按引用数从高到低排（知名论文有赏金）。
-领取走审计台的机器人：开一个标题为 `claim <编号>` 的 issue，规则和参与者一样（每人同时最多 3 篇，24 小时没交就释放）。
+领取走审计台的机器人：开一个标题为 `claim <编号>` 的 issue，规则和参与者一样（每人同时最多 50 篇，24 小时没交就释放）。
 """
 import json
 import os
@@ -14,7 +14,7 @@ from .leanrun import DATA
 SITE = os.environ.get('FORGE_DESK_SITE', 'https://lizaixi01.github.io/paper-audit-desk')
 REPO = os.environ.get('FORGE_DESK_REPO', 'lizaixi01/paper-audit-desk')
 PAPERS = DATA / 'papers'
-MAX_CLAIMS = 3
+MAX_CLAIMS = 50
 
 
 def get(name):
@@ -58,7 +58,7 @@ def claim(paper):
 
 
 def pick(snap, me, limit, has_text):
-    """这次要体检的论文：先是我已经领着的，再从没人审过的里按知名度补到 limit 篇（不超过每人 3 篇的领取上限）。
+    """这次要体检的论文：先是我已经领着的，再从没人审过的里按知名度补到 limit 篇（不超过每人 MAX_CLAIMS 篇的领取上限）。
     has_text(编号) 为假（arXiv 没有 HTML 全文）的跳过、不领。返回 (要体检的, 要新领的, 跳过的)。"""
     held = mine(snap, me)
     ready = [p for p in held if has_text(p)][:limit]
