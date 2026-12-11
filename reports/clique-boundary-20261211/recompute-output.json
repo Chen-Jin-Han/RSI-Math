@@ -1,0 +1,369 @@
+{
+  "reviewer": "clique_review independent fresh-context agent",
+  "python": "3.13.6",
+  "source_sha256_recorded_in_manifest": "240e90c5bd8d7ecad032f669ad1b73ebea1bb162c466c1e2e980657e0d974d1e",
+  "script_sha256": "c92c7a82716c074ff580611c910c1832b5b91a94f9e76434be045bb0f5c0c05c",
+  "original_K3_edges": [
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      2
+    ]
+  ],
+  "removed_edges": [
+    [
+      0,
+      1
+    ]
+  ],
+  "p": 2,
+  "permutations_checked": 6,
+  "binary_assignments_checked": 48,
+  "orders": [
+    {
+      "order_low_to_high": [
+        0,
+        1,
+        2
+      ],
+      "outgoing": {
+        "0": [
+          1,
+          2
+        ],
+        "1": [
+          2
+        ],
+        "2": []
+      },
+      "feasible_assignments": [
+        {
+          "z_vertex_order": [
+            0,
+            1,
+            1
+          ],
+          "eq5_lhs": [
+            1,
+            1,
+            1
+          ],
+          "eq6_lhs_u_v_value": [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              1,
+              2,
+              1
+            ]
+          ],
+          "eq7_lhs": 2,
+          "eq8": true
+        }
+      ]
+    },
+    {
+      "order_low_to_high": [
+        0,
+        2,
+        1
+      ],
+      "outgoing": {
+        "0": [
+          1,
+          2
+        ],
+        "1": [],
+        "2": [
+          1
+        ]
+      },
+      "feasible_assignments": [
+        {
+          "z_vertex_order": [
+            0,
+            1,
+            1
+          ],
+          "eq5_lhs": [
+            1,
+            1,
+            1
+          ],
+          "eq6_lhs_u_v_value": [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              2,
+              1,
+              1
+            ]
+          ],
+          "eq7_lhs": 2,
+          "eq8": true
+        }
+      ]
+    },
+    {
+      "order_low_to_high": [
+        1,
+        0,
+        2
+      ],
+      "outgoing": {
+        "0": [
+          2
+        ],
+        "1": [
+          0,
+          2
+        ],
+        "2": []
+      },
+      "feasible_assignments": [
+        {
+          "z_vertex_order": [
+            1,
+            0,
+            1
+          ],
+          "eq5_lhs": [
+            1,
+            1,
+            1
+          ],
+          "eq6_lhs_u_v_value": [
+            [
+              0,
+              2,
+              1
+            ],
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              2,
+              0
+            ]
+          ],
+          "eq7_lhs": 2,
+          "eq8": true
+        }
+      ]
+    },
+    {
+      "order_low_to_high": [
+        1,
+        2,
+        0
+      ],
+      "outgoing": {
+        "0": [],
+        "1": [
+          0,
+          2
+        ],
+        "2": [
+          0
+        ]
+      },
+      "feasible_assignments": [
+        {
+          "z_vertex_order": [
+            1,
+            0,
+            1
+          ],
+          "eq5_lhs": [
+            1,
+            1,
+            1
+          ],
+          "eq6_lhs_u_v_value": [
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              2,
+              0
+            ],
+            [
+              2,
+              0,
+              1
+            ]
+          ],
+          "eq7_lhs": 2,
+          "eq8": true
+        }
+      ]
+    },
+    {
+      "order_low_to_high": [
+        2,
+        0,
+        1
+      ],
+      "outgoing": {
+        "0": [
+          1
+        ],
+        "1": [],
+        "2": [
+          0,
+          1
+        ]
+      },
+      "feasible_assignments": [
+        {
+          "z_vertex_order": [
+            0,
+            1,
+            1
+          ],
+          "eq5_lhs": [
+            1,
+            1,
+            1
+          ],
+          "eq6_lhs_u_v_value": [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              2,
+              0,
+              1
+            ],
+            [
+              2,
+              1,
+              1
+            ]
+          ],
+          "eq7_lhs": 2,
+          "eq8": true
+        }
+      ]
+    },
+    {
+      "order_low_to_high": [
+        2,
+        1,
+        0
+      ],
+      "outgoing": {
+        "0": [],
+        "1": [
+          0
+        ],
+        "2": [
+          0,
+          1
+        ]
+      },
+      "feasible_assignments": [
+        {
+          "z_vertex_order": [
+            1,
+            0,
+            1
+          ],
+          "eq5_lhs": [
+            1,
+            1,
+            1
+          ],
+          "eq6_lhs_u_v_value": [
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              2,
+              0,
+              1
+            ],
+            [
+              2,
+              1,
+              1
+            ]
+          ],
+          "eq7_lhs": 2,
+          "eq8": true
+        }
+      ]
+    }
+  ],
+  "residual_edges": [
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      2
+    ]
+  ],
+  "all_residual_cliques": [
+    [],
+    [
+      0
+    ],
+    [
+      1
+    ],
+    [
+      2
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      2
+    ]
+  ],
+  "maximum_residual_clique_size": 2,
+  "A_residual_witness": [
+    0,
+    2
+  ],
+  "literal_no_clique_ge_p": false,
+  "corrected_no_clique_gt_p": true,
+  "result": "PASS: same K3 witness satisfies (5)-(8) for every order and refutes literal >=p conclusion only"
+}

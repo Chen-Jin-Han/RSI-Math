@@ -1,0 +1,18 @@
+{
+  "unittest": {
+    "command": "python -m unittest discover -s forge/tests -t .",
+    "tests": 178,
+    "passed": 164,
+    "skipped": 13,
+    "failures": 1,
+    "seconds": 149.383,
+    "failure": "LeanSlotTests.test_at_most_n_checks_run_at_once_and_a_slot_is_freed_on_exit: expected peak2, observed5",
+    "baseline": "Same Windows concurrency failure reproduced on preceding unchanged-code checkout. This contribution does not change forge or its tests."
+  },
+  "consistency": {
+    "missing_in_shards": [],
+    "missing_in_ledger": []
+  },
+  "risk": "low",
+  "remote_ci": "not yet run"
+}

@@ -1,0 +1,22 @@
+{
+  "paper": "2601.01869",
+  "version_checked": "v1",
+  "date": "2026-12-11",
+  "target": "Lemma 1, literal boundary >= p",
+  "source_url": "https://arxiv.org/html/2601.01869v1",
+  "source_text_sha256": "240e90c5bd8d7ecad032f669ad1b73ebea1bb162c466c1e2e980657e0d974d1e",
+  "repository_base": "4e71b49",
+  "lean": "4.33.1",
+  "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+  "publisher_doi": "10.1016/j.ejor.2026.07.036",
+  "publisher_full_text_checked": false,
+  "publisher_access": "Publisher abstract and Crossref metadata found; full text returned HTTP 403/429 or API 400. The phrase Corrected Proof is production status, not evidence this particular boundary was corrected.",
+  "evidence_status": "Version-specific Lean refutation; L2 checklist INCOMPLETE pending journal-version comparison. No L3 human review or author contact.",
+  "severity": "Suspected boundary typo, provisional only. No inference of algorithm failure.",
+  "novelty": "No indexed Lean matches found by recorded searches; cannot establish universal absence of prior formalization.",
+  "participants": {
+    "a": "/root/clique_a (blind independent)",
+    "b": "/root/clique_b (blind independent)",
+    "review": "/root/clique_review (fresh context)"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "checked_date": "2026-12-11",
+  "arxiv": {
+    "url": "https://arxiv.org/abs/2601.01869",
+    "versions_listed": [
+      "v1"
+    ],
+    "v1_submission": "2026-01-05 07:56:06 UTC"
+  },
+  "publisher": {
+    "doi": "10.1016/j.ejor.2026.07.036",
+    "url": "https://www.sciencedirect.com/science/article/pii/S0377221726006545",
+    "online_date": "2026-08-17",
+    "metadata_status": "In Press, Corrected Proof",
+    "fulltext_checked": false,
+    "requests": [
+      {
+        "route": "ScienceDirect requests",
+        "http_status": 403
+      },
+      {
+        "route": "Elsevier content API pii path",
+        "http_status": 429
+      },
+      {
+        "route": "Elsevier Crossref PII path",
+        "http_status": 400
+      }
+    ]
+  },
+  "crossref": {
+    "url": "https://api.crossref.org/works/10.1016/j.ejor.2026.07.036",
+    "http_status": 200,
+    "relation": {},
+    "limitation": "No listed relation is not proof that no correction exists."
+  },
+  "author_page": "https://www.lamsade.dauphine.fr/~arossi/",
+  "erratum_searches": [
+    "\"2601.01869\" Lean formalization erratum correction",
+    "\"Exact Clique Number Manipulation\" correction erratum"
+  ],
+  "conclusion": "Literal v1 boundary checked. Current journal boundary and erratum status unresolved. Do not count this as a confirmed current-paper error."
+}

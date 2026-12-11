@@ -1,0 +1,63 @@
+[
+  {
+    "query": "2601.01869 extension:lean",
+    "total_count": 0,
+    "items": []
+  },
+  {
+    "query": "\"Exact Clique Number Manipulation\"",
+    "total_count": 8,
+    "items": [
+      {
+        "repo": "Vincentqyw/cv-arxiv-daily",
+        "path": "README.md",
+        "url": "https://github.com/Vincentqyw/cv-arxiv-daily/blob/edb4283179ab4f84dfd3dbdb160a4338c8965f70/README.md"
+      },
+      {
+        "repo": "Vincentqyw/cv-arxiv-daily",
+        "path": "docs/index.md",
+        "url": "https://github.com/Vincentqyw/cv-arxiv-daily/blob/edb4283179ab4f84dfd3dbdb160a4338c8965f70/docs/index.md"
+      },
+      {
+        "repo": "Vincentqyw/cv-arxiv-daily",
+        "path": "docs/archive/2026/Image-Matching.md",
+        "url": "https://github.com/Vincentqyw/cv-arxiv-daily/blob/edb4283179ab4f84dfd3dbdb160a4338c8965f70/docs/archive/2026/Image-Matching.md"
+      },
+      {
+        "repo": "MikeGu721/CS_arxiv_everyweek",
+        "path": "csv_file/2026-01/2026-01-06_819.csv",
+        "url": "https://github.com/MikeGu721/CS_arxiv_everyweek/blob/67dabde21d53b87c275c1d6a26e8bc54136fb812/csv_file/2026-01/2026-01-06_819.csv"
+      },
+      {
+        "repo": "MikeGu721/CS_arxiv_everyweek",
+        "path": "csv_file/2026-01/2026-01-06_820.csv",
+        "url": "https://github.com/MikeGu721/CS_arxiv_everyweek/blob/67dabde21d53b87c275c1d6a26e8bc54136fb812/csv_file/2026-01/2026-01-06_820.csv"
+      },
+      {
+        "repo": "walterreade/arxiv_benchmark_papers",
+        "path": "json/2_paper_metadata/2601.01869.json",
+        "url": "https://github.com/walterreade/arxiv_benchmark_papers/blob/8189f89819fe1909b4b5184b68073993b3222ede/json/2_paper_metadata/2601.01869.json"
+      },
+      {
+        "repo": "ehijano/rss_fetch",
+        "path": "rss_data/cs.DS/2026-01-06_cs.DS.xml",
+        "url": "https://github.com/ehijano/rss_fetch/blob/4a6f3d3462a044f34d92953ff85a6a63371b3d87/rss_data/cs.DS/2026-01-06_cs.DS.xml"
+      },
+      {
+        "repo": "HirokiHamaguchi/QiitaArticles",
+        "path": "20261299_arXivTrend2026/data/cs-ds-2020-through-2026-10/pages/2026-01-00000.xml",
+        "url": "https://github.com/HirokiHamaguchi/QiitaArticles/blob/66be6044e9c58caa687bf17dbc26f454b36aef07/20261299_arXivTrend2026/data/cs-ds-2020-through-2026-10/pages/2026-01-00000.xml"
+      }
+    ]
+  },
+  {
+    "query": "\"Edge Interdiction\" extension:lean",
+    "total_count": 0,
+    "items": []
+  },
+  {
+    "query": "google-deepmind/formal-papers-2026/contents/arxiv/2601.01869",
+    "exit": 1,
+    "response": "{\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/repos/contents#get-repository-content\",\"status\":\"404\"}"
+  }
+]
