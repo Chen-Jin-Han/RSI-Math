@@ -14,5 +14,7 @@
     "missing_in_ledger": []
   },
   "risk": "low",
-  "remote_ci": "not yet run"
+  "remote_ci": "not yet run",
+  "tests_repository_base": "4e71b493cab92ba5df04ecf4becb14cbfbfafc2d",
+  "delivery_base_checker_comparison": "No differences in lean/, forge/leanrun.py or forge/library.py between dc3225c and 4e71b49."
 }

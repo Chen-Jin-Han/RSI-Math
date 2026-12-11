@@ -18,5 +18,8 @@
     "a": "/root/clique_a (blind independent)",
     "b": "/root/clique_b (blind independent)",
     "review": "/root/clique_review (fresh context)"
-  }
+  },
+  "validated_repository_base": "4e71b493cab92ba5df04ecf4becb14cbfbfafc2d",
+  "delivery_parent": "dc3225c3ce601c84dd8b4ad76c2fe6d3f533da88",
+  "delivery_note": "Upstream workflow additions cannot be pushed with the available OAuth scope. Only audit artifacts are replayed on existing fork main. git diff of lean/, forge/leanrun.py and forge/library.py between validation and delivery bases is empty; toolchain, dependencies and checker are identical."
 }

@@ -68,3 +68,9 @@ python reports/clique-boundary-20261211/verify.py
 The verifier rebuilds the three modules serially, invalidates stale success
 before starting, and checks exported theorem types and axiom lists. It does not
 add an admission rule, modify Forge, or mark the whole paper audited.
+
+Delivery note: validation ran on upstream `4e71b49`. The audit-only commits
+use the existing fork baseline `dc3225c` because the available OAuth token
+cannot push upstream workflow additions. The Lean project, dependencies,
+`forge/leanrun.py` and `forge/library.py` are identical between those bases.
+No workflow file is included or changed by this contribution.
